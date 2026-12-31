@@ -124,7 +124,25 @@ Pinned versions, both read on December 31, 2026:
 1. Choose which camera to open and pass extra camera settings. Today it always opens the first one.
 2. A local request that saves the speed radar's buffer, for the camera backup trigger. Only in step 8.
 
-**How OpenFlight is started:** `--trigger sound --iwr6843-self-trigger --host 127.0.0.1 --web-port 8081`, no camera options, and `--debug` while we use full radar recordings. The option is called `sound`, but with the self-trigger the angle radar does the triggering and no microphone is used. The exact option set is fixed in `setup/` and checked by a test.
+**How OpenFlight is started.** No camera options, and `--debug` only while we use full radar recordings:
+
+```text
+openflight-server --host 127.0.0.1 --web-port 8081
+  --iwr6843 --iwr6843-self-trigger --trigger sound --debug --inclinometer
+  --iwr6843-tee-m <front of the unit to the middle of the ball>
+  --iwr6843-net-m <front of the unit to the net>
+  --iwr6843-array-depth-m <antenna behind the front of the unit>
+```
+
+The trigger option is called `sound`, but with the self-trigger the angle radar does the triggering and no microphone is used. A test runs these exact options through the pinned version's own option check, so a wrong or missing one fails before it reaches the unit. We ran that check on December 31: these options are accepted, and leaving out `--iwr6843` is refused.
+
+**The three distances matter.** All are measured on the real unit and kept in its settings:
+
+- **Ball:** OpenFlight assumes 1.575 m, about 5 ft 2 in. Ours is 1.829 m if the front of the unit is 6 ft from the ball. With the default, the trigger would watch a spot about 11 in short of the ball (range step 36 instead of 42, each 4.7 cm).
+- **Net:** OpenFlight assumes 4.6 m from the unit, about 15 ft. With the ball 8 to 10 ft from the net, ours is about 14 to 16 ft. A wrong value cuts ball tracking short or lets the net in.
+- **Antenna depth:** how far the angle radar's antenna sits behind the front. OpenFlight assumes 27 mm for its own case. It adds this to the other two itself, so they are always measured from the front and the depth is counted once.
+
+OpenFlight then adds the radar board's own range error. In step 8, `tee_range_offset.py` from OpenFlight measures what's left for our unit. The alignment screen's hitting zone is centered on the ball distance in the settings. If the radar finds the ball more than one range step away, the unit asks to move the ball and doesn't say Ready.
 
 **Three things OpenFlight does that our server corrects:**
 
@@ -146,11 +164,11 @@ Pinned versions, both read on December 31, 2026:
 2. Raspberry Pi expects "several tens of microseconds" between matching cameras on one Pi. Nobody has published a result at 450.
 3. `sync.py` fits a straight line through each camera's last few hundred time stamps. That smooths out single late stamps and shows drift or a dropped picture.
 4. The solver uses each picture's own middle-of-exposure time. It never assumes two pictures were taken together.
-5. **Check on the bench:** one blinking light seen by both cameras, with the blink moved in small steps. The time error between the cameras must be 20 µs or less, including uncertainty. At 110 mph the club moves about 1 mm in that time.
+5. **Check on the bench:** one blinking light seen by both cameras, with the blink moved in small steps, **while both radars run and send their full recordings.** The time error between the cameras must be 20 µs or less, including uncertainty. At 110 mph the club moves about 1 mm in that time.
 
 If the time error passes but the two cameras drift apart by up to half a picture, the system still works. If the time error fails, two-camera numbers stay off.
 
-**Recording.** Each program keeps the last 1.0 second in memory, about 58 MB per camera at 450. On a shot it saves 200 ms before and 100 ms after. That is about 17 MB per camera, 35 MB a shot.
+**Recording.** Each program keeps the last 1.0 second in memory, about 58 MB per camera at 450. On a shot it first keeps **the whole second**, then saves only 200 ms before to 100 ms after the measured hit. That is about 17 MB per camera, 35 MB a shot. A fresh second starts filling at once, so memory peaks at about 230 MB for both cameras.
 
 **Falling back**, in order: fewer pictures a second, then a narrower strip, then one camera, then radar only. The screen says which one is active, and numbers that need two cameras show a dash.
 
@@ -163,20 +181,39 @@ If the time error passes but the two cameras drift apart by up to half a picture
 | Before | Ball found, level, light good, all programs healthy. Screen says Ready. Feet locked | `foss-server` |
 | 0 | Club reaches the ball | |
 | Soon after | The angle radar fires. OpenFlight tells the speed radar to save | OpenFlight |
-| Within about 0.1 s | OpenFlight sends `shot_processing: capturing`. Our server tells both camera programs to save the clip around that time | `foss-server` |
+| Within about 0.1 s | OpenFlight sends `shot_processing: capturing`, on the first byte from the speed radar. Our server opens an attempt, and both camera programs record 150 ms more, then set aside their whole second | `foss-server` |
 | When known | `shot` with ball speed, club speed and smash. The screen and the Mac show them | OpenFlight, then our server |
-| Seconds | Clips saved, then solved. `shot_update` with camera numbers | `foss-solve` |
+| Seconds | Clips trimmed around the hit, saved, then solved. `shot_update` with camera numbers | `foss-solve` |
 | 7 to 9 s | The full radar recording arrives and the last numbers fill in. `shot_update` marked final | OpenFlight, then our server |
 | Then | Ready, but only when both radars and the cameras can see again | `foss-server` |
 
-- **The 0.1 s is an estimate.** The clip must be asked for within about 0.75 s or the start is lost. A bench test measures the real delay on every shot, and the server logs it.
+- **The 0.1 s is an estimate.** Because the whole second is kept, a request can come up to about 0.8 s after the hit and still have the 200 ms before it. A bench test measures the real delay on every shot, and the server logs it.
 - **Lining up in time.** The trigger time can be several milliseconds off. `clock.py` finds contact separately in the pictures and in each radar, then lines those up. If they can't be lined up within one picture, the shot keeps separate radar and camera numbers and nothing is mixed.
-- **Matching.** Everything for one swing carries one `shot_uid`. A late result that belongs to another swing is stored but never joined.
+- **Matching.** See [Which shot is it](#which-shot-is-it).
 - **Practice swings.** If the ball is still in place in both cameras, it's a practice swing and isn't counted.
 - **Backup trigger.** In OpenFlight's own replay the angle radar fired on 57 of 71 marked swings. In step 8 the camera programs watch the ball while Ready. If it leaves and no radar trigger came, they save the clip and ask for the speed radar's buffer. Whichever comes first counts, and the other is ignored until the next Ready.
 - **Early triggers.** On December 25, next to a TrackMan, it fired early on 24 of 62 shots. The clip shows this, because contact comes after the trigger. The server marks the shot "early" and keeps numbers only from sensors that saw contact.
 
 **The wait.** The slower launch math needs the full recording, which blinds the angle radar for 7 to 9 seconds. We start that way, and the owner agreed to it. Once the cameras or the radar's own quick result are as good on the same shots, `--debug` goes away and so does most of the wait.
+
+### Which shot is it
+
+OpenFlight's `capturing` message says only that something was captured. It has no shot number or time. So the server keeps its own record, called an attempt, with a `shot_uid` that everything for that swing is joined to.
+
+| Piece | What ties it to the attempt |
+|---|---|
+| `capturing` | Opens the attempt at the time it arrives, unless one is already open for the same swing |
+| Camera clips | The server gives the camera programs the `shot_uid`. Both answer with it and with the first and last picture time |
+| `shot` | Its `impact_timestamp` falls inside both clips. The attempt then takes on OpenFlight's `shot_number` and `timestamp` |
+| `iwr6843_capture` line in the session log | Same `shot_number`, and its `shot_timestamp` equals the shot's `impact_timestamp` |
+| `shot_update` | Same `timestamp` and `shot_number` |
+| Backup trigger | Within 0.5 s of an open attempt it joins that one. Otherwise it opens its own |
+
+- **OpenFlight's shot numbers start over when it restarts.** So the key is the session log's file name, the shot number and the impact time together.
+- **If a piece fits no attempt or more than one, it isn't joined.** It is stored on its own with the reason, and the shot shows a dash for those numbers.
+- **`failed`, or no `shot` within 15 seconds,** closes the attempt with no shot. Its clip is kept only while testing.
+
+**Tests, all with recorded or pretend messages:** `capturing` 300 and 700 ms late, messages out of order, the radar and backup triggers both firing, two backup triggers, OpenFlight restarting between `shot` and `shot_update`, our server restarting mid-shot, a radar result arriving after the next shot, two swings 2 seconds apart, and a clip from only one camera.
 
 ## The camera math
 
@@ -226,9 +263,19 @@ Each number has a state for each club type (driver, woods and hybrids, irons, we
 | **On trial** | Hidden | Sent under a `trial_` name, for scoring only |
 | **Shown** | Shown, or a dash when missed | Sent under its normal name |
 
-A number moves to Shown when a recorded session passes. `passes.toml` keeps the session, the date, the number of shots, the average error, the spread and the version of the math. **If the math for a number changes, it goes back to On trial** until the stored recordings are run again and still pass.
+A number moves to Shown when its check shots pass. `passes.toml` keeps the sessions, the date, the results below and the version of the math. **If the math for a number changes, it goes back to On trial** until the stored recordings are run again and still pass.
 
-Starting pass marks, on average, on shots that weren't used for tuning:
+**Shots needed, for each club type:** 10 to tune on, then 15 different ones to check, about 100 in total. The tuning is frozen before the check shots are scored. The owner asked for fewer than the 20 and 30 first suggested, and can hit more later, so this is a first pass.
+
+**What gets reported before a number is turned on**, always for the check shots:
+
+- **Average size of the error**, ignoring direction
+- **Bias:** the average error with its direction
+- **Spread**, and the 95% range of the bias
+- **The worst shots**, and how many are off by more than twice the pass mark
+- **Missed shots**, and early or false triggers
+
+**To pass:** the average size of the error is within the mark below, no more than 1 of the 15 is off by more than twice the mark, and at least 12 of the 15 were read. Spin doesn't need the 12, because a dash is normal there.
 
 | Number | Pass mark | Checked against |
 |---|---|---|
@@ -239,7 +286,17 @@ Starting pass marks, on average, on shots that weren't used for tuning:
 | Impact spot | 5 mm | GCQuad, and foot spray on the face |
 | Spin rate | 5%, and never double or half | GCQuad |
 
-Each also needs at least 20 shots per club type and a reading on at least 80% of them, spin excepted. Average error alone isn't enough: the report also shows the spread, the worst shot and how often it was missing.
+**What the smaller count makes less certain:**
+
+- **Bias.** If single shots scatter by 2°, 15 shots pin the bias down only to about ±1.1°. 30 would give about ±0.75°.
+- **Rare bad shots.** Even with none in 15, up to about 1 shot in 6 could still be bad. With 30 it would be about 1 in 10.
+- **Clubs inside a type.** 15 shots over a 4, 7 and 9 iron say little about any one of them.
+
+So a pass means "good enough to show", not "proven". A number that lands close to its mark stays On trial until about 10 more check shots are in. Every later session next to the TrackMan or GCQuad is added to the record, and a number that stops passing goes back to On trial.
+
+**Does the second camera earn its place?** The same check shots are solved three ways from the same recordings: radar alone, radar with one camera, and radar with both. All three are reported side by side for each number. If both cameras aren't better than one, we say so and keep the simpler way for that number.
+
+**Spin** is scored separately for each kind of ball. The 100 shots cover RCT balls with dots. RCT balls without dots, ordinary balls with dots and ordinary balls without need their own check shots later, for spin only.
 
 **The same moment.** TrackMan gives face and path at maximum compression. We believe the GCQuad gives them at first touch, but Foresight hasn't confirmed it. Ours are at first touch. Launch Test already keeps the moment with each number, and scores must not mix them silently.
 
@@ -369,16 +426,16 @@ Steps 1 to 6 need no parts. Each step is one or more pull requests with its test
 
 | Step | What gets built | Done when |
 |---|---|---|
-| 1 | Folders, OpenFlight copy, `messages/`, `foss-server` passing pretend shots through | OpenFlight's own tests pass. Launch Test shows a pretend session through our server. No filled-in launch angle gets through. Added delay under 50 ms |
+| 1 | Folders, OpenFlight copy, `messages/`, `foss-server` passing pretend shots through | OpenFlight's own tests pass, and it accepts our exact start options. Launch Test shows a pretend session through our server. No filled-in launch angle gets through. Added delay under 50 ms |
 | 2 | The unit's screen, with leveling and alignment pages designed first | Every page works at 1024 × 600 by touch. Settings survive a restart. Undo works. A number that's off never appears, in any page or menu |
 | 3 | `foss_body` with a pretend sensor, servos and clock | Every leveling and leg rule from December 29 has a test, including crash, jam, lift during a move and a shot during a move |
-| 4 | Storage, joining, `show/` and `tools/replay.py` | The same recording gives the same answer every time. Killing any program at any moment loses no finished shot. A late result never lands on the wrong shot |
-| 5 | Calibration and camera math on computer-made pictures | With realistic blur, noise, 20 µs time error and small calibration errors: path and attack within 1°, launch within 0.5°. Report how many pictures each club leaves. Wrong or missing club outlines give a dash |
+| 4 | Storage, joining, `show/` and `tools/replay.py` | The same recording gives the same answer every time. Killing any program at any moment loses no finished shot. Every test under [Which shot is it](#which-shot-is-it) passes |
+| 5 | Calibration and camera math on computer-made pictures | With realistic blur, noise and small calibration errors: path and attack within 1°, launch within 0.5°. Two separate timing tests: a **known** offset between the cameras from zero up to half a picture (1.1 ms at 450), which must not change the answer, and an **unknown** error from 0 to 100 µs, to see where it starts to hurt. Dropped pictures in one or both cameras, also right at the hit, give a wider uncertainty or a dash. Same for wrong or missing club outlines. Report how many pictures each club leaves |
 | 6 | Launch Test's side of the messages, tested with `tools/pretend_unit.py` | Shots, updates, deletes, tags and dropped links arrive right. An old app and a new unit still work together, and the reverse |
-| 7 | Two real cameras | 10 minutes with both radars running. No missing pictures around 20 saved clips. Time error 20 µs or less on the blinking light. Processor, heat and memory card speed recorded |
-| 8 | Real radars, first real shots, backup trigger | Ball speed passes on 20 shots. Every trigger counted as right, early, late or missed. Launch angle tried against its pass mark |
+| 7 | Two real cameras | 10 minutes with both radars running and sending full recordings. No missing pictures around 20 saved clips. Time error 20 µs or less on the blinking light under that same load. Processor, heat and memory card speed recorded |
+| 8 | Real radars, first real shots, backup trigger | Distances measured and the trigger watching the right spot. The first 10 + 15 shots with irons: ball speed passes, launch angle is tried against its mark, and every trigger is counted as right, early, late or missed |
 | 9 | Real leveling, alignment, power | 20 lifts and set-downs with no wrong move. Target line matches a stick on the mat within 0.5° |
-| 10 | Club data, then spin with RCT balls and dots, then face, then impact spot | Each passes on shots not used for tuning before it shows. Spin without dots and with ordinary balls is scored separately |
+| 10 | Club data, then spin with RCT balls and dots, then face, then impact spot | 10 + 15 shots for each club type. Each number passes on the 15 before it shows. Radar alone, one camera and both are compared. Spin without dots and with ordinary balls is scored separately |
 | 11 | Launch Test changes from the table above | A full session: 50 shots on battery with the Mac connected, dropped and reconnected |
 
 **Tests that run on every change:** Python and screen unit tests, the message schema against recorded OpenFlight messages, replay of a small set of OpenFlight's shared recordings, and a check that `openflight/` differs from the pinned version only by the listed patches.
@@ -408,20 +465,21 @@ Steps 1 to 6 need no parts. Each step is one or more pull requests with its test
 | The angle radar triggers early or misses | Camera backup, and early triggers are marked |
 | Bright infrared from the ball or the mat washes out pictures | Exposure is locked per session, and a too-bright or too-dark picture gives a dash |
 | The camera math agrees with itself but is wrong | It's compared with the radar, and scored only on shots not used for tuning |
+| Only 15 check shots per club type | The limits are written down above, close calls get more shots, and later sessions keep adding to the record |
 | The TrackMan's radar disturbs ours, or the Quad's flash disturbs the cameras | Hit shots with each alone, then together, before trusting any comparison |
 | A Pi update breaks the camera driver | Updates are held, and the setup script checks the driver at every start |
 | OpenFlight changes quickly | One pinned version, moved only on purpose |
 
 ## Open questions
 
-Answered by the owner on December 31: a 7 to 9 second wait between shots is fine at first, and testing starts with RCT balls with dots drawn on them. Spin should work without them outdoors in the end.
+Answered by the owner on December 31: a 7 to 9 second wait between shots is fine at first, and testing starts with RCT balls with dots drawn on them. Spin should work without them outdoors in the end. The owner also asked for fewer test shots, so 10 to tune and 15 to check per club type is the starting point.
 
 For the reviewer:
 
 1. **D1:** is running OpenFlight beside our server better than adding to it, given what we need from its session log?
 2. **D2 and D3:** is the pulse limit right for this exact camera, and does 20 µs of known time error hold for path and attack angle?
 3. Is asking for the camera clip from OpenFlight's `capturing` message early enough, or should the camera programs get the radar's trigger directly?
-4. Are the pass marks and 20 shots per club type enough to call a number proven?
+4. Is the pass rule sensible for 15 check shots per club type, given that the owner wants few shots?
 5. Do the message names clash with anything in OpenFlight or Launch Test?
 6. Which failure is missing from the tests?
 7. What is the most promising way to read spin from an ordinary, unmarked ball outdoors with this hardware?

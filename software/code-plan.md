@@ -1,6 +1,6 @@
 # Code plan for the unit's software
 
-December 31, 2026. **Draft for review. No code has been written, and nothing here has run on real parts.**
+December 31, 2026. **Being built, and open for review. Steps 1 to 6 need no parts. Nothing here has run on real parts.** What's done so far is in [CHANGES.md](CHANGES.md).
 
 The unit turns on, levels itself, shows an alignment screen from its two cameras, then works out and shows every number on its own screen. It runs [OpenFlight](https://github.com/open-flight/openflight) for the radars and adds our own two-camera, leveling, checking and screen code. The Mac app is F.O.S.S. Launch Test, which connects over Wi-Fi.
 
@@ -72,8 +72,8 @@ Each camera gets its own program because Raspberry Pi says two cameras running a
 
 ```text
 software/
-  openflight/              copy of OpenFlight at one exact version, brought in with git subtree
-  patches/                 each change to it as its own small patch, with the reason
+  openflight/              the parts of OpenFlight we run, at one exact version
+  patches/                 each change to it as its own small patch, and the hash of every file
   foss_launch/             our Python package (Python 3.13, same as OpenFlight)
     messages/              every message as a typed class, and the JSON schema made from them
     server/                app.py, openflight_client.py, join.py, sessions.py, status.py
@@ -132,9 +132,14 @@ openflight-server --host 127.0.0.1 --web-port 8081
   --iwr6843-tee-m <front of the unit to the middle of the ball>
   --iwr6843-net-m <front of the unit to the net>
   --iwr6843-array-depth-m <antenna behind the front of the unit>
+  --iwr6843-ball-detector follow
+  --kld7-ball-distance <the ball distance again, in feet>
+  --kld7-radar-height-inches <speed radar above the ball>
 ```
 
-The trigger option is called `sound`, but with the self-trigger the angle radar does the triggering and no microphone is used. A test runs these exact options through the pinned version's own option check, so a wrong or missing one fails before it reaches the unit. We ran that check on December 31: these options are accepted, and leaving out `--iwr6843` is refused.
+The trigger option is called `sound`, but with the self-trigger the angle radar does the triggering and no microphone is used. A test runs these exact options through the pinned version's own option check, so a wrong or missing one fails before it reaches the unit. We ran that check on December 31: these options are accepted, and leaving out `--iwr6843` is refused. The options are written in one place, `server/run_openflight.py`, which also starts OpenFlight from its own folder, because it looks for its settings files there.
+
+**`follow` was missing from the first plan.** Without it, OpenFlight doesn't look for the ball, and it withholds the radar board's own launch angles. With it, the trigger also aims at the ball it found. The last two options are named after an older radar, but OpenFlight uses them to correct ball speed.
 
 **The three distances matter.** All are measured on the real unit and kept in its settings:
 
@@ -144,10 +149,11 @@ The trigger option is called `sound`, but with the self-trigger the angle radar 
 
 OpenFlight then adds the radar board's own range error. In step 8, `tee_range_offset.py` from OpenFlight measures what's left for our unit. The alignment screen's hitting zone is centered on the ball distance in the settings. If the radar finds the ball more than one range step away, the unit asks to move the ball and doesn't say Ready.
 
-**Three things OpenFlight does that our server corrects:**
+**Four things OpenFlight does that our server corrects:**
 
 - **It fills in a typical launch angle when it can't read one** (`launch_angle_vertical_source: "estimated"`). Our server drops that value.
 - **Its carry can rest on that typical angle.** We work out carry again from the values we accepted. If launch wasn't read, carry is marked estimated.
+- **It corrects ball speed with the launch angle, even one it filled in.** The speed radar reads a rising ball slow, by about 2 mph for a driver and 4 for a wedge. Our server goes back to what the radar read and corrects it with a launch angle that was read. If there was none, it uses the club's typical angle and marks ball speed estimated. Being 4° off then costs about 0.5 mph.
 - **The launch angle on the shot is only the radar board's own.** The Pi's slower result, which has done better, is in the `iwr6843_capture` line of the session log. Our server reads it there.
 
 **Updating:** a newer OpenFlight goes in on its own branch. It is accepted only if its own tests pass, our patches still apply, and `tools/replay.py` gives results at least as good on every stored recording.

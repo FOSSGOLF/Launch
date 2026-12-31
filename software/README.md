@@ -1,6 +1,6 @@
 # Software
 
-**The software for the unit isn't written yet.** This folder has the plans and a working design of the screen.
+**The software for the unit is being written.** It runs with pretend shots on any computer. It hasn't run on the real parts yet.
 
 | | What it is |
 |---|---|
@@ -10,6 +10,35 @@
 | [planning](planning/README.md) | Earlier studies. The plans above replace them where they differ |
 
 The plan builds on [OpenFlight](https://github.com/open-flight/openflight) for the radars, shot detection and messages, and adds the second camera, sensor fusion, leveling and the unit's own screen.
+
+## Try it
+
+Needs Python 3.13 and [uv](https://docs.astral.sh/uv/), on a Mac or a Raspberry Pi. On a Linux PC, OpenFlight's `lgpio` part may refuse to install, because it comes ready-made only for the Pi.
+
+```sh
+cd software
+uv venv && uv pip install -e ./openflight -e . --group dev
+uv run --no-sync pytest                                             # the tests
+```
+
+To run it with pretend shots, use two Terminal windows:
+
+```sh
+uv run --no-sync python -m foss_launch.server.run_openflight --pretend   # OpenFlight, on port 8081
+uv run --no-sync foss-server                                             # our server, on port 8080
+```
+
+F.O.S.S. Launch Test connects to `localhost:8080`. Shots and settings are kept in `~/foss-launch-data`.
+
+## Folders
+
+| | |
+|---|---|
+| `foss_launch/` | Our server, the shot math, what may be shown, and storage |
+| `foss_body/` | Leveling, feet, lights and battery |
+| `ui/` | The unit's screen |
+| `openflight/`, `patches/` | OpenFlight at one exact version, and our changes to it |
+| `tests/`, `tools/` | Tests that need no parts, and tools for replaying and scoring shots |
 
 The first steps need no parts. The full order is in the code plan.
 

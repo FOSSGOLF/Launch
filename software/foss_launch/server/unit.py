@@ -1,0 +1,291 @@
+"""Joins everything into shots, keeps them, and decides what to send. No network code in here."""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Awaitable, Callable, Mapping
+from pathlib import Path
+
+from .. import MATH_VERSION
+from ..clubs import CLUBS
+from ..show.passes import Passes
+from ..show.rules import Conditions, states
+from ..store.database import Store
+from .join import Attempt, Effect, Joiner
+from .publish import build_shot
+from .session_log import SessionLog
+from .settings import DISTANCES, Distances, UnitSettings
+from .status import Situation, unit_status
+
+log = logging.getLogger(__name__)
+Send = Callable[[str, dict], Awaitable[None]]
+FULL_RECORDING_S = 10.0
+"""Longest the angle radar is blind after a shot. It says itself when it can see again."""
+
+
+class Cameras:
+    """Stands in until step 7 adds the camera programs: none connected, nothing recorded."""
+
+    count = 0
+    wanted = 0
+
+    def keep(self, uid: str) -> None:
+        """Set the last second aside for this swing."""
+
+
+class Unit:
+    def __init__(
+        self, store: Store, send: Send, *, log_folder: Path, passes: Passes | None = None,
+        cameras: Cameras | None = None, clock: Callable[[], float] = time.time,
+        to_openflight: Callable[[str, dict], Awaitable[bool]] | None = None,
+        to_body: Callable[..., bool] | None = None, recordings: bool = True,
+        boot: str = "",
+    ):
+        self.store, self.send, self.clock = store, send, clock
+        self.cameras = cameras or Cameras()
+        self.passes = passes or Passes.load()
+        self.log = SessionLog(log_folder)
+        self.to_openflight = to_openflight
+        self.to_body = to_body or (lambda *_, **__: False)
+        self.recordings = recordings
+        self.joiner = Joiner()
+        self.joiner.restore(store.unfinished())
+        self.settings = UnitSettings.model_validate(store.setting("unit") or {})
+        self.distances = DISTANCES | (store.setting("distances") or {})
+        self.situation = Situation(started=clock(), cameras_wanted=self.cameras.wanted)
+        self._last_status: dict | None = None
+        if boot != store.setting("boot"):
+            store.set_setting("boot", boot)
+            self._change(aligned=False)  # it was turned off, so it may have been moved
+
+    # From OpenFlight
+
+    async def from_openflight(self, event: str, data: dict) -> None:
+        now, s = self.clock(), self.situation
+        if event == "connected":
+            s.openflight, s.ball = True, None
+            if self.to_openflight:
+                await self.to_openflight("set_club", {"club": self.settings.club})
+                await self.to_openflight("get_iwr_setup", {})
+        elif event == "disconnected":
+            s.openflight = False
+        elif event == "iwr_setup":
+            s.ball = data
+        elif event == "radar_ready":
+            s.radar_busy_until = 0.0
+        elif event == "club_changed":
+            if data.get("selected") and data.get("club") != self.settings.club:
+                await self.set_club(str(data.get("club")), tell_openflight=False)
+        elif event == "session_state":
+            if "mock_mode" in data:
+                self._pretend(bool(data["mock_mode"]))
+            for shot in data.get("shots") or []:
+                await self._shot(shot, now)
+        elif event in ("shot", "shot_update"):
+            if isinstance(data.get("shot"), dict):
+                await self._shot(data["shot"], now)
+        elif event == "shot_processing":
+            await self._processing(str(data.get("state")), now)
+        await self.tick()
+
+    def _pretend(self, yes: bool) -> None:
+        """OpenFlight itself says its shots are pretend. Only then may unchecked numbers be shown."""
+        self.situation.pretend = yes
+        if any(s["settings"].get("pretend") != yes for s in self.store.session_rows()):
+            self.store.new_session()  # pretend and real shots never share one
+        if yes and not self.passes.everything:
+            self.passes = Passes.for_pretend_shots()
+        elif not yes and self.passes.everything:
+            self.passes = Passes.load()
+
+    async def _processing(self, state: str, now: float) -> None:
+        if state == "capturing":
+            await self._do(self.joiner.capturing(now, self.cameras.count))
+            if self.recordings and not self.situation.pretend:
+                self.situation.radar_busy_until = now + FULL_RECORDING_S
+        elif state == "failed":
+            await self._do(self.joiner.failed(now))
+        if state in ("capturing", "calculating", "failed"):
+            await self.send("shot_processing", {"state": state})
+
+    async def _shot(self, shot: Mapping, now: float) -> None:
+        if shot.get("swing_speed_duration_ms") is not None:
+            return  # OpenFlight's speed training, which has no ball
+        live = self.joiner.live(shot) is not None
+        if not live and self.store.knows(shot):
+            return
+        self.joiner.log_file = self.log.name
+        await self._do(self.joiner.shot(shot, now))
+
+    async def read_log(self) -> None:
+        now = self.clock()
+        for file, entry in self.log.poll():
+            if entry["type"] == "iwr6843_capture":
+                if self.joiner.is_live(entry) or not self.store.knows_capture(entry):
+                    await self._do(self.joiner.capture_line(entry, file, now))
+            else:
+                if self.joiner.live(entry) is None and not self.store.knows(entry):
+                    self.joiner.log_file = file
+                    await self._do(self.joiner.shot(_as_sent(entry), now))
+                await self._do(self.joiner.radar_finished(entry, file, now))
+
+    # Cameras and the solver
+
+    async def clip(self, uid: str, camera: int, first: float, last: float) -> None:
+        await self._do(self.joiner.clip(uid, camera, first, last, self.clock()))
+        self._save_attempt(self.joiner.find(uid))
+
+    async def solved(self, uid: str, values: Mapping, notes: list[str]) -> None:
+        await self._do(self.joiner.solved(uid, values, notes, self.clock()))
+
+    async def ball_left(self) -> None:
+        """The backup trigger: a camera saw the ball go."""
+        await self._do(self.joiner.capturing(self.clock(), self.cameras.count, "camera"))
+
+    # From the screen and the Mac
+
+    async def set_club(self, club: str, *, tell_openflight: bool = True) -> None:
+        if club not in CLUBS:
+            return
+        self._change(club=club)
+        if tell_openflight and self.to_openflight:
+            await self.to_openflight("set_club", {"club": club})
+        await self.send("club_changed", {"club": club, "selected": True})
+        await self._send_number_states()
+
+    async def set_tags(self, **tags) -> None:
+        self._change(**{k: v for k, v in tags.items() if v is not None})
+        await self.send("tags_changed", self.tags())
+        await self._send_number_states()
+
+    async def set_shot_tags(self, timestamp: str, **tags) -> bool:
+        """Corrects an old shot. Its numbers stay as they were."""
+        saved = self.store.shot(timestamp=timestamp)
+        if saved is None:
+            return False
+        tags = {k: v for k, v in tags.items() if v is not None}
+        attempt = self.store.attempt(saved["uid"])
+        settings = saved["settings"] | tags
+        # Spin passes for one kind of ball only, so what may be shown is worked out again.
+        sent = build_shot(attempt, timestamp, settings, self.passes) if attempt else saved["sent"] | tags
+        self.store.replace_sent(saved["uid"], sent, settings)
+        await self.send("shot_update", {"shot": sent, "final": saved["final"]})
+        return True
+
+    async def set_deleted(self, timestamp: str, deleted: bool) -> bool:
+        if not self.store.mark_deleted(timestamp, deleted):
+            return False
+        await self.send("shot_deleted" if deleted else "shot_restored", {"timestamp": timestamp})
+        if not deleted:
+            saved = self.store.shot(timestamp=timestamp)
+            await self.send("shot_update", {"shot": saved["sent"], "final": saved["final"]})
+        return True
+
+    async def change_settings(self, **changes) -> None:
+        self._change(**changes)
+        if "level_wait_s" in changes:
+            self.to_body("set_wait", seconds=self.settings.level_wait_s)
+        await self.send("unit_settings", self.settings.model_dump())
+        await self.tick()
+
+    def set_distances(self, **changes) -> dict:
+        """OpenFlight reads these when it starts, so a change needs it restarted."""
+        self.distances = Distances.model_validate(self.distances | changes).model_dump()
+        self.store.set_setting("distances", self.distances)
+        return self.distances
+
+    # What's sent on connecting
+
+    def tags(self) -> dict:
+        return self.settings.model_dump(include={"location", "ball_type", "ball_dots"})
+
+    def session_state(self) -> dict:
+        return {
+            "mock_mode": self.situation.pretend, "club": self.settings.club,
+            "shots": self.store.session_shots(),
+        }
+
+    def number_states(self) -> dict:
+        """For the unit's own screen, so a number that can't be shown isn't offered anywhere."""
+        c = self.settings
+        when = Conditions(c.club, c.ball_type, c.ball_dots, c.location)
+        return {name: str(state) for name, state in states(when, self.passes).items()}
+
+    # Every so often
+
+    async def tick(self) -> None:
+        now, s = self.clock(), self.situation
+        await self._do(self.joiner.tick(now))
+        s.cameras, s.reading, s.aligned = self.cameras.count, self.joiner.busy(), self.settings.aligned
+        status = unit_status(s, now)
+        if status.can_shoot or status.state == "reading":
+            self.to_body("shot_may_come")  # locks the feet for a few seconds, and is sent again
+        out = status.model_dump()
+        if out != self._last_status:
+            self._last_status = out
+            await self.send("unit_status", out)
+
+    async def body_status(self, body: dict | None) -> None:
+        before, self.situation.body = self.situation.body, body
+        if body and before and before["state"] == "level" and body["state"] != "level":
+            self._change(aligned=False)  # it moved, so the target line has to be checked again
+            await self.send("unit_settings", self.settings.model_dump())
+        await self.tick()
+
+    @property
+    def last_status(self) -> dict | None:
+        return self._last_status
+
+    # Inside
+
+    async def _do(self, effects: list[Effect]) -> None:
+        for what, item in effects:
+            if what == "loose":
+                self.store.save_loose(item)
+                log.warning("Not joined: %s, %s", item.what, item.why)
+                continue
+            if what == "opened":
+                self.cameras.keep(item.uid)
+            elif what in ("shot", "update"):
+                await self._publish(what, item)
+            self._save_attempt(item)
+
+    async def _publish(self, what: str, a: Attempt) -> None:
+        saved = self.store.shot(uid=a.uid)
+        if saved:
+            timestamp, settings = saved["timestamp"], saved["settings"]
+        else:
+            timestamp = self.store.free_timestamp(a.of_timestamp)
+            settings = self._settings_now()
+        sent = build_shot(a, timestamp, settings, self.passes)
+        # Sent before it's saved, because a memory card can take a while. If the power goes in
+        # between, the shot is read back from OpenFlight's log with the same id.
+        if not (saved and saved["deleted"]):
+            await self.send("shot_update" if saved else "shot", {"shot": sent, "final": a.state == "final"})
+        self.store.save(a, sent, settings, MATH_VERSION)
+
+    def _settings_now(self) -> dict:
+        body = self.situation.body or {}
+        return self.settings.model_dump(
+            include={"club", "location", "ball_type", "ball_dots", "hand", "target_line_deg"}
+        ) | {
+            "distances": self.distances, "tilt_deg": body.get("tilt_deg"),
+            "not_level": bool(body) and body["state"] != "level", "pretend": self.situation.pretend,
+        }
+
+    def _save_attempt(self, a: Attempt | None) -> None:
+        if a is not None:
+            self.store.save_attempt(a)
+
+    def _change(self, **changes) -> None:
+        self.settings = UnitSettings.model_validate(self.settings.model_dump() | changes)
+        self.store.set_setting("unit", self.settings.model_dump())
+
+    async def _send_number_states(self) -> None:
+        await self.send("number_states", self.number_states())
+
+
+def _as_sent(entry: Mapping) -> dict:
+    """A shot from the log, without what the log adds."""
+    return {k: v for k, v in entry.items() if k not in ("ts", "type", "pipeline_ms", "readings", "iwr6843_onboard")}

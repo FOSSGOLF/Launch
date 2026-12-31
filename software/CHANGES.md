@@ -2,6 +2,26 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: step 1, OpenFlight and our server
+
+The owner gave the go-ahead to start building. This is the first step of the [build order](code-plan.md#build-order-and-tests).
+
+| Added | Why |
+|---|---|
+| `openflight/`, `patches/` | The pinned OpenFlight, unchanged. Only the parts that run, about 3 MB of its 223 MB. The plan said git subtree, but that can't leave parts out, so every file's hash is listed and tested instead |
+| `foss_launch/server/` | Connects to OpenFlight, ties every message to the right shot, and is the only thing the screen and the Mac talk to |
+| `foss_launch/show/` | Decides which numbers may be shown. Nothing has passed yet, so only speeds, smash and carry show |
+| `foss_launch/store/` | Keeps every shot, trigger and setting through a restart |
+| `foss_launch/messages/` | Every message as a typed class, checked on the way in |
+
+**Found while building, and fixed in the plan:**
+
+- **OpenFlight has to be started with `--iwr6843-ball-detector follow`.** It's off by default. Without it, there would be no ball messages, and the radar board's own launch angles would be withheld.
+- **OpenFlight corrects ball speed with the launch angle, even one it filled in.** We go back to what the radar read and correct it ourselves. Without a launch angle that was read, ball speed is marked estimated.
+- **It has to start from its own folder**, or it doesn't find its settings files.
+
+**Checked:** OpenFlight's own tests at the pinned version, run on the full repository: 7,096 passed in the full run. The other 14 tests and 2 files failed only because of how it was installed here, and passed when run again. Ours: 61 passed, including the real OpenFlight with its pretend radar, our server, and a plain web socket that connects the way Launch Test does. Passing a shot on took 11 ms here. A Raspberry Pi is slower and hasn't been measured. Launch Test itself hasn't been run against it yet.
+
 ## December 31, 2026: code plan, after the first review
 
 The review is in [pull request 2](https://github.com/FOSSGOLF/Launch/pull/2#issuecomment-8264396245). All four points were right and are in [code-plan.md](code-plan.md).

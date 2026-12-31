@@ -114,6 +114,9 @@ const runs = {
     await page.locator('.tile[data-metric=path] .value:not(.missed)').waitFor()
     await status('Ready')
     await fits('overview'); await picture('overview')
+    // A direction is + or −, and the unit is beside the name
+    assert.match(await page.locator('.tile[data-metric=path] .value').innerText(), /^([+−]\d+\.\d|0\.0)°$/)
+    assert.equal((await page.locator('.tile[data-metric=carry] .label small').innerText()).toLowerCase(), 'yds')
 
     // Swipe through the pages and back
     const names = ['Club data', 'Impact', 'Ball flight', 'Overview']

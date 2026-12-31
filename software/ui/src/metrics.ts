@@ -1,6 +1,7 @@
 import type { Shot, Unit } from './unit'
 
-export type Kind = 'side' | 'launch' | 'descent' | 'offset' | 'height' | 'impact' | 'flight' | ''
+/** `side` and `up` have a + or a −, as on a TrackMan: + is right, or up. */
+export type Kind = 'side' | 'up' | 'offset' | 'height' | 'impact' | 'flight' | ''
 /** `needs`: its fields. A tile is offered only while every one of them may be shown. */
 export type Metric = { name: string; unit: string; places: number; kind: Kind; needs: string[] }
 const m = (name: string, unit: string, places: number, kind: Kind, ...needs: string[]): Metric => ({ name, unit, places, kind, needs })
@@ -8,7 +9,7 @@ const m = (name: string, unit: string, places: number, kind: Kind, ...needs: str
 export const groups: Record<string, Record<string, Metric>> = {
   Ball: {
     ball: m('Ball speed', 'mph', 1, '', 'ball_speed_mph'),
-    launch: m('Launch angle', '°', 1, 'launch', 'launch_angle_vertical'),
+    launch: m('Launch angle', '°', 1, '', 'launch_angle_vertical'),
     direction: m('Launch direction', '°', 1, 'side', 'launch_angle_horizontal'),
     spin: m('Spin rate', 'rpm', 0, '', 'spin_rpm'),
     axis: m('Spin axis', '°', 1, 'side', 'spin_axis_deg'),
@@ -19,10 +20,10 @@ export const groups: Record<string, Record<string, Metric>> = {
     club: m('Club speed', 'mph', 1, '', 'club_speed_mph'),
     smash: m('Smash factor', '', 2, '', 'smash_factor'),
     path: m('Club path', '°', 1, 'side', 'club_path_deg'),
-    attack: m('Attack angle', '°', 1, 'launch', 'club_angle_deg'),
+    attack: m('Attack angle', '°', 1, 'up', 'club_angle_deg'),
     face: m('Face angle', '°', 1, 'side', 'face_angle_deg'),
     ftp: m('Face to path', '°', 1, 'side', 'face_to_path_deg'),
-    loft: m('Dynamic loft', '°', 1, 'launch', 'dynamic_loft_deg'),
+    loft: m('Dynamic loft', '°', 1, '', 'dynamic_loft_deg'),
     spinLoft: m('Spin loft', '°', 1, '', 'spin_loft_deg'),
     plane: m('Swing plane', '°', 1, '', 'swing_plane_deg'),
     swing: m('Swing direction', '°', 1, 'side', 'swing_direction_deg'),
@@ -39,7 +40,7 @@ export const groups: Record<string, Record<string, Metric>> = {
     total: m('Total distance', 'yds', 0, '', 'total_yards'),
     offline: m('Offline', 'yds', 1, 'side', 'side_yards'),
     apex: m('Apex', 'ft', 0, '', 'peak_height_ft'),
-    descent: m('Descent angle', '°', 1, 'descent', 'landing_angle_deg'),
+    descent: m('Descent angle', '°', 1, '', 'landing_angle_deg'),
   },
 }
 export const metrics: Record<string, Metric> = Object.assign({}, ...Object.values(groups))
@@ -91,8 +92,9 @@ export function text(s: Shot | undefined, key: string): string {
   const { places, kind } = metrics[key]!
   let n = valueOf(s, key)
   if (n === null) return '–'
-  if (['side', 'offset', 'height'].includes(kind)) n = Math.abs(n)
-  return n.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }).replace('-', '−')
+  if (kind === 'offset' || kind === 'height') n = Math.abs(n) // its word says which way
+  const signDisplay = kind === 'side' || kind === 'up' ? 'exceptZero' : 'auto'
+  return n.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places, signDisplay }).replace('-', '−')
 }
 export function word(key: string, v: number | null, hand: 'right' | 'left'): string {
   if (v === null) return ''

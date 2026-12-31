@@ -1,0 +1,13 @@
+partdown 3
+part "Fan dust filter" {
+  bought
+  designation "60 mm PC fan dust filter, PVC mesh, square, with four screw holes, used as it comes"
+  material "PVC" (density: 1350 kg/m3)
+  mass 2 g
+  color "#2a2c31"
+  // The four fan screws go through its corner holes. Nothing gets cut.
+  // rough: 60 x 60 mm and 0.45 to 0.5 mm thick, as other sellers list the same mesh. The holes are read from the cart picture, about 50 mm apart like those of the fan.
+  sketch plan on xy { mesh = rect(60 mm, 60 mm, corner: 4 mm) - circle(d: 4.3 mm, center: [25 mm, 25 mm]) - circle(d: 4.3 mm, center: [-25 mm, 25 mm]) - circle(d: 4.3 mm, center: [25 mm, -25 mm]) - circle(d: 4.3 mm, center: [-25 mm, -25 mm]) }
+  mesh = extrude(plan, 0.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

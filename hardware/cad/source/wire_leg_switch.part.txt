@@ -1,0 +1,27 @@
+partdown 3
+part "Leg switch cable" {
+  bought
+  designation "3-wire cable that comes with the switch, 70 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 9 g
+  color "#e2b714"
+  // 3.3 V, ground and signal. Never 5 V.
+  // rough: The spare length is folded and not drawn.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(173.4 mm) { body = rect(7.2 mm, 4.2 mm, center: [70 mm, 42.7 mm]) }
+  plug_1 = extrude(plug_1_plan, 13 mm)
+  sketch plug_2_plan on xy(60.82 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_2 = extrude(plug_2_plan, 2.5 mm)
+  sketch plug_3_plan on xy(60.82 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_3 = extrude(plug_3_plan, 2.5 mm)
+  cable_1 = tube(along: [[73.5 mm, 42.7 mm, 179.9 mm], [77.5 mm, 42.7 mm, 179.9 mm], [78.4 mm, 42.79 mm, 177.5 mm], [76.2 mm, 43.26 mm, 167.27 mm], [79.62 mm, 43.53 mm, 155.46 mm], [81.77 mm, 42.4 mm, 115.56 mm], [79.71 mm, 41.08 mm, 112.16 mm], [78.62 mm, 40.97 mm, 111.29 mm], [75.77 mm, 41.05 mm, 110.11 mm], [63.46 mm, 45.17 mm, 109.52 mm], [62 mm, 45.5 mm, 108 mm], [62 mm, 45.5 mm, 104 mm]], d: 2.6 mm, bend: 2.4 mm)
+  cable_2 = tube(along: [[62 mm, 45.5 mm, 104 mm], [63.2 mm, 45.9 mm, 101 mm], [67.68 mm, 47.57 mm, 88.86 mm], [67.67 mm, 49.57 mm, 83.17 mm], [66.07 mm, 46.13 mm, 76.86 mm], [64.93 mm, 45.73 mm, 73.24 mm], [63.24 mm, 43.52 mm, 67.25 mm], [64.92 mm, 45 mm, 62.13 mm], [67 mm, 43.1 mm, 62.07 mm], [67 mm, 40.9 mm, 62.07 mm]], d: 2 mm, bend: 1.8 mm)
+  cable_3 = tube(along: [[62 mm, 45.5 mm, 104 mm], [61 mm, 45.5 mm, 101 mm], [56.37 mm, 49.51 mm, 90.39 mm], [55.7 mm, 48.87 mm, 80.94 mm], [64.34 mm, 48.55 mm, 61.05 mm], [71.76 mm, 43.78 mm, 53.79 mm], [79.9 mm, 44.5 mm, 39.2 mm], [79.9 mm, 44.5 mm, 36.6 mm]], d: 1.4 mm, bend: 1.6 mm)
+  color plug_1 "#eceae2"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color cable_1 "#e2b714"
+  color cable_2 "#e2b714"
+  color cable_3 "#e2b714"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

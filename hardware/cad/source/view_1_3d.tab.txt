@@ -1,0 +1,518 @@
+{
+ "title": "3D viewer",
+ "about": "Drag the rear leg or visor, or press a button. A switch feels the leg, and the front feet follow at real speed.",
+ "show": "world",
+ "format": "4.162",
+ "physics": 8,
+ "result": "simulated",
+ "scaleProp": false,
+ "joints": {
+  "lift_left": {
+   "sound": "motor"
+  },
+  "lift_right": {
+   "sound": "motor"
+  },
+  "pin_pull": {
+   "spring": "2 N/mm"
+  },
+  "leg_swing": {
+   "friction": "0.25 N·m",
+   "sound": "plain"
+  },
+  "visor_swing": {
+   "friction": "0.12 N·m",
+   "start": "106 deg",
+   "sound": "plain"
+  }
+ },
+ "design": {
+  "fixed": true,
+  "at": [
+   0,
+   0,
+   "1 mm"
+  ],
+  "flexible": [
+   "visor",
+   "spring_pin",
+   "leg_button",
+   "switch_right",
+   "switch_left"
+  ]
+ },
+ "camera": {
+  "from": [
+   "140 deg",
+   "12 deg"
+  ],
+  "at": [
+   0,
+   "50 mm",
+   "140 mm"
+  ],
+  "span": "640 mm"
+ },
+ "scenes": [
+  {
+   "title": "White case",
+   "duration": "30 s",
+   "expect": [
+    "joint of leg_swing under 34 deg",
+    "joint of visor_swing over 104 deg"
+   ],
+   "inputs": [],
+   "sliders": [],
+   "readouts": [],
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "0 deg",
+     "most": "5 N·m",
+     "button": "Fold it up"
+    },
+    {
+     "t": "1.4 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "180 deg",
+     "most": "5 N·m"
+    },
+    {
+     "t": "25.5 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "32.75 deg",
+     "most": "5 N·m",
+     "button": "Set it up"
+    },
+    {
+     "t": "27.4 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "106 deg",
+     "most": "5 N·m"
+    }
+   ],
+   "electronics": {
+    "sensors": {
+     "leg": {
+      "joint": "leg_swing"
+     },
+     "foot_r": {
+      "joint": "lift_right"
+     },
+     "foot_l": {
+      "joint": "lift_left"
+     }
+    },
+    "loop": {
+     "button": "clamp(1.9 mm - 59.5 mm * tan(180 deg - leg), 0 mm, 1.9 mm) * (leg > 120 deg)",
+     "pressed": "leg > 179.3 deg",
+     "folded": "if(held(pressed > 0) > 1 s, 1, if(held(pressed < 1) > 1 s, 0, folded))",
+     "feet": "29 mm * folded",
+     "pin": "5.5 mm * (leg > 33.5 deg) * (leg < 140 deg)"
+    },
+    "outputs": [
+     {
+      "motor": "lift_right",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "lift_left",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "pin_pull",
+      "to": "pin",
+      "speed": "25 mm/s",
+      "most": "40 N"
+     },
+     {
+      "motor": "leg_button_in",
+      "to": "button",
+      "speed": "300 mm/s",
+      "most": "10 N"
+     },
+     {
+      "motor": "leg_swing",
+      "to": "180 deg",
+      "speed": "60 deg/s",
+      "most": "0.6 N·m * (leg > 172 deg)"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Clear case",
+   "duration": "30 s",
+   "expect": [
+    "joint of leg_swing under 34 deg",
+    "joint of visor_swing over 104 deg"
+   ],
+   "inputs": [],
+   "sliders": [],
+   "readouts": [],
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lower_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lower_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "upper_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "upper_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_middle",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_cover",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_frame",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_back",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "power_bracket",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "power_clip",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "port_holder",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pad_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pad_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "servo_holder_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "servo_holder_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "speed_panel",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "angle_panel",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_pad_one",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_pad_two",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_lower_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_upper_low",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_upper_high",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_high_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_high_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "front_lip_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "front_lip_screw_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_middle_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pin_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pin_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lock_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lock_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_joint_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_side_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_side_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": "0.5 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "0 deg",
+     "most": "5 N·m",
+     "button": "Fold it up"
+    },
+    {
+     "t": "1.4 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "180 deg",
+     "most": "5 N·m"
+    },
+    {
+     "t": "25.5 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "32.75 deg",
+     "most": "5 N·m",
+     "button": "Set it up"
+    },
+    {
+     "t": "27.4 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "106 deg",
+     "most": "5 N·m"
+    }
+   ],
+   "electronics": {
+    "sensors": {
+     "leg": {
+      "joint": "leg_swing"
+     },
+     "foot_r": {
+      "joint": "lift_right"
+     },
+     "foot_l": {
+      "joint": "lift_left"
+     }
+    },
+    "loop": {
+     "button": "clamp(1.9 mm - 59.5 mm * tan(180 deg - leg), 0 mm, 1.9 mm) * (leg > 120 deg)",
+     "pressed": "leg > 179.3 deg",
+     "folded": "if(held(pressed > 0) > 1 s, 1, if(held(pressed < 1) > 1 s, 0, folded))",
+     "feet": "29 mm * folded",
+     "pin": "5.5 mm * (leg > 33.5 deg) * (leg < 140 deg)"
+    },
+    "outputs": [
+     {
+      "motor": "lift_right",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "lift_left",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "pin_pull",
+      "to": "pin",
+      "speed": "25 mm/s",
+      "most": "40 N"
+     },
+     {
+      "motor": "leg_button_in",
+      "to": "button",
+      "speed": "300 mm/s",
+      "most": "10 N"
+     },
+     {
+      "motor": "leg_swing",
+      "to": "180 deg",
+      "speed": "60 deg/s",
+      "most": "0.6 N·m * (leg > 172 deg)"
+     }
+    ]
+   }
+  }
+ ]
+}

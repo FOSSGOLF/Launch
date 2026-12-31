@@ -1,0 +1,1558 @@
+{
+ "title": "On the grass",
+ "about": "It levels itself on a slope you can turn. In the fold scenes, drag the rear leg or visor, or press a button.",
+ "show": "world",
+ "format": "4.162",
+ "physics": 8,
+ "result": "simulated",
+ "place": "park",
+ "scaleProp": false,
+ "joints": {
+  "lift_left": {
+   "sound": "motor"
+  },
+  "lift_right": {
+   "sound": "motor"
+  },
+  "pin_pull": {
+   "spring": "2 N/mm"
+  },
+  "leg_swing": {
+   "friction": "0.25 N·m",
+   "sound": "plain"
+  },
+  "visor_swing": {
+   "friction": "0.12 N·m",
+   "start": "106 deg",
+   "sound": "plain"
+  }
+ },
+ "design": {
+  "flexible": [
+   "visor",
+   "spring_pin",
+   "leg_button",
+   "switch_right",
+   "switch_left"
+  ]
+ },
+ "camera": {
+  "from": [
+   "-30 deg",
+   "9 deg"
+  ],
+  "at": [
+   0,
+   "60 mm",
+   "190 mm"
+  ],
+  "span": "900 mm"
+ },
+ "scenes": [
+  {
+   "title": "Level itself",
+   "duration": "24 s",
+   "expect": [
+    "design stays upright",
+    "tilt of design under 0.5 deg"
+   ],
+   "inputs": [],
+   "sliders": [
+    {
+     "name": "Turn the slope",
+     "id": "way",
+     "range": [
+      0,
+      "345 deg"
+     ],
+     "value": "0 deg",
+     "step": "15 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Steepness",
+     "id": "steep",
+     "range": [
+      0,
+      "7 deg"
+     ],
+     "value": "4 deg",
+     "step": "0.5 deg",
+     "shownAs": "angle (deg)"
+    }
+   ],
+   "readouts": [
+    {
+     "name": "Still for, needs 5 s",
+     "signal": "waited",
+     "shownAs": "time (s)"
+    },
+    {
+     "name": "Off level",
+     "signal": "off",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Foot travel left",
+     "signal": "room",
+     "shownAs": "length (mm)"
+    }
+   ],
+   "steps": [],
+   "electronics": {
+    "sensors": {
+     "lean": {
+      "tilt": "design"
+     },
+     "foot_r": {
+      "joint": "lift_right"
+     },
+     "foot_l": {
+      "joint": "lift_left"
+     }
+    },
+    "loop": {
+     "sx": "smooth(lean.x, 0.15 s)",
+     "sy": "smooth(lean.y, 0.15 s)",
+     "move": "max(abs(rate(sx)), abs(rate(sy)))",
+     "still": "held(move < 0.5 deg/s)",
+     "go": "if(move > 8 deg/s, 0, max(go, still > 5 s))",
+     "waited": "if(go, 5 s, min(still, 5 s))",
+     "off": "max(abs(lean.x), abs(lean.y))",
+     "on": "go * (max(abs(right - foot_r), abs(left - foot_l)) < 2 mm)",
+     "trim_r": "clamp(trim_r + on * 1.2 / 1 s * dt * (169 mm * sin(lean.x) - 111 mm * sin(lean.y)), -20 mm, 29 mm)",
+     "trim_l": "clamp(trim_l - on * 1.2 / 1 s * dt * (169 mm * sin(lean.x) + 111 mm * sin(lean.y)), -20 mm, 29 mm)",
+     "right": "trim_r",
+     "left": "trim_l",
+     "room": "max(0 mm, min(29 mm - max(right, left), 20 mm + min(right, left)))",
+     "level": "go * (off < 0.3 deg) * max(level, held(off < 0.1 deg) > 0.3 s)",
+     "secs": "floor(waited / 1 s)",
+     "off_deg": "off / 1 deg",
+     "stuck": "held(go * max(max(foot_r, foot_l) > 28.4 mm, min(foot_r, foot_l) < -19 mm) * (off > 0.3 deg)) > 1.5 s"
+    },
+    "outputs": [
+     {
+      "motor": "leg_swing",
+      "to": "32.75 deg",
+      "speed": "60 deg/s",
+      "most": "60 N·m"
+     },
+     {
+      "motor": "lift_right",
+      "to": "right",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "lift_left",
+      "to": "left",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "screen": "sign",
+      "text": "Waiting until still, {secs} of 5 s"
+     },
+     {
+      "screen": "sign",
+      "when": "go",
+      "text": "Feet leveling"
+     },
+     {
+      "screen": "sign",
+      "when": "level",
+      "text": "Level"
+     },
+     {
+      "screen": "sign",
+      "when": "stuck",
+      "text": "Too steep, {off_deg:1} deg off level"
+     },
+     {
+      "motor": "leg_button_in",
+      "to": "0 mm",
+      "speed": "300 mm/s",
+      "most": "10 N"
+     }
+    ]
+   },
+   "props": {
+    "turf": {
+     "material": "earth",
+     "color": "#5f8a4e",
+     "finish": "matte",
+     "fixed": true,
+     "at": [
+      0,
+      0,
+      "70 mm"
+     ],
+     "turn": [
+      "steep * cos(way)",
+      "steep * sin(way)",
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        "660 mm",
+        "240 mm"
+       ],
+       "at": [
+        0,
+        "70 mm",
+        "-120 mm"
+       ]
+      },
+      {
+       "box": [
+        "130 mm",
+        "30 mm",
+        "1 mm"
+       ],
+       "at": [
+        "246 mm * sin(way)",
+        "70 mm - 246 mm * cos(way)",
+        "0.6 mm"
+       ],
+       "turn": [
+        0,
+        0,
+        "way"
+       ],
+       "text": "DOWNHILL",
+       "ink": "#ffffff",
+       "color": "#38562f",
+       "finish": "matte",
+       "ghost": true
+      },
+      {
+       "prism": [
+        [
+         "-45 mm",
+         0
+        ],
+        [
+         "45 mm",
+         0
+        ],
+        [
+         0,
+         "42 mm"
+        ]
+       ],
+       "width": "1 mm",
+       "at": [
+        "266 mm * sin(way)",
+        "70 mm - 266 mm * cos(way)",
+        "0.6 mm"
+       ],
+       "turn": [
+        "90 deg",
+        0,
+        "way"
+       ],
+       "color": "#ffffff",
+       "finish": "matte",
+       "ghost": true
+      }
+     ]
+    },
+    "sign": {
+     "fixed": true,
+     "at": [
+      "542 mm",
+      "75 mm",
+      0
+     ],
+     "turn": [
+      0,
+      0,
+      "-52 deg"
+     ],
+     "color": "#1d2329",
+     "finish": "matte",
+     "shapes": [
+      {
+       "box": [
+        "380 mm",
+        "80 mm",
+        "8 mm"
+       ],
+       "round": "2 mm",
+       "at": [
+        0,
+        0,
+        "270 mm"
+       ],
+       "turn": [
+        "90 deg",
+        0,
+        0
+       ],
+       "color": "#1d2329",
+       "ink": "#ffffff",
+       "text": "Waiting until still"
+      },
+      {
+       "box": [
+        "10 mm",
+        "6 mm",
+        "260 mm"
+       ],
+       "at": [
+        0,
+        "7 mm",
+        "130 mm"
+       ],
+       "color": "#1d2329"
+      }
+     ]
+    }
+   },
+   "design": {
+    "at": [
+     0,
+     0,
+     "71 mm"
+    ],
+    "turn": [
+     "steep * cos(way)",
+     "steep * sin(way)",
+     0
+    ],
+    "flexible": [
+     "visor",
+     "spring_pin",
+     "leg_button",
+     "switch_right",
+     "switch_left"
+    ]
+   },
+   "camera": {
+    "from": [
+     "-52 deg",
+     "9 deg"
+    ],
+    "at": [
+     0,
+     "50 mm",
+     "165 mm"
+    ],
+    "span": "980 mm"
+   },
+   "joints": {
+    "visor_swing": {
+     "friction": "0.5 N·m",
+     "start": "106 deg"
+    }
+   }
+  },
+  {
+   "title": "Level, clear case",
+   "duration": "24 s",
+   "expect": [
+    "design stays upright",
+    "tilt of design under 0.5 deg"
+   ],
+   "inputs": [],
+   "sliders": [
+    {
+     "name": "Turn the slope",
+     "id": "way",
+     "range": [
+      0,
+      "345 deg"
+     ],
+     "value": "90 deg",
+     "step": "15 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Steepness",
+     "id": "steep",
+     "range": [
+      0,
+      "7 deg"
+     ],
+     "value": "4 deg",
+     "step": "0.5 deg",
+     "shownAs": "angle (deg)"
+    }
+   ],
+   "readouts": [
+    {
+     "name": "Still for, needs 5 s",
+     "signal": "waited",
+     "shownAs": "time (s)"
+    },
+    {
+     "name": "Off level",
+     "signal": "off",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Foot travel left",
+     "signal": "room",
+     "shownAs": "length (mm)"
+    }
+   ],
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lower_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lower_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "upper_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "upper_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_middle",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_cover",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_frame",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_back",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "power_bracket",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "power_clip",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "port_holder",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pad_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pad_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "servo_holder_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "servo_holder_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "speed_panel",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "angle_panel",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_pad_one",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_pad_two",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_lower_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_upper_low",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_upper_high",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_high_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_high_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "front_lip_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "front_lip_screw_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_middle_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pin_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pin_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lock_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lock_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_joint_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_side_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_side_screws_left",
+     "opacity": 0
+    }
+   ],
+   "electronics": {
+    "sensors": {
+     "lean": {
+      "tilt": "design"
+     },
+     "foot_r": {
+      "joint": "lift_right"
+     },
+     "foot_l": {
+      "joint": "lift_left"
+     }
+    },
+    "loop": {
+     "sx": "smooth(lean.x, 0.15 s)",
+     "sy": "smooth(lean.y, 0.15 s)",
+     "move": "max(abs(rate(sx)), abs(rate(sy)))",
+     "still": "held(move < 0.5 deg/s)",
+     "go": "if(move > 8 deg/s, 0, max(go, still > 5 s))",
+     "waited": "if(go, 5 s, min(still, 5 s))",
+     "off": "max(abs(lean.x), abs(lean.y))",
+     "on": "go * (max(abs(right - foot_r), abs(left - foot_l)) < 2 mm)",
+     "trim_r": "clamp(trim_r + on * 1.2 / 1 s * dt * (169 mm * sin(lean.x) - 111 mm * sin(lean.y)), -20 mm, 29 mm)",
+     "trim_l": "clamp(trim_l - on * 1.2 / 1 s * dt * (169 mm * sin(lean.x) + 111 mm * sin(lean.y)), -20 mm, 29 mm)",
+     "right": "trim_r",
+     "left": "trim_l",
+     "room": "max(0 mm, min(29 mm - max(right, left), 20 mm + min(right, left)))",
+     "level": "go * (off < 0.3 deg) * max(level, held(off < 0.1 deg) > 0.3 s)",
+     "secs": "floor(waited / 1 s)",
+     "off_deg": "off / 1 deg",
+     "stuck": "held(go * max(max(foot_r, foot_l) > 28.4 mm, min(foot_r, foot_l) < -19 mm) * (off > 0.3 deg)) > 1.5 s"
+    },
+    "outputs": [
+     {
+      "motor": "leg_swing",
+      "to": "32.75 deg",
+      "speed": "60 deg/s",
+      "most": "60 N·m"
+     },
+     {
+      "motor": "lift_right",
+      "to": "right",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "lift_left",
+      "to": "left",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "screen": "sign",
+      "text": "Waiting until still, {secs} of 5 s"
+     },
+     {
+      "screen": "sign",
+      "when": "go",
+      "text": "Feet leveling"
+     },
+     {
+      "screen": "sign",
+      "when": "level",
+      "text": "Level"
+     },
+     {
+      "screen": "sign",
+      "when": "stuck",
+      "text": "Too steep, {off_deg:1} deg off level"
+     },
+     {
+      "motor": "leg_button_in",
+      "to": "0 mm",
+      "speed": "300 mm/s",
+      "most": "10 N"
+     }
+    ]
+   },
+   "props": {
+    "turf": {
+     "material": "earth",
+     "color": "#5f8a4e",
+     "finish": "matte",
+     "fixed": true,
+     "at": [
+      0,
+      0,
+      "70 mm"
+     ],
+     "turn": [
+      "steep * cos(way)",
+      "steep * sin(way)",
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        "660 mm",
+        "240 mm"
+       ],
+       "at": [
+        0,
+        "70 mm",
+        "-120 mm"
+       ]
+      },
+      {
+       "box": [
+        "130 mm",
+        "30 mm",
+        "1 mm"
+       ],
+       "at": [
+        "246 mm * sin(way)",
+        "70 mm - 246 mm * cos(way)",
+        "0.6 mm"
+       ],
+       "turn": [
+        0,
+        0,
+        "way"
+       ],
+       "text": "DOWNHILL",
+       "ink": "#ffffff",
+       "color": "#38562f",
+       "finish": "matte",
+       "ghost": true
+      },
+      {
+       "prism": [
+        [
+         "-45 mm",
+         0
+        ],
+        [
+         "45 mm",
+         0
+        ],
+        [
+         0,
+         "42 mm"
+        ]
+       ],
+       "width": "1 mm",
+       "at": [
+        "266 mm * sin(way)",
+        "70 mm - 266 mm * cos(way)",
+        "0.6 mm"
+       ],
+       "turn": [
+        "90 deg",
+        0,
+        "way"
+       ],
+       "color": "#ffffff",
+       "finish": "matte",
+       "ghost": true
+      }
+     ]
+    },
+    "mark_right": {
+     "on": "coupler_right",
+     "shapes": [
+      {
+       "box": [
+        "2 mm",
+        "3 mm",
+        "12 mm"
+       ],
+       "at": [
+        "9 mm",
+        0,
+        "6.8 mm"
+       ],
+       "color": "#e0322a",
+       "ghost": true
+      },
+      {
+       "box": [
+        "2 mm",
+        "3 mm",
+        "12 mm"
+       ],
+       "at": [
+        "-9 mm",
+        0,
+        "6.8 mm"
+       ],
+       "color": "#1f6fe0",
+       "ghost": true
+      }
+     ]
+    },
+    "mark_left": {
+     "on": "coupler_left",
+     "shapes": [
+      {
+       "box": [
+        "2 mm",
+        "3 mm",
+        "12 mm"
+       ],
+       "at": [
+        "9 mm",
+        0,
+        "6.8 mm"
+       ],
+       "color": "#e0322a",
+       "ghost": true
+      },
+      {
+       "box": [
+        "2 mm",
+        "3 mm",
+        "12 mm"
+       ],
+       "at": [
+        "-9 mm",
+        0,
+        "6.8 mm"
+       ],
+       "color": "#1f6fe0",
+       "ghost": true
+      }
+     ]
+    },
+    "sign": {
+     "fixed": true,
+     "at": [
+      "511 mm",
+      "285 mm",
+      0
+     ],
+     "turn": [
+      0,
+      0,
+      "-28 deg"
+     ],
+     "color": "#1d2329",
+     "finish": "matte",
+     "shapes": [
+      {
+       "box": [
+        "380 mm",
+        "80 mm",
+        "8 mm"
+       ],
+       "round": "2 mm",
+       "at": [
+        0,
+        0,
+        "270 mm"
+       ],
+       "turn": [
+        "90 deg",
+        0,
+        0
+       ],
+       "color": "#1d2329",
+       "ink": "#ffffff",
+       "text": "Waiting until still"
+      },
+      {
+       "box": [
+        "10 mm",
+        "6 mm",
+        "260 mm"
+       ],
+       "at": [
+        0,
+        "7 mm",
+        "130 mm"
+       ],
+       "color": "#1d2329"
+      }
+     ]
+    }
+   },
+   "design": {
+    "at": [
+     0,
+     0,
+     "71 mm"
+    ],
+    "turn": [
+     "steep * cos(way)",
+     "steep * sin(way)",
+     0
+    ],
+    "flexible": [
+     "visor",
+     "spring_pin",
+     "leg_button",
+     "switch_right",
+     "switch_left"
+    ]
+   },
+   "camera": {
+    "from": [
+     "-28 deg",
+     "8 deg"
+    ],
+    "at": [
+     0,
+     "40 mm",
+     "170 mm"
+    ],
+    "span": "860 mm"
+   },
+   "joints": {
+    "visor_swing": {
+     "friction": "0.5 N·m",
+     "start": "106 deg"
+    }
+   }
+  },
+  {
+   "title": "Fold and set up",
+   "duration": "30 s",
+   "expect": [
+    "joint of leg_swing under 34 deg",
+    "joint of visor_swing over 104 deg"
+   ],
+   "inputs": [],
+   "sliders": [],
+   "readouts": [],
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "0 deg",
+     "most": "5 N·m",
+     "button": "Fold it up"
+    },
+    {
+     "t": "1.4 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "180 deg",
+     "most": "5 N·m"
+    },
+    {
+     "t": "25.5 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "32.75 deg",
+     "most": "5 N·m",
+     "button": "Set it up"
+    },
+    {
+     "t": "27.4 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "106 deg",
+     "most": "5 N·m"
+    }
+   ],
+   "electronics": {
+    "sensors": {
+     "leg": {
+      "joint": "leg_swing"
+     },
+     "foot_r": {
+      "joint": "lift_right"
+     },
+     "foot_l": {
+      "joint": "lift_left"
+     }
+    },
+    "loop": {
+     "button": "clamp(1.9 mm - 59.5 mm * tan(180 deg - leg), 0 mm, 1.9 mm) * (leg > 120 deg)",
+     "pressed": "leg > 179.3 deg",
+     "folded": "if(held(pressed > 0) > 1 s, 1, if(held(pressed < 1) > 1 s, 0, folded))",
+     "feet": "29 mm * folded",
+     "pin": "5.5 mm * (leg > 33.5 deg) * (leg < 140 deg)"
+    },
+    "outputs": [
+     {
+      "motor": "lift_right",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "lift_left",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "pin_pull",
+      "to": "pin",
+      "speed": "25 mm/s",
+      "most": "40 N"
+     },
+     {
+      "motor": "leg_button_in",
+      "to": "button",
+      "speed": "300 mm/s",
+      "most": "10 N"
+     },
+     {
+      "motor": "leg_swing",
+      "to": "180 deg",
+      "speed": "60 deg/s",
+      "most": "0.6 N·m * (leg > 172 deg)"
+     }
+    ]
+   },
+   "design": {
+    "fixed": true,
+    "at": [
+     0,
+     0,
+     "71 mm"
+    ],
+    "flexible": [
+     "visor",
+     "spring_pin",
+     "leg_button",
+     "switch_right",
+     "switch_left"
+    ]
+   },
+   "props": {
+    "turf": {
+     "material": "earth",
+     "color": "#5f8a4e",
+     "finish": "matte",
+     "fixed": true,
+     "at": [
+      0,
+      0,
+      "70 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "620 mm",
+        "520 mm",
+        "240 mm"
+       ],
+       "at": [
+        0,
+        "90 mm",
+        "-120 mm"
+       ],
+       "round": "6 mm"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "from": [
+     "140 deg",
+     "12 deg"
+    ],
+    "at": [
+     0,
+     "60 mm",
+     "200 mm"
+    ],
+    "span": "720 mm"
+   }
+  },
+  {
+   "title": "Fold, clear case",
+   "duration": "30 s",
+   "expect": [
+    "joint of leg_swing under 34 deg",
+    "joint of visor_swing over 104 deg"
+   ],
+   "inputs": [],
+   "sliders": [],
+   "readouts": [],
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lower_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lower_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "upper_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "upper_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_middle",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_cover",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_frame",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_back",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "power_bracket",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "power_clip",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "port_holder",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pad_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pad_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "servo_holder_right",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "servo_holder_left",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "speed_panel",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "angle_panel",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_pad_one",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "battery_pad_two",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_lower_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_upper_low",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "seam_upper_high",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_high_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_high_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "front_lip_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "front_lip_screw_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_middle_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pin_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "visor_pin_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lock_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "lock_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "screen_joint_screws",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_low_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back_high_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_side_screws_right",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "tower_side_screws_left",
+     "opacity": 0
+    },
+    {
+     "t": "0.5 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "0 deg",
+     "most": "5 N·m",
+     "button": "Fold it up"
+    },
+    {
+     "t": "1.4 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "180 deg",
+     "most": "5 N·m"
+    },
+    {
+     "t": "25.5 s",
+     "for": "2.2 s",
+     "drive": "leg_swing",
+     "to": "32.75 deg",
+     "most": "5 N·m",
+     "button": "Set it up"
+    },
+    {
+     "t": "27.4 s",
+     "for": "1.2 s",
+     "drive": "visor_swing",
+     "to": "106 deg",
+     "most": "5 N·m"
+    }
+   ],
+   "electronics": {
+    "sensors": {
+     "leg": {
+      "joint": "leg_swing"
+     },
+     "foot_r": {
+      "joint": "lift_right"
+     },
+     "foot_l": {
+      "joint": "lift_left"
+     }
+    },
+    "loop": {
+     "button": "clamp(1.9 mm - 59.5 mm * tan(180 deg - leg), 0 mm, 1.9 mm) * (leg > 120 deg)",
+     "pressed": "leg > 179.3 deg",
+     "folded": "if(held(pressed > 0) > 1 s, 1, if(held(pressed < 1) > 1 s, 0, folded))",
+     "feet": "29 mm * folded",
+     "pin": "5.5 mm * (leg > 33.5 deg) * (leg < 140 deg)"
+    },
+    "outputs": [
+     {
+      "motor": "lift_right",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "lift_left",
+      "to": "feet",
+      "speed": "1.5 mm/s",
+      "most": "60 N"
+     },
+     {
+      "motor": "pin_pull",
+      "to": "pin",
+      "speed": "25 mm/s",
+      "most": "40 N"
+     },
+     {
+      "motor": "leg_button_in",
+      "to": "button",
+      "speed": "300 mm/s",
+      "most": "10 N"
+     },
+     {
+      "motor": "leg_swing",
+      "to": "180 deg",
+      "speed": "60 deg/s",
+      "most": "0.6 N·m * (leg > 172 deg)"
+     }
+    ]
+   },
+   "design": {
+    "fixed": true,
+    "at": [
+     0,
+     0,
+     "71 mm"
+    ],
+    "flexible": [
+     "visor",
+     "spring_pin",
+     "leg_button",
+     "switch_right",
+     "switch_left"
+    ]
+   },
+   "props": {
+    "turf": {
+     "material": "earth",
+     "color": "#5f8a4e",
+     "finish": "matte",
+     "fixed": true,
+     "at": [
+      0,
+      0,
+      "70 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "620 mm",
+        "520 mm",
+        "240 mm"
+       ],
+       "at": [
+        0,
+        "90 mm",
+        "-120 mm"
+       ],
+       "round": "6 mm"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "from": [
+     "140 deg",
+     "12 deg"
+    ],
+    "at": [
+     0,
+     "60 mm",
+     "200 mm"
+    ],
+    "span": "720 mm"
+   }
+  }
+ ]
+}

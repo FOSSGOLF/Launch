@@ -1,0 +1,44 @@
+partdown 3
+part "High plate (white ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 40)
+  color "#f2f1ec"
+
+  // Closes the long-range radar's bay from behind, 17 mm behind its cover. The Raspberry Pi and the battery end below it.
+  sketch plate_plan on xz(-36 mm) { s = polygon([[-110.5 mm, 95.5 mm], [51.4 mm, 95.5 mm], [51.4 mm, 140 mm], [-110.5 mm, 140 mm]]) + polygon([[51.3 mm, 107.5 mm], [110.5 mm, 107.5 mm], [110.5 mm, 140 mm], [51.3 mm, 140 mm]]) + polygon([[-116.4 mm, 137.5 mm], [115.1 mm, 137.5 mm], [115.1 mm, 246.6 mm], [-116.4 mm, 246.6 mm]]) - polygon([[-92 mm, 84 mm], [-48 mm, 84 mm], [-48 mm, 108.5 mm], [-92 mm, 108.5 mm]]) - polygon([[-112 mm, 84 mm], [-103 mm, 84 mm], [-103 mm, 106 mm], [-112 mm, 106 mm]]) - polygon([[-21.5 mm, 84 mm], [-2.5 mm, 84 mm], [-2.5 mm, 109 mm], [-21.5 mm, 109 mm]]) - polygon([[-6.1 mm, 114.6 mm], [34.5 mm, 114.6 mm], [34.5 mm, 155.2 mm], [-6.1 mm, 155.2 mm]]) - polygon([[34.3 mm, 114.6 mm], [74.9 mm, 114.6 mm], [74.9 mm, 155.2 mm], [34.3 mm, 155.2 mm]]) }
+  plate = extrude(plate_plan, 2.5 mm, down: true)
+  // Hooks hold two of the 40 mm heat sinks against the radar's heat block. The fan's air flows through them.
+  sketch hook_low_1_plan on yz(8.2 mm) { s = polygon([[48.8 mm, 113.9 mm], [48.8 mm, 115.9 mm], [47.2 mm, 115.9 mm], [47.2 mm, 114.6 mm], [38.4 mm, 114.6 mm], [38.4 mm, 110.9 mm]]) }
+  hook_low_1 = extrude(hook_low_1_plan, 12 mm)
+  sketch hook_high_1_plan on yz(8.2 mm) { s = polygon([[38.4 mm, 158.9 mm], [38.4 mm, 155.2 mm], [47.2 mm, 155.2 mm], [47.2 mm, 153.9 mm], [48.8 mm, 153.9 mm], [48.8 mm, 155.9 mm]]) }
+  hook_high_1 = extrude(hook_high_1_plan, 12 mm)
+  sketch hook_low_2_plan on yz(40.6 mm) { s = polygon([[48.8 mm, 113.9 mm], [48.8 mm, 115.9 mm], [47.2 mm, 115.9 mm], [47.2 mm, 114.6 mm], [38.4 mm, 114.6 mm], [38.4 mm, 110.9 mm]]) }
+  hook_low_2 = extrude(hook_low_2_plan, 12 mm)
+  sketch hook_high_2_plan on yz(40.6 mm) { s = polygon([[38.4 mm, 158.9 mm], [38.4 mm, 155.2 mm], [47.2 mm, 155.2 mm], [47.2 mm, 153.9 mm], [48.8 mm, 153.9 mm], [48.8 mm, 155.9 mm]]) }
+  hook_high_2 = extrude(hook_high_2_plan, 12 mm)
+  // Four posts for the middle back cover. The one in the middle takes the pull of the leg magnets. Its lower edge goes behind the leg bar.
+  sketch cover_posts_plan on xz(-38.4 mm) { s = repeat(circle(d: 8 mm), at: [[84 mm, 168 mm], [-95 mm, 232 mm], [91.5 mm, 232 mm], [0 mm, 215.5 mm]]) }
+  cover_posts = extrude(cover_posts_plan, 13 mm, down: true)
+  // The posts widen at the plate, because a pull at the finger recess would crack them off here first.
+  sketch post_feet_plan on xz(-38.4 mm) { s = repeat(circle(d: 13 mm), at: [[84 mm, 168 mm], [-95 mm, 232 mm], [91.5 mm, 232 mm], [0 mm, 215.5 mm]]) }
+  post_feet = extrude(post_feet_plan, 2.5 mm, down: true, draft: 45 deg)
+  cover_pilots = hole(place(origin: [0, 51.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[84 mm, -168 mm], [-95 mm, -232 mm], [91.5 mm, -232 mm], [0 mm, -215.5 mm]], d: 2.6 mm, depth: 10 mm)
+  // A ledge over the finger recess of the middle back cover. Picking the unit up over the top pulls on it, 0.2 mm below. The gap in it leaves room for a screw head.
+  sketch lift_ledge_plan on yz(-55 mm) { s = polygon([[38.4 mm, 239 mm], [38.55 mm, 239 mm], [40.75 mm, 241.68 mm], [42.5 mm, 241.87 mm], [42.5 mm, 246.6 mm], [38.4 mm, 246.6 mm]]) }
+  lift_ledge = extrude(lift_ledge_plan, 110 mm)
+  // The ledge runs into two broad pads. The top screws go through them, because the whole pull goes into the case there.
+  sketch lift_pads_plan on xz(-38.4 mm) { s = polygon([[51 mm, 246.6 mm], [51 mm, 242 mm], [54.4 mm, 242 mm], [54.4 mm, 226 mm], [97 mm, 226 mm], [97 mm, 246.6 mm]], corner: [0, 0, 0, 2 mm, 4 mm, 4 mm]) + polygon([[-51 mm, 246.6 mm], [-101 mm, 246.6 mm], [-101 mm, 226 mm], [-54.4 mm, 226 mm], [-54.4 mm, 242 mm], [-51 mm, 242 mm]], corner: [0, 4 mm, 4 mm, 2 mm, 0, 0]) }
+  lift_pads = extrude(lift_pads_plan, 3.00 mm, down: true)
+  top_screws = hole(place(origin: [0, 41.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-70 mm, -243.0 mm], [70 mm, -243.0 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  plate_screws = hole(place(origin: [0, 38.5 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-98 mm, -99 mm], [-30 mm, -99 mm], [47 mm, -99 mm], [-113 mm, -150 mm], [-113 mm, -215 mm], [111.6 mm, -150 mm], [111.6 mm, -215 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  // Screws from behind hold the radar's own 12 mm standoffs.
+  radar_screws = hole(place(origin: [0, 38.5 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-85.6 mm, -232.5 mm], [100 mm, -232.5 mm], [-100 mm, -112.5 mm], [100 mm, -112.5 mm]], d: 2.8 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame plate_heads = axis(plate_screws, at: plate.end)
+  frame top_heads = axis(top_screws, at: lift_pads.end)
+  frame radar_heads = axis(radar_screws, at: plate.end)
+  frame adapter_seat = place(origin: [-50 mm, 35.9 mm, 197.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame sink_seat_one = place(origin: [14.2 mm, 36.1 mm, 134.9 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame sink_seat_two = place(origin: [54.6 mm, 36.1 mm, 134.9 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame print_bed = place(plate.start, at: [0, 165 mm])
+}

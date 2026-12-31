@@ -1,0 +1,21 @@
+partdown 3
+part "Magnet cap (white ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#f2f1ec"
+
+  // Lies behind the three magnets in the middle back cover and holds them in with two screws. No glue.
+  // why: The magnets drop in with either side up, so it doesn't matter which way their poles face. A screw through a magnet would only work with one side out.
+  sketch plate_plan on xz(-47.5 mm) { s = slot(from: [0 mm, 201 mm], to: [30 mm, 211 mm], width: 16.4 mm) + slot(from: [0 mm, 201 mm], to: [-30 mm, 211 mm], width: 16.4 mm) }
+  plate = extrude(plate_plan, 2 mm, down: true)
+  // why: The ribbon cable of the left camera passes just below, so the lower tip is cut off.
+  sketch tip_plan on xz(-47 mm) { s = rect(40 mm, 10 mm, center: [0 mm, 190 mm]) }
+  tip = cut(tip_plan, depth: 3 mm)
+  // Three raised discs reach into the pockets and touch the magnets.
+  sketch discs_plan on xz(-49.4 mm) { s = repeat(circle(d: 11 mm), at: [[0 mm, 201 mm], [-30 mm, 211 mm], [30 mm, 211 mm]]) }
+  discs = extrude(discs_plan, 1.15 mm, down: true)
+  screw_holes = hole(place(origin: [0, 47.5 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[-15 mm, 205.8 mm], [15 mm, 205.8 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  frame screw_heads = axis(screw_holes, at: plate.start)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(plate.start, at: [0, 207 mm])
+}

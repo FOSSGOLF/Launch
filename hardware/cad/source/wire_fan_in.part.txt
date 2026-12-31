@@ -1,0 +1,29 @@
+partdown 3
+part "Intake fan lead" {
+  bought
+  designation "The fan's own 2 wires, and a 2-wire 22 AWG extension, about 45 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 8 g
+  color "#e2b714"
+  // Two lever connectors in the left wing join the fan's own lead to the long wires.
+  // 12 V, from the same two connectors as the other fan, so both always run together.
+  // rough: The spare length of the fan's own lead is folded beside the connectors and not drawn.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  cable_1 = tube(along: [[-145.6 mm, 46 mm, 115.6 mm], [-145.6 mm, 46 mm, 112 mm], [-142.88 mm, 33.52 mm, 115.26 mm], [-142.35 mm, 25.83 mm, 126.59 mm], [-144.5 mm, 22 mm, 154 mm], [-144 mm, 19.5 mm, 156.5 mm]], d: 2.4 mm, bend: 2.4 mm)
+  cable_2 = tube(along: [[-144 mm, 19.5 mm, 156.5 mm], [-144.8 mm, 16.8 mm, 158.5 mm], [-147.35 mm, 9 mm, 157.6 mm], [-147.35 mm, 9 mm, 154.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_3 = tube(along: [[-144 mm, 19.5 mm, 156.5 mm], [-142.8 mm, 16.8 mm, 158.4 mm], [-139.65 mm, 9 mm, 157.6 mm], [-139.65 mm, 9 mm, 154.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_4 = tube(along: [[-153.25 mm, 9 mm, 154.6 mm], [-153.25 mm, 9 mm, 157.6 mm], [-144.89 mm, 12.93 mm, 162.02 mm], [-135 mm, 17 mm, 159.6 mm], [-132 mm, 18 mm, 159 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_5 = tube(along: [[-133.75 mm, 9 mm, 154.6 mm], [-133.75 mm, 9 mm, 157.6 mm], [-133.2 mm, 15.8 mm, 158 mm], [-132 mm, 18 mm, 159 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_6 = tube(along: [[-132 mm, 18 mm, 159 mm], [-129 mm, 20 mm, 159.8 mm], [-125.25 mm, 32.39 mm, 171 mm], [-117.22 mm, 42.15 mm, 173.58 mm], [61.4 mm, 42.4 mm, 190.1 mm], [73.98 mm, 42.56 mm, 189.85 mm], [110.47 mm, 42.7 mm, 175.05 mm], [115.88 mm, 47.94 mm, 172.74 mm], [122.96 mm, 47.79 mm, 170.49 mm], [125 mm, 45.72 mm, 169.71 mm], [125.3 mm, 32 mm, 166 mm], [125.6 mm, 27 mm, 162 mm]], d: 2.4 mm, bend: 2.4 mm)
+  cable_7 = tube(along: [[125.6 mm, 27 mm, 162 mm], [127.4 mm, 24.5 mm, 160.6 mm], [126.31 mm, 19.57 mm, 162.98 mm], [128.95 mm, 15.99 mm, 161.6 mm], [151.69 mm, 14.6 mm, 153.17 mm], [159.15 mm, 9 mm, 156.6 mm], [159.15 mm, 9 mm, 159.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_8 = tube(along: [[125.6 mm, 27.2 mm, 162 mm], [125.6 mm, 24.6 mm, 159 mm], [129.61 mm, 25.98 mm, 154.18 mm], [131.61 mm, 23.16 mm, 137.85 mm], [137.05 mm, 9 mm, 123.4 mm], [137.05 mm, 9 mm, 120.4 mm]], d: 1.6 mm, bend: 2 mm)
+  color cable_1 "#e2b714"
+  color cable_2 "#e2b714"
+  color cable_3 "#e2b714"
+  color cable_4 "#e2b714"
+  color cable_5 "#e2b714"
+  color cable_6 "#e2b714"
+  color cable_7 "#e2b714"
+  color cable_8 "#e2b714"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,16 @@
+partdown 3
+part "Power module clip (white ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#f2f1ec"
+
+  // Slide it against the left edge of the power module, then tighten its screw. The slot takes boards from 40 to 44 mm wide.
+  // Drawn in the axes of the case, for a 44 mm board.
+  sketch side_plan on xy(29 mm) { s = polygon([[96.6 mm, 43.2 mm], [113.4 mm, 43.2 mm], [113.4 mm, 47.2 mm], [111 mm, 47.2 mm], [111 mm, 48.5 mm], [109.2 mm, 48.5 mm], [109.2 mm, 47.2 mm], [96.6 mm, 47.2 mm]]) }
+  clip = extrude(side_plan, 11 mm)
+  sketch slot_plan on xz(-42.5 mm) { s = slot(from: [101 mm, 34.5 mm], to: [105 mm, 34.5 mm], width: 3.4 mm) }
+  screw_slot = cut(slot_plan, depth: 7 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_head = place(origin: [105 mm, 43.2 mm, 34.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [105 mm, 43.2 mm, 34.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 3
+part "Camera pulse driver" {
+  bought
+  designation "Adafruit MOSFET driver (5648), STEMMA JST PH"
+  material "FR4" (density: 1850 kg/m3)
+  mass 2.4 g
+  color "#23262a"
+  // Fires both cameras at the same moment. The board and hole sizes come from the board file that Adafruit publishes.
+  sketch plan on xy { board = rect(25.4 mm, 17.78 mm, corner: 2.5 mm) }
+  board = extrude(plan, 1.6 mm)
+  sketch terminal_plan on board.top { terminal = rect(9 mm, 8 mm, center: [4.95 mm, 0]) }
+  terminal = extrude(terminal_plan, 5.5 mm)
+  sketch plug_plan on board.top { plug = rect(6 mm, 8 mm, center: [-8.7 mm, 0]) }
+  plug = extrude(plug_plan, 5.6 mm)
+  holes = hole(plug.end, at: [[10.16 mm, -6.35 mm], [10.16 mm, 6.35 mm]], d: 2.5 mm)
+  color terminal "#eceae2"
+  color plug "#eceae2"
+  frame screw_heads = axis(holes, at: board.top)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

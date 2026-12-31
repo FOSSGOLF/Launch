@@ -1,0 +1,32 @@
+partdown 3
+part "Rod coupler (black carbon nylon)" {
+  material "PA6-CF" (density: 1170 kg/m3)
+  made by print(walls: 6, infill: 100)
+  color "#1e1f22"
+  // Holds the top of the uncut M8 rod and passes the weight into the thrust bearing. Prints standing on its wide end, with the neck up.
+  param nut_flats = 13 mm in 12..14 mm "Brass nut across its flats. Measure yours"
+  param nut_high = 7 mm in 6..7 mm "Height of the slot for the nut"
+  param neck = 7.8 mm in 7.5..8 mm "Thickness of the neck. It has to slide into the bearing"
+  let ceiling = 9.1 mm
+  sketch plan on xy { s = circle(d: 19 mm) }
+  body = extrude(plan, 11.6 mm)
+  low_edge = chamfer(edges(body.start), 0.6 mm)
+  sketch neck_plan on xy(11.5 mm) { s = circle(d: neck) }
+  neck_up = extrude(neck_plan, 15.1 mm)
+  // One nut slides in here from the side and can't turn. The rod goes through it until it meets the plastic above.
+  let half = (nut_flats + 0.3 mm) / 2
+  sketch nut_plan on xy(ceiling) { slot = polygon([[0, -half * 1.1547], [half, -half * 0.5774], [half, 12 mm], [-half, 12 mm], [-half, -half * 0.5774]]) }
+  nut_slot = cut(nut_plan, depth: nut_high)
+  // A second nut is tightened on the rod against this floor from below. That locks the rod.
+  rod_hole = hole(body.start, at: [0, 0], d: 8.6 mm, depth: 5 mm)
+  // Two flats that turn the drive cup.
+  sketch flats_plan on xy(23.4 mm) { s = rect(12 mm, 4 mm, center: [0, 4.8 mm]) + rect(12 mm, 4 mm, center: [0, -4.8 mm]) }
+  flats = cut(flats_plan, depth: 5 mm, from: -5 mm)
+  pilot = hole(neck_up.end, at: [0, 0], d: 2.6 mm, depth: 8.6 mm)
+  frame seat = place(origin: [0, 0, ceiling], z: [0, 0, 1], x: [0, 1, 0])
+  frame nut_seat = place(origin: [0, 0, ceiling - nut_high], z: [0, 0, 1], x: [0, 1, 0])
+  frame lock_nut_seat = place(origin: [0, 0, -6.5 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame bearing_seat = place(origin: [0, 0, 11.6 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame cup_seat = place(origin: [0, 0, 23.4 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,1 @@
+cd /home/user/ins && node build.mjs && cd pdf && timeout 100 google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=20000 --allow-file-access-from-files --print-to-pdf=out.pdf file:///home/user/ins/pdf/index.html >/dev/null 2>&1; pdfinfo out.pdf | grep Pages; rm -f p-*

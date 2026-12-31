@@ -1,0 +1,13 @@
+partdown 3
+part "Battery reader 12 V wire" {
+  bought
+  designation "22 AWG wire, about 50 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 3 g
+  color "#d9372c"
+  // From the plus connector to the Vin+ screw of the battery reader, so it can measure the battery. Never to the Pi.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  cable_1 = tube(along: [[46.7 mm, 27.5 mm, 80.6 mm], [46.7 mm, 27.5 mm, 84.5 mm], [63.52 mm, 41.61 mm, 102.2 mm], [81.74 mm, 41.72 mm, 108.2 mm], [109.22 mm, 41.8 mm, 143.86 mm], [115.75 mm, 48.45 mm, 149.12 mm], [119.13 mm, 50.22 mm, 147.78 mm], [122.35 mm, 49.13 mm, 145.69 mm], [125.09 mm, 46.02 mm, 144.88 mm], [125.1 mm, 34 mm, 145.3 mm], [128.82 mm, 30.43 mm, 146.7 mm], [179.98 mm, 12.51 mm, 155.29 mm], [182.75 mm, 9 mm, 156.6 mm], [182.75 mm, 9 mm, 159.6 mm]], d: 1.6 mm, bend: 2 mm)
+  color cable_1 "#d9372c"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

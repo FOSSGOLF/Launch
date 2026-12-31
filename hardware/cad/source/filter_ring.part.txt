@@ -1,0 +1,15 @@
+partdown 3
+part "Filter ring (white TPU 95A)" {
+  material "TPU 95A" (density: 1210 kg/m3)
+  made by print(walls: 3, infill: 100)
+  color "#f3f2ec"
+
+  // Pushes into the camera face from behind and holds the filter in its pocket. No glue. The lens sits right behind it, so it can't work its way out.
+  // The origin is on the side toward the lens. If the ring is loose or won't go in, change its width a little and print it again.
+  param width = 16.4 mm in 15.8..17 mm "Outside width. The hole for it is 16 mm"
+  sketch ring_plan on xy { s = circle(d: width) - circle(d: 11.6 mm) - rect(3 mm, 2 mm, center: [0, 6 mm]) }
+  ring = extrude(ring_plan, 1.3 mm)
+  // The small notch on the inside is for tweezers, to pull the ring out again.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

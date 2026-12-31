@@ -1,0 +1,48 @@
+partdown 3
+part "TI angle radar" {
+  bought
+  designation "Texas Instruments IWR6843LEVM"
+  material "FR4" (density: 1850 kg/m3)
+  color "#a3262a"
+  // Outline, holes and all taller parts from TI's 3D model of the board in the OpenFlight project's files. rough: The antennas are drawn as plain patches where TI's figure shows them.
+  sketch plan on xy { board = polygon([[0, 0], [68.46 mm, 0], [68.46 mm, 55 mm], [0, 55 mm]], corner: 1 mm) - polygon([[60.63 mm, -1 mm], [70 mm, -1 mm], [70 mm, 14.14 mm], [68.4 mm, 14.14 mm], [60.7 mm, 0 mm]]) }
+  board = extrude(plan, 1.52 mm)
+  sketch chip_plan on board.top { chip = rect(10.4 mm, 10.4 mm, center: [28.1 mm, 28.6 mm]) }
+  chip = extrude(chip_plan, 1.2 mm)
+  sketch antenna_plan on board.top { strips = repeat(rect(1.6 mm, 9 mm), at: [[10 mm, 41 mm], [14 mm, 41 mm], [18 mm, 41 mm], [9 mm, 28 mm], [12 mm, 28 mm], [15 mm, 28 mm], [18 mm, 28 mm]]) }
+  antennas = extrude(antenna_plan, 0.1 mm)
+  // The USB socket, open upward.
+  sketch usb_plan on board.top { usb = rect(8.2 mm, 5.4 mm, center: [63.34 mm, 53.4 mm]) }
+  usb = extrude(usb_plan, 2.7 mm)
+  sketch switch_plan on board.top { switches = rect(8.4 mm, 8.8 mm, center: [62.5 mm, 35.4 mm]) }
+  switches = extrude(switch_plan, 2.6 mm)
+  sketch front_chip_plan on board.top { chips = rect(4.9 mm, 4.9 mm, center: [52.04 mm, 8.4 mm]) + rect(4.9 mm, 3.9 mm, center: [57.3 mm, 5.54 mm]) + rect(6 mm, 4.9 mm, center: [10.25 mm, 15.17 mm]) }
+  front_chips = extrude(front_chip_plan, 1.6 mm)
+  // Two small pin headers whose pins point down past the lower edge. Nothing plugs in there.
+  sketch header_plan on board.top { headers = rect(3.8 mm, 2.4 mm, center: [41.39 mm, 1.5 mm]) + rect(3.8 mm, 2.4 mm, center: [47.42 mm, 1.5 mm]) }
+  headers = extrude(header_plan, 2.3 mm)
+  sketch pin_plan on place(origin: [0, 0.4 mm, 2.67 mm], z: [0, -1, 0], x: [1, 0, 0]) { pins = repeat(rect(0.4 mm, 0.4 mm), at: [[40.12 mm, 0], [41.39 mm, 0], [42.66 mm, 0], [46.15 mm, 0], [47.42 mm, 0], [48.69 mm, 0]]) }
+  pins = extrude(pin_plan, 3.69 mm)
+  // Three wire loops for a test clip.
+  sketch loop_plan on xy(-1.48 mm) { loops = rect(0.9 mm, 1.5 mm, center: [36.6 mm, 2 mm]) + rect(0.9 mm, 1.5 mm, center: [66.83 mm, 15.34 mm]) + rect(0.9 mm, 1.5 mm, center: [66.83 mm, 18.56 mm]) }
+  loops = extrude(loop_plan, 6.35 mm)
+  sketch rear_plan on board.bottom { sockets = rect(21.3 mm, 7.5 mm, center: [40.3 mm, -10.6 mm]) + rect(21.3 mm, 7.5 mm, center: [40.3 mm, -43.4 mm]) + rect(7.5 mm, 21.3 mm, center: [62.6 mm, -30.97 mm]) }
+  sockets = extrude(rear_plan, 3.25 mm)
+  sketch rear_part_plan on board.bottom { rear_parts = rect(30 mm, 18 mm, center: [34 mm, -26.5 mm]) + rect(6 mm, 7 mm, center: [18 mm, -9.6 mm]) }
+  rear_parts = extrude(rear_part_plan, 1.8 mm)
+  // The four holes that hold it, and four that stay empty.
+  holes = hole(board.top, at: [[3.5 mm, 3 mm], [33 mm, 3 mm], [3.5 mm, 52 mm], [52 mm, 52 mm]], d: 3 mm)
+  spare_holes = hole(board.top, at: [[52 mm, 3 mm], [24.91 mm, 3 mm], [24.91 mm, 52 mm], [33 mm, 52 mm]], d: 3 mm)
+  color chip "#23262a"
+  color antennas "#d9b45a"
+  color usb "#b9bec4"
+  color switches "#23262a"
+  color front_chips "#23262a"
+  color headers "#23262a"
+  color pins "#d9b45a"
+  color loops "#d8dbdf"
+  color sockets "#23262a"
+  color rear_parts "#8a6a4a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_heads = axis(holes, at: board.bottom)
+}

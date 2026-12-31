@@ -1,0 +1,12 @@
+partdown 3
+part "Lead screw nut" {
+  bought
+  designation "M8 x 1.25 brass hex nut"
+  material "360 brass"
+  color "#c9a24a"
+  // rough: 13 mm across the flats and 6.5 mm thick is the usual M8 size. The seller gives no sizes, so measure one.
+  sketch plan on xy { hex = polygon([[7.506 mm, 0], [3.753 mm, 6.5 mm], [-3.753 mm, 6.5 mm], [-7.506 mm, 0], [-3.753 mm, -6.5 mm], [3.753 mm, -6.5 mm]]) }
+  body = extrude(plan, 6.5 mm)
+  bore = hole(body.end, at: [0, 0], d: 8.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 3
+part "Leg magnet" {
+  bought
+  designation "Countersunk disc magnet, 12 x 3 mm or 1/2 x 1/8 inch, from the 20-pack"
+  material "Neodymium magnet" (density: 7500 kg/m3)
+  color "#c3c8cf"
+  // The outer face is at the origin.
+  sketch plan on xy { ring_shape = circle(d: 12 mm) }
+  ring = extrude(plan, 3 mm, down: true)
+  screw_hole = hole(ring.top, at: [0, 0], d: 3.2 mm, countersink_d: 6.6 mm)
+  // Where the face of the plastic is: 0.25 mm above the magnet in the leg, 0.65 mm above it in the cover, where a thin skin is in front of it.
+  frame leg_seat = place(origin: [0, 0, 0.25 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame case_seat = place(origin: [0, 0, 0.65 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,23 @@
+partdown 3
+part "Left camera trigger wires" {
+  bought
+  designation "Plug lead for the trigger socket of the camera, with 2-wire 24 AWG extension, about 70 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 7 g
+  color "#5b6fb8"
+  // rough: The camera's manual does not name this socket, so its plug and place are guessed. Buy the lead after the camera arrives.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  cable_1 = tube(along: [[-169.4 mm, 29.9 mm, 223.4 mm], [-169.85 mm, 34.7 mm, 224.7 mm], [-147 mm, 43.6 mm, 232 mm], [-146.6 mm, 43.6 mm, 235.5 mm]], d: 2 mm, bend: 2 mm)
+  cable_2 = tube(along: [[-146.6 mm, 47.5 mm, 234.5 mm], [-146.6 mm, 47.5 mm, 230 mm], [-128.89 mm, 45.34 mm, 184.23 mm], [-80.83 mm, 47.95 mm, 109.5 mm], [-67.02 mm, 34.19 mm, 94.89 mm], [-51.05 mm, 18.29 mm, 91.93 mm], [-50.11 mm, 15.11 mm, 87.07 mm], [-51.2 mm, 15.07 mm, 81.43 mm], [-51.02 mm, 15.1 mm, 78.79 mm], [-48.69 mm, 13.24 mm, 75.51 mm], [-9.97 mm, 13.18 mm, 59.03 mm], [16.76 mm, 14.28 mm, 59.1 mm], [68.66 mm, 14.42 mm, 72.18 mm], [82.83 mm, 13.79 mm, 64.37 mm], [96.96 mm, 9.11 mm, 53.02 mm], [108.6 mm, 12.4 mm, 46.5 mm], [108.6 mm, 12.4 mm, 42.9 mm]], d: 2 mm, bend: 2 mm)
+  cable_3 = tube(along: [[-146.6 mm, 43.6 mm, 235.5 mm], [-145.8 mm, 42.4 mm, 238 mm], [-144.9 mm, 40.65 mm, 242.7 mm], [-142.2 mm, 40.65 mm, 242.7 mm]], d: 1.4 mm, bend: 1.8 mm)
+  cable_4 = tube(along: [[-146.6 mm, 43.6 mm, 235.5 mm], [-147.6 mm, 42.4 mm, 238 mm], [-148.3 mm, 40.65 mm, 242.7 mm], [-151 mm, 40.65 mm, 242.7 mm]], d: 1.4 mm, bend: 1.8 mm)
+  cable_5 = tube(along: [[-142.2 mm, 46.55 mm, 242.7 mm], [-144.9 mm, 46.55 mm, 242.7 mm], [-145.7 mm, 47.5 mm, 237.4 mm], [-146.6 mm, 47.5 mm, 234.5 mm]], d: 1.4 mm, bend: 1.8 mm)
+  cable_6 = tube(along: [[-151 mm, 46.55 mm, 242.7 mm], [-148.3 mm, 46.55 mm, 242.7 mm], [-147.5 mm, 47.5 mm, 237.4 mm], [-146.6 mm, 47.5 mm, 234.5 mm]], d: 1.4 mm, bend: 1.8 mm)
+  color cable_1 "#5b6fb8"
+  color cable_2 "#5b6fb8"
+  color cable_3 "#5b6fb8"
+  color cable_4 "#5b6fb8"
+  color cable_5 "#5b6fb8"
+  color cable_6 "#5b6fb8"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

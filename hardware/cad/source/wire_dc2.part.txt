@@ -1,0 +1,25 @@
+partdown 3
+part "Battery to lights and fans lead" {
+  bought
+  designation "The same lead as from the battery to the Pi, with one plug cut off, and two short 22 AWG wires"
+  material "Cable" (density: 1600 kg/m3)
+  mass 24 g
+  color "#d9372c"
+  // Its bare ends go into the two 12 V connectors. The light switch, both fans, the battery reader and later the long-range radar join there, so the fans run whenever the battery is on.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  plug_1 = tube(along: [[22.05 mm, 34.8 mm, 17.6 mm], [40 mm, 34.8 mm, 17.6 mm]], d: 10 mm)
+  plug_2 = tube(along: [[36 mm, 34.8 mm, 17.6 mm], [36 mm, 39.3 mm, 43.2 mm]], d: 9 mm)
+  cable_1 = tube(along: [[36 mm, 39.12 mm, 42.22 mm], [36.23 mm, 39.74 mm, 45.36 mm], [36.72 mm, 40.19 mm, 47.27 mm], [37.49 mm, 40.67 mm, 49.07 mm], [38.54 mm, 41.17 mm, 50.73 mm], [39.86 mm, 41.68 mm, 52.18 mm], [41.4 mm, 42.16 mm, 53.38 mm], [43.15 mm, 42.6 mm, 54.3 mm], [45.03 mm, 42.99 mm, 54.92 mm], [47 mm, 43.31 mm, 55.23 mm], [49 mm, 43.56 mm, 55.25 mm], [51 mm, 43.74 mm, 55 mm], [54.86 mm, 43.85 mm, 53.82 mm], [56.69 mm, 43.81 mm, 52.97 mm], [60.17 mm, 43.54 mm, 50.94 mm], [65.17 mm, 42.77 mm, 47.59 mm], [68.53 mm, 42.02 mm, 45.48 mm], [72.03 mm, 41.06 mm, 43.71 mm], [75.68 mm, 39.93 mm, 42.42 mm], [79.44 mm, 38.67 mm, 41.64 mm], [85.16 mm, 36.73 mm, 41.33 mm], [89.01 mm, 35.55 mm, 41.62 mm], [94.83 mm, 34.06 mm, 42.41 mm], [100.75 mm, 32.84 mm, 42.83 mm], [106.7 mm, 31.8 mm, 42.39 mm], [112.63 mm, 30.93 mm, 41.51 mm], [118.62 mm, 30.23 mm, 41.05 mm], [120.55 mm, 30 mm, 40.51 mm], [122.37 mm, 29.76 mm, 39.66 mm], [124 mm, 29.51 mm, 38.5 mm], [129.54 mm, 28.34 mm, 32.73 mm], [131 mm, 27.94 mm, 31.39 mm], [134.28 mm, 26.95 mm, 29.26 mm], [136.08 mm, 26.36 mm, 28.56 mm], [137.94 mm, 25.71 mm, 28.14 mm], [139.83 mm, 25 mm, 28.03 mm], [141.7 mm, 24.25 mm, 28.23 mm], [143.49 mm, 23.47 mm, 28.73 mm], [145.17 mm, 22.68 mm, 29.54 mm], [146.7 mm, 21.94 mm, 30.62 mm], [148.06 mm, 21.26 mm, 31.95 mm], [149.22 mm, 20.68 mm, 33.5 mm], [150.17 mm, 20.21 mm, 35.22 mm], [151.47 mm, 19.64 mm, 39 mm], [152.1 mm, 19.52 mm, 42.98 mm], [152.3 mm, 19.76 mm, 47.01 mm], [152.27 mm, 20.36 mm, 51.01 mm], [152.09 mm, 21.36 mm, 54.92 mm], [151.5 mm, 23.53 mm, 60.54 mm], [150.48 mm, 26.32 mm, 65.83 mm], [149.57 mm, 28.36 mm, 69.19 mm], [147.84 mm, 31.51 mm, 74.07 mm], [145.84 mm, 34.49 mm, 78.96 mm], [144.48 mm, 36.25 mm, 82.33 mm], [143.17 mm, 37.73 mm, 85.86 mm], [141.98 mm, 38.86 mm, 89.55 mm], [140.95 mm, 39.56 mm, 93.4 mm], [140.14 mm, 39.79 mm, 97.35 mm], [139.54 mm, 39.53 mm, 101.34 mm], [139.17 mm, 38.8 mm, 105.29 mm], [139.01 mm, 37.63 mm, 109.16 mm], [139.08 mm, 36.08 mm, 112.89 mm], [139.76 mm, 34.31 mm, 116.45 mm], [140.45 mm, 33.4 mm, 118.12 mm], [142.46 mm, 31.51 mm, 121.07 mm], [143.22 mm, 30.24 mm, 122.44 mm], [143.69 mm, 28.87 mm, 123.84 mm], [143.93 mm, 27.6 mm, 125.39 mm], [144.01 mm, 26.57 mm, 127.13 mm], [144.02 mm, 25.86 mm, 129.02 mm], [144 mm, 25.5 mm, 131 mm]], d: 3.6 mm, bend: 10.7 mm)
+  cable_2 = tube(along: [[144 mm, 25.5 mm, 131 mm], [144.4 mm, 25.2 mm, 134.5 mm], [147.9 mm, 25.74 mm, 137.1 mm], [148.85 mm, 25.66 mm, 131.19 mm], [146.19 mm, 16.56 mm, 131.31 mm], [165.05 mm, 9 mm, 156.6 mm], [165.05 mm, 9 mm, 159.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_3 = tube(along: [[144 mm, 25.5 mm, 131 mm], [143.4 mm, 24.6 mm, 134.3 mm], [142.75 mm, 23.8 mm, 137.08 mm], [143.07 mm, 19.18 mm, 134.88 mm], [140.31 mm, 17.29 mm, 136.92 mm], [142.24 mm, 8.18 mm, 130.37 mm], [146.87 mm, 8.01 mm, 127.15 mm], [154.75 mm, 9 mm, 122.9 mm], [154.75 mm, 9 mm, 120.4 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_4 = tube(along: [[170.95 mm, 9 mm, 159.6 mm], [170.95 mm, 9 mm, 156.6 mm], [160.95 mm, 14.28 mm, 150.66 mm], [150.6 mm, 13.7 mm, 146.2 mm], [147.75 mm, 13.7 mm, 146.2 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_5 = tube(along: [[148.85 mm, 9 mm, 120.4 mm], [148.85 mm, 9 mm, 123.4 mm], [148.56 mm, 6.6 mm, 125.46 mm], [150.75 mm, 8.41 mm, 136.77 mm], [150.6 mm, 13.7 mm, 141.3 mm], [147.75 mm, 13.7 mm, 141.3 mm]], d: 1.6 mm, bend: 2 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color cable_1 "#d9372c"
+  color cable_2 "#d9372c"
+  color cable_3 "#d9372c"
+  color cable_4 "#d9372c"
+  color cable_5 "#d9372c"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

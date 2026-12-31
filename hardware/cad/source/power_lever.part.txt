@@ -1,0 +1,16 @@
+partdown 3
+part "Power button (red ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#c8352e"
+
+  // Push its pad on the back of the unit, and the other end presses the battery's own button. At rest there is 1 mm between them.
+  sketch lever_plan on yz(-17 mm) { s = polygon([[31.8 mm, 90.7 mm], [37.4 mm, 90.7 mm], [41.9 mm, 91 mm], [49.1 mm, 91 mm], [49.8 mm, 97.4 mm], [49.4 mm, 98.4 mm], [49.4 mm, 105 mm], [46.6 mm, 105 mm], [46.6 mm, 98.6 mm], [41.9 mm, 98.3 mm], [33 mm, 95 mm]]) }
+  lever = extrude(lever_plan, 10 mm)
+  sketch pad_plan on xz(-49 mm) { s = polygon([[-16.6 mm, 96.4 mm], [-7.4 mm, 96.4 mm], [-7.4 mm, 105.2 mm], [-16.6 mm, 105.2 mm]], corner: 2.4 mm) }
+  pad = extrude(pad_plan, 5.6 mm, down: true)
+  pin_hole = hole(place(origin: [-7 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0]), at: [[45.5 mm, 94.6 mm]], d: 3.4 mm)
+  frame hinge = place(origin: [-12 mm, 45.5 mm, 94.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(lever.start, at: [44 mm, 95 mm])
+}

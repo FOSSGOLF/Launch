@@ -1,0 +1,52 @@
+partdown 3
+part "Rear leg (black carbon nylon)" {
+  material "PA6-CF" (density: 1170 kg/m3)
+  made by print(walls: 6, infill: 50)
+  color "#1e1f22"
+
+  param thread_room = 0.4 mm in 0..0.8 mm "Extra width of the printed M10 thread"
+  param peg_room = 8.3 mm in 8.1..8.6 mm "Pockets for the 8 mm pegs of the leg bar"
+  // The single middle leg. It folds up against the back, so nothing hangs below the case. Drawn hanging straight down, with the hinge at the origin.
+  // From the side: round at the hinge, one even taper, and one round end at the foot.
+  sketch side_plan on yz(-47.000 mm) { s = polygon([[8 mm, 0 mm], [8 mm, -130.240 mm], [2.250 mm, -130.240 mm], [-3.491 mm, -130.558 mm], [-10.400 mm, -6.000 mm], [-7.598 mm, 2.504 mm], [0 mm, 0 mm]], corner: [0 mm, 0 mm, 0 mm, 0 mm, 12 mm, 0 mm, 0 mm]) + circle(d: 16 mm, center: [0, 0]) + circle(d: 11.500 mm, center: [2.250 mm, -130.240 mm]) }
+  flap = extrude(side_plan, 94.000 mm)
+  // Round corners at the foot.
+  sketch corner_plan on xz(12 mm) { s = polygon([[-60 mm, -104 mm], [60 mm, -104 mm], [60 mm, -152 mm], [-60 mm, -152 mm]]) - polygon([[-47.000 mm, -96 mm], [47.000 mm, -96 mm], [47.000 mm, -135.990 mm], [-47.000 mm, -135.990 mm]], corner: [0 mm, 0 mm, 16 mm, 16 mm]) }
+  corners = cut(corner_plan, depth: 24 mm)
+  // The notch leaves the power button free. The battery's percentage shows through the window when the leg is open.
+  sketch notch_plan on xz(12 mm) { s = polygon([[-26.5 mm, -28.5 mm], [26.5 mm, -28.5 mm], [26.5 mm, 12 mm], [-26.5 mm, 12 mm]], corner: [4 mm, 4 mm, 0 mm, 0 mm]) }
+  notch = cut(notch_plan, depth: 24 mm)
+  sketch window_plan on xz(12 mm) { s = polygon([[-24 mm, -84 mm], [24 mm, -84 mm], [24 mm, -39.5 mm], [-24 mm, -39.5 mm]], corner: 6 mm) }
+  window = cut(window_plan, depth: 24 mm)
+  // The same soft edge all the way round.
+  soft_edges = fillet(edges(flap.start, flap.sides), 2 mm)
+  soft_edges_two = fillet(edges(flap.end, flap.sides), 2 mm)
+  // The leg turns on two round pegs of the leg bar. They sit in these pockets, which are open at the top, so the leg slides up onto them. The weight presses the pegs against the closed end.
+  sketch peg_right_plan on yz(47.1 mm) { s = circle(d: peg_room, center: [0 mm, 0 mm]) + polygon([[-peg_room / 2, 0 mm], [peg_room / 2, 0 mm], [peg_room / 2, 9 mm], [-peg_room / 2, 9 mm]]) }
+  peg_right = cut(peg_right_plan, depth: 11 mm)
+  sketch peg_left_plan on yz(-36.1 mm) { s = circle(d: peg_room, center: [0 mm, 0 mm]) + polygon([[-peg_room / 2, 0 mm], [peg_room / 2, 0 mm], [peg_room / 2, 9 mm], [-peg_room / 2, 9 mm]]) }
+  peg_left = cut(peg_left_plan, depth: 11 mm)
+  // A slope round the mouth of each pocket, for the round at the root of the peg.
+  sketch mouth_right_plan on yz(47 mm) { s = circle(d: peg_room + 2 mm, center: [0 mm, 0 mm]) + polygon([[-peg_room / 2 - 1 mm, 0 mm], [peg_room / 2 + 1 mm, 0 mm], [peg_room / 2 + 1 mm, 9 mm], [-peg_room / 2 - 1 mm, 9 mm]]) }
+  mouth_right = cut(mouth_right_plan, depth: 1 mm, draft: 45 deg)
+  sketch mouth_left_plan on place(origin: [-47 mm, 0 mm, 0 mm], z: [-1, 0, 0], x: [0, -1, 0]) { s = circle(d: peg_room + 2 mm, center: [0 mm, 0 mm]) + polygon([[-peg_room / 2 - 1 mm, 0 mm], [peg_room / 2 + 1 mm, 0 mm], [peg_room / 2 + 1 mm, 9 mm], [-peg_room / 2 - 1 mm, 9 mm]]) }
+  mouth_left = cut(mouth_left_plan, depth: 1 mm, draft: 45 deg)
+  // The ends of the two hinge screws keep the leg on its pegs. They turn freely here.
+  sketch pin_hole_plan on yz(48 mm) { s = circle(d: 3.4 mm, center: [0 mm, 0 mm]) }
+  pin_hole = cut(pin_hole_plan, depth: 96 mm)
+  // The spring pin screws in here from inside the notch, so its knob is hidden in the leg. Its M10 thread ends level with the side of the leg.
+  // why: The M10 x 1.5 thread is printed, no tap. Print the small test piece first. If the pin is too tight or too loose in it, change thread_room here.
+  sketch pin_bore_plan on yz(48 mm) { s = circle(d: 8.4 mm + thread_room, center: [-2.1 mm, -15.6 mm]) }
+  pin_bore = cut(pin_bore_plan, depth: 22.5 mm)
+  sketch pin_lead_plan on place(origin: [26.5 mm, -2.1 mm, -15.6 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 11 mm) }
+  pin_lead = cut(pin_lead_plan, depth: 1.1 mm, draft: 45 deg)
+  pin_thread = thread(pin_bore.walls, pitch: 1.5 mm, from: flap.end, depth: 0.8 mm)
+  // Three magnets in a triangle hold the folded leg against the back.
+  // why: Each pocket is 13 mm wide and 3.25 mm deep, so a 12 x 3 mm and a 1/2 x 1/8 inch magnet both fit, and neither sticks out.
+  magnet_pockets = hole(place(origin: [0, 8 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[0 mm, 95 mm], [-30 mm, 105 mm], [30 mm, 105 mm]], d: 2.6 mm, depth: 10.7 mm, counterbore_d: 13 mm, counterbore_depth: 3.25 mm)
+  frame magnet_seats = axis(magnet_pockets, at: flap.back)
+  frame hinge = place(origin: [0 mm, 0 mm, 0 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_seat = place(origin: [28 mm, -2.1 mm, -15.6 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  // Prints on its flat side, the one that lies against the case when folded.
+  frame print_bed = place(origin: [0, 8 mm, -60 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

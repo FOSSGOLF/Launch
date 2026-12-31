@@ -1,0 +1,78 @@
+partdown 3
+part "Camera housing (black ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 40)
+  color "#26282c"
+
+  // why: The user asked to put the infrared lights round the cameras to save space. One black housing now carries both.
+  // Black, because white plastic lets some infrared light through.
+  param toe = 4.9 deg in 0..10 deg "Camera turned in toward the ball"
+  param nod = 15 deg in 9..23 deg "Camera tipped down, measured from the case"
+  // why: 25.5 mm for the lens and 1.5 mm for the ring that holds the filter in front of it.
+  param reach = 27 mm in 22..29 mm "Front of the lens room to camera board"
+  param eye_x = 157 mm "Camera from the middle"
+  param tip_y = 5.4 mm in 4..12 mm "Lens tip behind the front of the case"
+  param board_d = 53 mm "Light board diameter"
+  param light_back = 13.9 mm "Lens tip to the back of the light board"
+  param lens_bore_d = 16.3 mm in 15..16.6 mm "Room for the lens. It is drawn 15.7 mm wide"
+
+  // The way the camera looks. All distances along it start at the lens tip.
+  let look_x = -sin(toe)
+  let look_y = -cos(toe) * cos(nod)
+  let look_z = -cos(toe) * sin(nod)
+  let tip = [eye_x, tip_y, 207.5 mm]
+  let seat_at = [eye_x - reach * look_x, tip_y - reach * look_y, 207.5 mm - reach * look_z]
+  let web_at = [eye_x - light_back * look_x, tip_y - light_back * look_y, 207.5 mm - light_back * look_z]
+
+  sketch block_plan on xz(-5 mm) { outline = polygon([[127 mm, 179.5 mm], [186.7 mm, 179.5 mm], [186.7 mm, 240 mm], [127 mm, 240 mm]], corner: 3 mm) }
+  block = extrude(block_plan, 36 mm, down: true)
+
+  // This slanted cut aims the camera.
+  frame ahead = place(origin: seat_at, z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  sketch slant_plan on ahead { all = rect(140 mm, 160 mm) }
+  slant = cut(slant_plan, depth: 70 mm)
+
+  // The round light board drops in here from the front. The gap at the bottom lets its cable out.
+  frame web = place(origin: web_at, z: [-look_x, -look_y, -look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  sketch cavity_plan on web { cavity = circle(d: board_d + 1 mm) + rect(30 mm, 20 mm, center: [0, 28 mm]) }
+  cavity = cut(cavity_plan, depth: 40 mm)
+  // Room for the two sides of the camera face, which reach a little past the light board.
+  frame face_room = place(origin: [eye_x - 9 mm * look_x, tip_y - 9 mm * look_y, 207.5 mm - 9 mm * look_z], z: [-look_x, -look_y, -look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  sketch sides_plan on face_room { sides = repeat(circle(d: 19.8 mm), at: [[18.2 mm, 0.7 mm], [-18.2 mm, 0.7 mm]]) + circle(d: 20.8 mm, center: [0, -17.8 mm]) }
+  sides = cut(sides_plan, depth: 40 mm)
+
+  // The plug of the light board sticks out about 5 mm behind the board. This room is wide enough for the left and the right housing.
+  // rough: Scaled from the seller's picture. The board's middle hole is 17 mm there, so the 15.7 mm lens goes through it and no tube fits round it.
+  frame web_front = place(origin: web_at, z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  sketch plug_room_plan on web_front { room = rect(32 mm, 17 mm, center: [0, -21.5 mm]) }
+  plug_room = cut(plug_room_plan, depth: 5.6 mm)
+
+  // Room for the camera's lens holder, and the round bore for the lens.
+  frame behind = place(origin: seat_at, z: [-look_x, -look_y, -look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  sketch bore_plan on behind { bore = rect(23 mm, 23 mm, corner: 3 mm) }
+  bore = cut(bore_plan, depth: reach - light_back - 1.3 mm)
+  sketch lens_plan on behind { lens_bore = circle(d: lens_bore_d) }
+  lens_bore = cut(lens_plan, depth: 45 mm)
+  // rough: For M2 screws in the holes of the V2 camera board, 28 x 28 mm apart. Measure a real board first.
+  board_pilots = hole(behind, at: grid(center: [0, 0], count: [2, 2], step: [28 mm, 28 mm]), d: 1.7 mm, depth: 5 mm)
+
+  // Rooms for the case's bosses.
+  sketch room_plan on xz(-5 mm) {
+    boss_rooms = repeat(circle(d: 8.6 mm), at: [[eye_x - 24.5 mm, 185.25 mm], [eye_x + 24.5 mm, 185.25 mm], [eye_x - 24.5 mm, 234.25 mm], [eye_x + 24.5 mm, 234.25 mm]])
+  }
+  boss_rooms = cut(room_plan, depth: 6.9 mm)
+
+  // Four screws from behind. Their heads sit deep in the housing.
+  mount_holes = hole(place(origin: [0, 14.9 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[eye_x - 24.5 mm, -185.25 mm], [eye_x + 24.5 mm, -185.25 mm], [eye_x - 24.5 mm, -234.25 mm], [eye_x + 24.5 mm, -234.25 mm]], d: 3.4 mm, depth: 11 mm)
+  sketch head_plan on xz(-14.9 mm) { head_rooms = repeat(circle(d: 6.6 mm), at: [[eye_x - 24.5 mm, 185.25 mm], [eye_x + 24.5 mm, 185.25 mm], [eye_x - 24.5 mm, 234.25 mm], [eye_x + 24.5 mm, 234.25 mm]]) }
+  head_rooms = cut(head_plan, depth: 40 mm)
+
+  // The camera's ribbon leaves at the bottom, toward the Raspberry Pi.
+  frame board = place(origin: seat_at, z: [look_x, look_y, look_z], x: [0, -sin(nod), cos(nod)])
+  frame light_seat = place(origin: [eye_x - 12.2 mm * look_x, tip_y - 12.2 mm * look_y, 207.5 mm - 12.2 mm * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  // The same place for the left housing, which is mirrored. The board itself isn't, and its plug must point down.
+  frame light_seat_two = place(origin: [eye_x - 12.2 mm * look_x, tip_y - 12.2 mm * look_y, 207.5 mm - 12.2 mm * look_z], z: [look_x, look_y, look_z], x: [-cos(toe), sin(toe) * cos(nod), sin(toe) * sin(nod)])
+  frame mount_heads = axis(mount_holes, at: head_rooms.start)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: seat_at, z: [-look_x, -look_y, -look_z], x: [1, 0, 0])
+}

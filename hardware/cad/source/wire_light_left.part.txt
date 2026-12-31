@@ -1,0 +1,30 @@
+partdown 3
+part "Left light lead" {
+  bought
+  designation "JST PH 2-pin lead, 12 V, with 2-wire 22 AWG extension, about 60 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 10 g
+  color "#b0338a"
+  // Two lever connectors in the left wing join the short lead of the light to the long wires.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(180.6 mm) { body = rect(5 mm, 5 mm, center: [-167.1 mm, 19.2 mm]) }
+  plug_1 = extrude(plug_1_plan, 6 mm)
+  cable_1 = tube(along: [[-167 mm, 19.2 mm, 180.7 mm], [-167 mm, 19.2 mm, 177.9 mm], [-171 mm, 13 mm, 170.5 mm], [-172 mm, 11 mm, 169 mm]], d: 2.4 mm, bend: 2.4 mm)
+  cable_2 = tube(along: [[-168 mm, 11 mm, 167 mm], [-166 mm, 13 mm, 170 mm], [-157.67 mm, 27.31 mm, 176.17 mm], [-128.22 mm, 30.38 mm, 176.13 mm], [-117.05 mm, 41.89 mm, 179.54 mm], [100.99 mm, 44.54 mm, 197.94 mm], [122.33 mm, 48.39 mm, 197.74 mm], [125.13 mm, 45.16 mm, 196.43 mm], [125.1 mm, 33.41 mm, 179.12 mm], [129.25 mm, 29.66 mm, 174.57 mm], [135.34 mm, 29.03 mm, 169.04 mm], [134.37 mm, 28.77 mm, 161.47 mm], [125.3 mm, 30 mm, 155 mm], [126 mm, 25 mm, 151.5 mm]], d: 2.4 mm, bend: 2.4 mm)
+  cable_3 = tube(along: [[-172 mm, 11 mm, 169 mm], [-174.2 mm, 10 mm, 167 mm], [-180.45 mm, 9 mm, 162.6 mm], [-180.45 mm, 9 mm, 159.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_4 = tube(along: [[-172 mm, 11.2 mm, 169 mm], [-170 mm, 10.4 mm, 166 mm], [-169.15 mm, 9.7 mm, 164.6 mm], [-166.85 mm, 9 mm, 162.6 mm], [-166.85 mm, 9 mm, 159.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_5 = tube(along: [[-174.55 mm, 9 mm, 159.6 mm], [-174.55 mm, 9 mm, 162.6 mm], [-170 mm, 12.4 mm, 165 mm], [-168 mm, 11.5 mm, 167 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_6 = tube(along: [[-160.95 mm, 9 mm, 159.6 mm], [-160.95 mm, 9 mm, 162.6 mm], [-165 mm, 11 mm, 165 mm], [-168 mm, 11 mm, 167 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_7 = tube(along: [[126 mm, 25 mm, 151.5 mm], [126.6 mm, 22.5 mm, 149.5 mm], [127.09 mm, 20.77 mm, 148.1 mm], [128.4 mm, 13.7 mm, 146.2 mm], [131.25 mm, 13.7 mm, 146.2 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_8 = tube(along: [[126 mm, 25 mm, 151.5 mm], [125.4 mm, 22 mm, 148 mm], [126.35 mm, 15.8 mm, 141.44 mm], [128.4 mm, 13.7 mm, 141 mm], [131.25 mm, 13.7 mm, 141 mm]], d: 1.6 mm, bend: 2 mm)
+  color plug_1 "#eceae2"
+  color cable_1 "#b0338a"
+  color cable_2 "#b0338a"
+  color cable_3 "#b0338a"
+  color cable_4 "#b0338a"
+  color cable_5 "#b0338a"
+  color cable_6 "#b0338a"
+  color cable_7 "#b0338a"
+  color cable_8 "#b0338a"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

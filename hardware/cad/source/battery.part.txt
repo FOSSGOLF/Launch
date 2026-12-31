@@ -1,0 +1,30 @@
+partdown 3
+part "Battery" {
+  bought
+  designation "TalentCell PB030201-35, 12 V 7000 mAh (76.65 Wh), 162 x 84 x 28.6 mm"
+  material "Battery pack" (density: 1800 kg/m3)
+  mass 410 g
+  color "#2c2f36"
+  param long = 162 mm "Length"
+  param wide = 84 mm "Width"
+  param thick = 28.6 mm "Thickness"
+  // Origin at the port end, on the button's edge. X runs away from the ports, y toward the button, z toward the display.
+  // rough: The places of the ports, button and display are read off the listing's pictures, to about 2 mm. Measure the real one.
+  sketch plan on xy { body = polygon([[0, -wide], [long, -wide], [long, 0], [0, 0]], corner: 5 mm) }
+  body = extrude(plan, thick)
+  sketch port_plan on place(origin: [0, 0, thick / 2], z: [-1, 0, 0], x: [0, 1, 0]) {
+    ports = repeat(circle(d: 8 mm), at: [[-13 mm, 0], [-71 mm, 0]]) + rect(9 mm, 3.4 mm, center: [-31 mm, 0], corner: 1.6 mm) + rect(13 mm, 5.6 mm, center: [-52 mm, 0])
+  }
+  ports = cut(port_plan, depth: 0.6 mm)
+  sketch button_plan on place(origin: [34 mm, 0, thick / 2], z: [0, 1, 0], x: [1, 0, 0]) { button = slot(from: [-3 mm, 0], to: [3 mm, 0], width: 5 mm) }
+  button = extrude(button_plan, 1 mm)
+  sketch display_plan on xy(thick) { display = circle(d: 21 mm, center: [34 mm, -wide / 2]) }
+  display = extrude(display_plan, 0.2 mm)
+  sketch digits_plan on place(origin: [34 mm, -wide / 2, thick + 0.2 mm], z: [0, 0, 1], x: [1, 0, 0]) { digits = text("85%", height: 5.4 mm, font: bold, at: [0, -2.7 mm], align: center) }
+  digits = extrude(digits_plan, 0.1 mm)
+  color button "#c9ccd1"
+  color display "#0c0f14"
+  color digits "#57d98a"
+  color ports "#8f959c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

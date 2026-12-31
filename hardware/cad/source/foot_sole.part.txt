@@ -1,0 +1,25 @@
+partdown 3
+part "Foot sole (white TPU 95A)" {
+  material "TPU 95A" (density: 1210 kg/m3)
+  made by print(walls: 3, infill: 100)
+  color "#f3f2ec"
+
+  // Pushes into the bottom of a front leg, for grip. Its four ribbed pegs hold it without screws or glue. It also closes the hole for the lead screw, so no dirt gets in there.
+  // rough: How hard the pegs grip is not tested. Print one and try it. If they are loose, print it again a little bigger. If the unit tips too easily, pull this out and screw a longer shoe into the four screw holes behind it.
+  param side = 24.6 mm "Width"
+  param thick = 3 mm "Thickness. 1 mm of it stands out of the foot"
+  sketch plan on xy { s = rect(side, side, corner: 1.5 mm) }
+  sole = extrude(plan, thick, down: true)
+  soft_edge = chamfer(edges(sole.end), 0.4 mm)
+  sketch peg_plan on xy(-0.5 mm) { pegs = repeat(circle(d: 3.6 mm), at: [[8.6 mm, 8.6 mm], [-8.6 mm, 8.6 mm], [8.6 mm, -8.6 mm], [-8.6 mm, -8.6 mm]]) }
+  pegs = extrude(peg_plan, 7 mm)
+  sketch rib_plan on xy(2 mm) { ribs = repeat(circle(d: 4.4 mm), at: [[8.6 mm, 8.6 mm], [-8.6 mm, 8.6 mm], [8.6 mm, -8.6 mm], [-8.6 mm, -8.6 mm]]) }
+  ribs = extrude(rib_plan, 0.8 mm)
+  sketch rib_two_plan on xy(4.6 mm) { ribs = repeat(circle(d: 4.4 mm), at: [[8.6 mm, 8.6 mm], [-8.6 mm, 8.6 mm], [8.6 mm, -8.6 mm], [-8.6 mm, -8.6 mm]]) }
+  ribs_two = extrude(rib_two_plan, 0.8 mm)
+  // Room for the end of the lead screw when the foot is all the way up.
+  sketch screw_plan on xy { room = circle(d: 10.5 mm) }
+  screw_room = cut(screw_plan, depth: 1.7 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(sole.end, at: [0, 0])
+}

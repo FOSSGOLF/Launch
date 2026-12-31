@@ -1,0 +1,21 @@
+partdown 3
+part "Tilt sensor" {
+  bought
+  designation "Adafruit LIS3DH, STEMMA QT, product 2809"
+  material "FR4" (density: 1850 kg/m3)
+  mass 3 g
+  color "#23262a"
+  // From Adafruit's own board file: 25.4 x 17.78 mm, holes 20.32 x 12.7 mm apart. Its Y arrow points to the edge marked I2, SDO and CS. Turn that edge toward the ball.
+  sketch plan on xy { board = rect(25.4 mm, 17.8 mm, corner: 2.5 mm) }
+  board = extrude(plan, 1.6 mm)
+  sketch chip_plan on board.top { chip = rect(3 mm, 3 mm) }
+  chip = extrude(chip_plan, 1 mm)
+  sketch plug_plan on board.top { plugs = repeat(rect(4.5 mm, 6 mm), at: [[-10 mm, 0], [10 mm, 0]]) }
+  plugs = extrude(plug_plan, 3 mm)
+  holes = hole(plugs.end, at: [[-10.15 mm, 6.35 mm], [10.15 mm, 6.35 mm]], d: 2.5 mm)
+  // These two stay empty.
+  empty_holes = hole(plugs.end, at: [[-10.15 mm, -6.35 mm], [10.15 mm, -6.35 mm]], d: 2.5 mm)
+  color plugs "#eceae2"
+  frame screw_heads = axis(holes, at: board.top)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

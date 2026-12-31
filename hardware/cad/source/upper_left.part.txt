@@ -1,0 +1,128 @@
+partdown 3
+part "Upper case, left part (white ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 40)
+  color "#f2f1ec"
+
+  // A frame round the long-range radar, with a camera and its lights in the corner. The screen slides in a recess in front of the radar.
+  sketch u_plan on xz { outer = polygon([[-190 mm, 84 mm], [30 mm, 84 mm], [30 mm, 250 mm], [-190 mm, 250 mm]], corner: [0 mm, 0 mm, 0 mm, 8 mm])
+    inner = polygon([[-187 mm, 83 mm], [31 mm, 83 mm], [31 mm, 247 mm], [-187 mm, 247 mm]], corner: [0 mm, 0 mm, 0 mm, 5 mm])
+    u = outer - inner }
+  walls = extrude(u_plan, 51.4 mm, down: true)
+  sketch front_plan on xz(0 mm) { s = polygon([[-190 mm, 84 mm], [30 mm, 84 mm], [30 mm, 250 mm], [-190 mm, 250 mm]], corner: [0 mm, 0 mm, 0 mm, 8 mm])
+    // The black camera face fills this opening.
+    eye = polygon([[-150.81 mm, 235.30 mm], [-162.39 mm, 235.30 mm], [-197.59 mm, 195.40 mm], [-115.61 mm, 195.40 mm]], corner: [10.40 mm, 10.40 mm, 10.40 mm, 10.40 mm])
+    front = s - eye }
+  front = extrude(front_plan, 5 mm, down: true)
+  // The strip under the screen. The battery and the Raspberry Pi are behind it.
+  sketch strip_plan on xz(-4 mm) { s = polygon([[-126 mm, 84 mm], [30 mm, 84 mm], [30 mm, 90.5 mm], [-126 mm, 90.5 mm]]) }
+  strip = extrude(strip_plan, 15.4 mm, down: true)
+  sketch strip_top_plan on xz(-4 mm) { s = polygon([[-126 mm, 90.3 mm], [30 mm, 90.3 mm], [30 mm, 96.5 mm], [-126 mm, 96.5 mm]]) }
+  strip_top = extrude(strip_top_plan, 14 mm, down: true)
+  // Bars behind the edge of the radar cover. All screws are above or below the radar, never in front of it.
+  sketch low_bar_plan on xz(-17 mm) { s = polygon([[-126 mm, 90.3 mm], [30 mm, 90.3 mm], [30 mm, 104.5 mm], [-126 mm, 104.5 mm]]) }
+  low_bar = extrude(low_bar_plan, 10.1 mm, down: true)
+  sketch high_bar_plan on xz(-17 mm) { s = polygon([[-126 mm, 240.7 mm], [30 mm, 240.7 mm], [30 mm, 248 mm], [-126 mm, 248 mm]]) }
+  high_bar = extrude(high_bar_plan, 10.1 mm, down: true)
+  // The rail for the screen, beside the radar.
+  sketch rail_plan on xz(-4 mm) { s = polygon([[-117 mm, 90.4 mm], [-108.2 mm, 90.4 mm], [-108.2 mm, 248 mm], [-117 mm, 248 mm]]) }
+  rail = extrude(rail_plan, 30.6 mm, down: true)
+  sketch rail_back_plan on xz(-34.5 mm) { s = polygon([[-117 mm, 137.5 mm], [-108.2 mm, 137.5 mm], [-108.2 mm, 248 mm], [-117 mm, 248 mm]]) }
+  rail_back = extrude(rail_back_plan, 1.5 mm, down: true)
+  sketch posts_plan on xz(-27 mm) { s = polygon([[-102.5 mm, 94.6 mm], [-93.5 mm, 94.6 mm], [-93.5 mm, 104.2 mm], [-102.5 mm, 104.2 mm]]) + polygon([[-34.5 mm, 94.6 mm], [-25.5 mm, 94.6 mm], [-25.5 mm, 104.2 mm], [-34.5 mm, 104.2 mm]]) + polygon([[-74.5 mm, 240.7 mm], [-65.5 mm, 240.7 mm], [-65.5 mm, 248 mm], [-74.5 mm, 248 mm]]) + polygon([[-24.5 mm, 240.7 mm], [-15.5 mm, 240.7 mm], [-15.5 mm, 248 mm], [-24.5 mm, 248 mm]]) }
+  posts = extrude(posts_plan, 9 mm, down: true)
+  sketch seam_low_plan on xz(-27 mm) { s = polygon([[17.5 mm, 93.2 mm], [30 mm, 93.2 mm], [30 mm, 103.9 mm], [17.5 mm, 103.9 mm]]) }
+  seam_low = extrude(seam_low_plan, 9 mm, down: true)
+  sketch seam_high_plan on xz(-27 mm) { s = polygon([[17.5 mm, 240.7 mm], [30 mm, 240.7 mm], [30 mm, 248 mm], [17.5 mm, 248 mm]]) }
+  seam_high = extrude(seam_high_plan, 9 mm, down: true)
+  // why: Flat screws, because an L-shaped hex key fits in the 34 to 44 mm of room here and a straight screwdriver doesn't.
+  sketch seam_reach_plan on place(origin: [17.5 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0]) { s = repeat(circle(d: 6.4 mm), at: [[31.7 mm, -97.7 mm], [31.7 mm, -244.2 mm]]) }
+  seam_reach = cut(seam_reach_plan, depth: 3.4 mm)
+  sketch seam_bolts_plan on place(origin: [20.9 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0]) { s = repeat(circle(d: 3.4 mm), at: [[31.7 mm, -97.7 mm], [31.7 mm, -244.2 mm]]) }
+  seam_bolts = cut(seam_bolts_plan, depth: 12 mm)
+  sketch seam_sunk_low_plan on place(origin: [20.9 mm, 31.7 mm, 97.7 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 6.4 mm) }
+  seam_sunk_low = cut(seam_sunk_low_plan, depth: 1.5 mm, draft: 45 deg)
+  sketch seam_sunk_high_plan on place(origin: [20.9 mm, 31.7 mm, 244.2 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 6.4 mm) }
+  seam_sunk_high = cut(seam_sunk_high_plan, depth: 1.5 mm, draft: 45 deg)
+  // A way for the wires of the speed radar, over the top of the battery. It is open upward, because jumper plugs are 14 mm long and their wires need room to bend back above them.
+  sketch wire_way_plan on xz(-12.5 mm) { s = polygon([[-82 mm, 83 mm], [-48 mm, 83 mm], [-48 mm, 98 mm], [-82 mm, 98 mm]]) }
+  wire_way = cut(wire_way_plan, depth: 15.5 mm)
+  // Behind the opening the case front is 2.3 mm thick. The gasket and the wide edge of the camera face press against it here.
+  sketch face_edge_plan on xz(-2.3 mm) { s = polygon([[-122.23 mm, 205.19 mm], [-137.97 mm, 226.73 mm], [-150.47 mm, 238.00 mm], [-162.22 mm, 238.00 mm], [-176.64 mm, 226.72 mm], [-189.49 mm, 204.71 mm], [-175.37 mm, 187.05 mm], [-159.85 mm, 180.66 mm], [-153.00 mm, 180.66 mm], [-137.68 mm, 187.04 mm]], corner: [12.90 mm, 3.40 mm, 13.10 mm, 13.10 mm, 3.40 mm, 12.35 mm, 3.40 mm, 6.10 mm, 6.10 mm, 3.40 mm]) }
+  face_edge = cut(face_edge_plan, depth: 2.8 mm)
+  // The camera housing screws to these bosses from behind.
+  sketch eye_bosses_plan on xz(-4 mm) { s = repeat(circle(d: 8 mm), at: [[-132.5 mm, 185.25 mm], [-132.5 mm, 234.25 mm], [-181.5 mm, 185.25 mm], [-181.5 mm, 234.25 mm]]) }
+  eye_bosses = extrude(eye_bosses_plan, 7.5 mm, down: true)
+  eye_pilots = hole(place(origin: [0, 11.5 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-132.5 mm, -185.25 mm], [-132.5 mm, -234.25 mm], [-181.5 mm, -185.25 mm], [-181.5 mm, -234.25 mm]], d: 2.6 mm, depth: 7 mm)
+  // A deep rib that the rear leg hangs on.
+  sketch leg_rib_plan on xz(-4 mm) { s = polygon([[-126.8 mm, 94 mm], [-112.6 mm, 94 mm], [-112.6 mm, 136 mm], [-126.8 mm, 136 mm]]) }
+  leg_rib = extrude(leg_rib_plan, 47.4 mm, down: true)
+  // Wider at the back, so the leg bar lies on a broad seat.
+  sketch seat_plan on xz(-30.6 mm) { s = polygon([[-132.5 mm, 107.5 mm], [-126 mm, 107.5 mm], [-126 mm, 115.4 mm], [-132.5 mm, 115.4 mm]]) }
+  seat = extrude(seat_plan, 20.8 mm, down: true)
+  // Room for cables.
+  sketch plug_room_plan on xz(-21.9 mm) { s = polygon([[-133 mm, 93 mm], [-107.5 mm, 93 mm], [-107.5 mm, 107.5 mm], [-133 mm, 107.5 mm]]) }
+  plug_room = cut(plug_room_plan, depth: 30.5 mm)
+  // A sloped corner under the rib, because a sharp one would crack first here.
+  sketch rib_foot_plan on yz(-126.8 mm) { s = polygon([[21.5 mm, 103.5 mm], [21.9 mm, 103.5 mm], [25.9 mm, 107.5 mm], [25.9 mm, 107.9 mm], [21.5 mm, 107.9 mm]]) }
+  rib_foot = extrude(rib_foot_plan, 18.6 mm)
+  sketch top_boss_plan on yz(-182 mm) { s = polygon([[51.4 mm, 248 mm], [51.4 mm, 240.5 mm], [42 mm, 240.5 mm], [35 mm, 248 mm]]) }
+  top_boss = extrude(top_boss_plan, 12 mm)
+  back_pilots = hole(place(origin: [0, 51.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-122.6 mm, -133.1 mm], [-176 mm, -244.5 mm]], d: 2.6 mm, depth: 7 mm)
+  // The recess, open at the top. The black frame of the screen fills it.
+  sketch recess_plan on xz(0 mm) { s = polygon([[-110 mm, 96.5 mm], [31 mm, 96.5 mm], [31 mm, 251 mm], [-110 mm, 251 mm]]) }
+  recess = cut(recess_plan, depth: 17 mm)
+  // Screws down into the lower case. Their heads sit under the screen, so they go in before it.
+  front_bolts = hole(place(origin: [0, 0, 96.5 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [[-86 mm, 9 mm]], d: 3.4 mm, depth: 13 mm, counterbore_d: 6.6 mm, counterbore_depth: 8.5 mm)
+  sketch front_sunk_one_plan on place(origin: [-86 mm, 9 mm, 88 mm], z: [0, 0, 1], x: [1, 0, 0]) { s = circle(d: 6.4 mm) }
+  front_sunk_one = cut(front_sunk_one_plan, depth: 1.5 mm, draft: 45 deg)
+  frame front_heads = axis(front_bolts, at: strip_top.top)
+  sketch cover_step_plan on xz(-16.9 mm) { s = polygon([[-109.9 mm, 97.5 mm], [109.9 mm, 97.5 mm], [109.9 mm, 246.9 mm], [-109.9 mm, 246.9 mm]]) }
+  cover_step = cut(cover_step_plan, depth: 2.1 mm)
+  sketch radar_room_plan on xz(-17 mm) { s = polygon([[-108 mm, 104.5 mm], [108 mm, 104.5 mm], [108 mm, 240.5 mm], [-108 mm, 240.5 mm]]) }
+  radar_room = cut(radar_room_plan, depth: 20 mm)
+  // Room for the plugs and cables of the long-range radar, 10 mm below its board, also when the radar moves forward.
+  sketch radar_cable_room_plan on xz(-16.9 mm) { s = polygon([[-92 mm, 97.5 mm], [-48 mm, 97.5 mm], [-48 mm, 104.6 mm], [-92 mm, 104.6 mm]]) }
+  radar_cable_room = cut(radar_cable_room_plan, depth: 10.3 mm)
+  // The heads of the screen's two upper screws pass here when the screen slides in from the top.
+  sketch head_notch_plan on xz(-16.9 mm) { s = rect(6.6 mm, 6 mm, center: [-77.45 mm, 249 mm]) }
+  head_notch = cut(head_notch_plan, depth: 2.4 mm)
+  // The groove that the runner slides in.
+  sketch rail_groove_plan on xz(-3.3 mm) { s = polygon([[-113.6 mm, 83 mm], [-109 mm, 83 mm], [-109 mm, 251 mm], [-113.6 mm, 251 mm]]) }
+  rail_groove = cut(rail_groove_plan, depth: 5.1 mm)
+  sketch runner_way_plan on xz(-2.6 mm) { s = polygon([[-110 mm, 83 mm], [-103.9 mm, 83 mm], [-103.9 mm, 97.5 mm], [-110 mm, 97.5 mm]]) }
+  runner_way = cut(runner_way_plan, depth: 12 mm)
+  // Two dents in the side of the groove. The springy arm on the runner of the screen clicks into one with the screen down, and into the other with it up.
+  sketch click_dents_plan on xz(-3.3 mm) { s = polygon([[-113.5 mm, 87.2 mm], [-114.8 mm, 88.6 mm], [-114.8 mm, 91.4 mm], [-113.5 mm, 92.8 mm]]) + polygon([[-113.5 mm, 233.2 mm], [-114.8 mm, 234.6 mm], [-114.8 mm, 237.4 mm], [-113.5 mm, 238.8 mm]]) }
+  click_dents = cut(click_dents_plan, depth: 5.1 mm)
+  cover_pilots = hole(place(origin: [0, 19 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[-104 mm, 100.5 mm], [-104 mm, 243.9 mm], [-42 mm, 100.5 mm], [-42 mm, 243.9 mm], [-10 mm, 100.5 mm], [-10 mm, 243.9 mm]], d: 2.6 mm, depth: 4.6 mm)
+  plate_pilots = hole(place(origin: [0, 36 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-98 mm, -99 mm], [-30 mm, -99 mm], [-113 mm, -150 mm], [-113 mm, -215 mm]], d: 2.6 mm, depth: 8.6 mm)
+  stop_holes = hole(place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[-112.7 mm, 243 mm]], d: 2.6 mm, depth: 10.6 mm, countersink_d: 6.2 mm)
+  soft_edge = chamfer(edges(near: [-190 mm, 0, 160 mm]), 1.2 mm)
+  // why: The fan touched this wall. Now it has 0.6 mm of room, and the wall is still 2.4 mm thick.
+  sketch fan_side_plan on yz(-186.9 mm) { s = polygon([[34.5 mm, 117 mm], [52 mm, 117 mm], [52 mm, 180 mm], [34.5 mm, 180 mm]]) }
+  fan_side = cut(fan_side_plan, depth: 0.7 mm)
+  // The same on the other side of the fan: 0.7 mm of room where it passes the rib.
+  sketch fan_rib_plan on xz(-34.5 mm) { s = polygon([[-128 mm, 117.5 mm], [-126.3 mm, 117.5 mm], [-126.3 mm, 137 mm], [-128 mm, 137 mm]]) }
+  fan_rib = cut(fan_rib_plan, depth: 17.5 mm)
+  // Two screws on this side go through the wall into the foot tower and hold this half on the lower case.
+  tower_high_screws = hole(place(origin: [-190 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0]), at: [[8.3 mm, -92 mm], [45.7 mm, -92 mm]], d: 3.4 mm, depth: 5 mm, countersink_d: 6.2 mm)
+  frame tower_high_heads = axis(tower_high_screws, at: walls.left)
+  // why: OpenFlight's software wants the tilt sensor lying flat. This shelf is level when the case leans back its 10 degrees.
+  sketch tilt_shelf_plan on yz(-156.4 mm) { s = polygon([[4 mm, 169.352 mm], [26.5 mm, 173.319 mm], [26.5 mm, 169.257 mm], [4 mm, 165.29 mm]]) }
+  tilt_shelf = extrude(tilt_shelf_plan, 24.8 mm)
+  // why: Two screws go up through the shelf, with nuts on top of the board. From below there is room for a straight screwdriver, from above there isn't. Do this before the left camera goes in.
+  sketch tilt_holes_plan on place(origin: [-143.7 mm, 15.9 mm, 171.5 mm], z: [0, -sin(10 deg), cos(10 deg)], x: [1, 0, 0]) { s = repeat(circle(d: 2.8 mm), at: [[-10.15 mm, 6.35 mm], [10.15 mm, 6.35 mm]]) }
+  tilt_holes = cut(tilt_holes_plan, depth: 4.4 mm)
+  frame tilt_heads = place(origin: [-143.7 mm, 15.9 mm + 4.06 mm * sin(10 deg), 171.5 mm - 4.06 mm * cos(10 deg)], z: [0, sin(10 deg), -cos(10 deg)], x: [1, 0, 0])
+  frame tilt_seat = place(origin: [-143.7 mm, 15.9 mm, 171.5 mm], z: [0, -sin(10 deg), cos(10 deg)], x: [1, 0, 0])
+  // The leg bar screws on here from behind, with three M3 x 30.
+  bar_pilots = hole(place(origin: [0, 51.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-117.5 mm, -111.8 mm], [-125.5 mm, -111.8 mm]], d: 2.6 mm, depth: 19.5 mm)
+  bar_pilot_high = hole(place(origin: [0, 51.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-119.3 mm, -123 mm]], d: 2.6 mm, depth: 22.7 mm)
+  top_pilots = hole(place(origin: [0, 36 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-70 mm, -243 mm]], d: 2.6 mm, depth: 9.6 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame stop_head = place(origin: [-112.7 mm, 0 mm, 243 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame seam_seat_low = place(origin: [20.9 mm, 31.7 mm, 97.7 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame seam_seat_high = place(origin: [20.9 mm, 31.7 mm, 244.2 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(front.start, at: [-150 mm, 150 mm])
+}

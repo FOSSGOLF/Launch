@@ -1,0 +1,17 @@
+partdown 3
+part "Nylon pan head screw" {
+  bought
+  designation "M3 x {length:mm} pan head screw, white nylon, Phillips"
+  material "Nylon" (density: 1150 kg/m3)
+  color "#e9ebf2"
+  // From the Glarks M3 nylon kit, 20 of the 6 mm ones.
+  param length = 6 mm in 4..12 mm "Length"
+  // Drawn without its thread. The head sits on the origin. rough: The seller gives no head size. This is the largest usual one.
+  sketch plan on xy { shank = circle(d: 2.46 mm) }
+  shank = extrude(plan, length, down: true)
+  sketch head_plan on xy { head = circle(d: 6 mm) }
+  head = extrude(head_plan, 2.4 mm)
+  sketch cross_plan on head.end { key = rect(3.3 mm, 0.72 mm) + rect(0.72 mm, 3.3 mm) }
+  key = cut(cross_plan, depth: 1.2 mm)
+  frame under_head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

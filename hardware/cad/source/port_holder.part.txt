@@ -1,0 +1,25 @@
+partdown 3
+part "Charging port holder (white ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 40)
+  color "#f2f1ec"
+
+  // Presses the flange of the USB-C charging port into its pocket in the side wall. It goes in from behind, over the body of the port, before the motor does.
+  // Drawn where it sits in the case: x to the right seen from the front, y back from the front face, z up.
+  // why: The port's own two screws would sit outside on the case, beside the opening. This way nothing sticks out.
+  sketch plate_plan on yz(178.2 mm) { s = polygon([[9 mm, 108.3 mm], [18 mm, 108.3 mm], [18 mm, 153.7 mm], [9 mm, 153.7 mm]], corner: 1 mm) + polygon([[5.6 mm, 118 mm], [17 mm, 118 mm], [17 mm, 144 mm], [5.6 mm, 144 mm]])
+    way = polygon([[4 mm, 124.4 mm], [15.4 mm, 124.4 mm], [15.4 mm, 137.6 mm], [4 mm, 137.6 mm]])
+    plate = s - way }
+  plate = extrude(plate_plan, 3.3 mm)
+  sketch feet_plan on xz(-9 mm) { s = polygon([[169.6 mm, 108.3 mm], [181.4 mm, 108.3 mm], [181.4 mm, 116.8 mm], [169.6 mm, 116.8 mm]], corner: 1 mm) + polygon([[169.6 mm, 145.2 mm], [181.4 mm, 145.2 mm], [181.4 mm, 153.7 mm], [169.6 mm, 153.7 mm]], corner: 1 mm) }
+  feet = extrude(feet_plan, 3 mm, down: true)
+  // Corners between the feet and the plate, so a push on the charging plug does not bend it.
+  sketch gusset_low_plan on xy(114.8 mm) { s = polygon([[170.6 mm, 11.9 mm], [178.4 mm, 11.9 mm], [178.4 mm, 18 mm]]) }
+  gusset_low = extrude(gusset_low_plan, 2 mm)
+  sketch gusset_high_plan on xy(145.2 mm) { s = polygon([[170.6 mm, 11.9 mm], [178.4 mm, 11.9 mm], [178.4 mm, 18 mm]]) }
+  gusset_high = extrude(gusset_high_plan, 2 mm)
+  holes = hole(place(origin: [0, 12 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[174 mm, -112.5 mm], [174 mm, -149.5 mm]], d: 3.4 mm, depth: 5 mm, countersink_d: 6.2 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_heads = axis(holes, at: feet.end)
+  frame print_bed = place(origin: [181.5 mm, 11 mm, 131 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

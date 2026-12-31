@@ -1,0 +1,25 @@
+partdown 3
+part "USB-C charging port" {
+  bought
+  designation "USB-C panel-mount extension cable, male to female, about 30 cm, 60 W, flange 25 x 8 mm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 22 g
+  color "#1f2937"
+  // rough: Drawn from the seller's pictures. Its plug goes into the battery's own USB-C socket.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(118.5 mm) { body = rect(6.3 mm, 8 mm, center: [184.8 mm, 11 mm], corner: 1 mm) }
+  plug_1 = extrude(plug_1_plan, 25 mm)
+  sketch plug_2_plan on xy(125 mm) { body = rect(0.95 mm, 6.8 mm, center: [188.425 mm, 11 mm]) }
+  plug_2 = extrude(plug_2_plan, 12 mm)
+  sketch plug_3_plan on xy(124.8 mm) { body = rect(28.2 mm, 8 mm, center: [167.6 mm, 11 mm], corner: 1 mm) }
+  plug_3 = extrude(plug_3_plan, 12.4 mm)
+  sketch plug_4_plan on xy(51.4 mm) { body = rect(24.95 mm, 6.6 mm, center: [34.525 mm, 34.8 mm], corner: 1 mm) }
+  plug_4 = extrude(plug_4_plan, 12.4 mm)
+  cable_1 = tube(along: [[154.5 mm, 11 mm, 131 mm], [151.16 mm, 11.15 mm, 130.84 mm], [149.16 mm, 11.42 mm, 130.41 mm], [147.25 mm, 11.81 mm, 129.71 mm], [145.49 mm, 12.32 mm, 128.76 mm], [142.43 mm, 13.71 mm, 126.35 mm], [139.9 mm, 15.55 mm, 123.65 mm], [138.81 mm, 16.69 mm, 122.31 mm], [137.02 mm, 19.46 mm, 119.82 mm], [135.64 mm, 22.64 mm, 117.57 mm], [135.13 mm, 24.33 mm, 116.49 mm], [134.68 mm, 27.82 mm, 114.33 mm], [135.08 mm, 31.22 mm, 112.02 mm], [135.36 mm, 34.44 mm, 109.43 mm], [135.22 mm, 36.03 mm, 108.12 mm], [134.8 mm, 37.62 mm, 106.86 mm], [134.09 mm, 39.18 mm, 105.72 mm], [133.11 mm, 40.71 mm, 104.73 mm], [131.88 mm, 42.15 mm, 103.9 mm], [130.43 mm, 43.47 mm, 103.26 mm], [128.8 mm, 44.65 mm, 102.77 mm], [125.18 mm, 46.54 mm, 102.18 mm], [121.27 mm, 47.86 mm, 101.91 mm], [119.26 mm, 48.31 mm, 101.85 mm], [115.15 mm, 48.81 mm, 101.78 mm], [111.02 mm, 48.75 mm, 101.72 mm], [108.97 mm, 48.5 mm, 101.65 mm], [102.94 mm, 47.12 mm, 101.35 mm], [93.06 mm, 44.25 mm, 100.43 mm], [91.13 mm, 43.51 mm, 100.39 mm], [89.29 mm, 42.57 mm, 100.55 mm], [87.6 mm, 41.46 mm, 100.94 mm], [84.43 mm, 39.09 mm, 102.16 mm], [79.48 mm, 36.05 mm, 104.31 mm], [75.87 mm, 34.37 mm, 105.39 mm], [73.97 mm, 33.6 mm, 105.71 mm], [70.08 mm, 32.24 mm, 105.79 mm], [68.12 mm, 31.64 mm, 105.51 mm], [64.32 mm, 30.63 mm, 104.26 mm], [62.54 mm, 30.24 mm, 103.28 mm], [60.89 mm, 29.94 mm, 102.07 mm], [59.4 mm, 29.73 mm, 100.66 mm], [58.1 mm, 29.61 mm, 99.05 mm], [57.01 mm, 29.59 mm, 97.3 mm], [56.13 mm, 29.67 mm, 95.43 mm], [55 mm, 30.04 mm, 91.48 mm], [54.6 mm, 30.63 mm, 87.41 mm], [54.72 mm, 31.29 mm, 83.34 mm], [55.77 mm, 32.36 mm, 75.21 mm], [56.52 mm, 32.61 mm, 69.06 mm], [56.4 mm, 32.75 mm, 67 mm], [56.02 mm, 33.07 mm, 65 mm], [55.3 mm, 33.44 mm, 63.11 mm], [54.24 mm, 33.83 mm, 61.39 mm], [52.86 mm, 34.18 mm, 59.92 mm], [51.19 mm, 34.48 mm, 58.77 mm], [49.31 mm, 34.69 mm, 57.99 mm], [46 mm, 34.8 mm, 57.6 mm]], d: 4 mm, bend: 8 mm)
+  color plug_1 "#8f959c"
+  color plug_2 "#8f959c"
+  color plug_3 "#23262a"
+  color plug_4 "#23262a"
+  color cable_1 "#1f2937"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

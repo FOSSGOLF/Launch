@@ -1,0 +1,27 @@
+partdown 3
+part "Light seal (white TPU 95A)" {
+  material "TPU 95A" (density: 1210 kg/m3)
+  made by print(walls: 2, infill: 100)
+  color "#f3f2ec"
+
+  // A thin sheet behind the camera face. Push it over the three lights first. Its holes are a little too small, so it hugs them and closes the last gap round each light.
+  // Black foam with a sticky back, 1.5 mm thick, also fits in its place.
+  param toe = 4.9 deg in 0..10 deg "Camera turned in toward the ball"
+  param nod = 15 deg in 9..23 deg "Camera tipped down, measured from the case"
+  param eye_x = 157 mm "Camera from the middle"
+  param tip_y = 5.4 mm in 4..12 mm "Lens tip behind the front of the case"
+  param top_x = 0.5 mm in -1..1 mm "Top light from the middle"
+  param light_hole_d = 16 mm in 14..18 mm "Hole for each light, 0.6 mm smaller than the light"
+  // The way the camera looks. All distances along it start at the lens tip.
+  let look_x = -sin(toe)
+  let look_y = -cos(toe) * cos(nod)
+  let look_z = -cos(toe) * sin(nod)
+  sketch plan on place(origin: [eye_x + (-7.2 mm) * look_x, tip_y + (-7.2 mm) * look_y, 207.5 mm + (-7.2 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { sheet = polygon([[-40.44 mm, -10.20 mm], [40.44 mm, -10.20 mm], [4.56 mm, 27.30 mm], [-4.56 mm, 27.30 mm]], corner: 9.5 mm)
+    lights = repeat(circle(d: light_hole_d), at: [[top_x, 17.8 mm], [18.2 mm, -0.7 mm], [-18.2 mm, -0.7 mm]])
+    lens = circle(d: 18 mm)
+    feet = repeat(circle(d: 6 mm), at: [[16.7 mm, 16.7 mm], [-16.7 mm, 16.7 mm]])
+    seal = sheet - lights - lens - feet }
+  seal = extrude(plan, 0.6 mm, down: true)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(seal.start, at: [0, 0])
+}

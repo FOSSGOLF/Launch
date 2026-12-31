@@ -1,0 +1,5 @@
+Foss Launch 1.6 has no 3D file with the long-range radar.
+The spare screen cables now lie in the bay behind the screen that this radar needs.
+They need new ways before the radar can go in. The pictures of the unit with the radar
+in long-range-radar-plan.pdf come from Foss Launch 1.1.
+The radar itself has only been simulated. Do not order it yet.

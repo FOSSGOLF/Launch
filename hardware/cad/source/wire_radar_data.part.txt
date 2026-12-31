@@ -1,0 +1,31 @@
+partdown 3
+part "Long-range radar data cable" {
+  bought
+  designation "10-pin JST GH cable to jumper sockets, about 25 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 8 g
+  color "#2f9e58"
+  // rough: Which Raspberry Pi pins it needs is not settled yet. Drawn on pins 18, 19 and 21 to 24.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(76.06 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_1 = extrude(plug_1_plan, 2.5 mm)
+  sketch plug_2_plan on xy(73.52 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_2 = extrude(plug_2_plan, 2.5 mm)
+  sketch plug_3_plan on xy(70.98 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_3 = extrude(plug_3_plan, 2.5 mm)
+  sketch plug_4_plan on xy(70.98 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_4 = extrude(plug_4_plan, 2.5 mm)
+  sketch plug_5_plan on xy(68.44 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_5 = extrude(plug_5_plan, 2.5 mm)
+  sketch plug_6_plan on xy(68.44 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_6 = extrude(plug_6_plan, 2.5 mm)
+  cable_1 = tube(along: [[-61 mm, 32.6 mm, 100.9 mm], [-61 mm, 32.6 mm, 96.6 mm], [-48.88 mm, 41.89 mm, 101.36 mm], [-44.75 mm, 43.38 mm, 104.94 mm], [-40.66 mm, 42.37 mm, 125.42 mm], [-39.07 mm, 41.59 mm, 129.52 mm], [-36.23 mm, 42.41 mm, 133.12 mm], [-9.06 mm, 42.67 mm, 158.22 mm], [32 mm, 42.4 mm, 180.3 mm], [36.46 mm, 41.7 mm, 181.38 mm], [51.14 mm, 41.71 mm, 180.67 mm], [56.89 mm, 41.7 mm, 171.13 mm], [79.24 mm, 48.26 mm, 157.47 mm], [90.35 mm, 45.52 mm, 111.19 mm], [90.08 mm, 42.38 mm, 104.98 mm], [72.48 mm, 41.32 mm, 80.72 mm], [68.74 mm, 45.48 mm, 74.41 mm], [67 mm, 44 mm, 72.23 mm], [67 mm, 40.9 mm, 72.23 mm]], d: 3 mm, bend: 2.4 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color plug_4 "#23262a"
+  color plug_5 "#23262a"
+  color plug_6 "#23262a"
+  color cable_1 "#2f9e58"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

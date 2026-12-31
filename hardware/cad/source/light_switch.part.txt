@@ -1,0 +1,25 @@
+partdown 3
+part "Light switch" {
+  bought
+  designation "MOSFET switch module with screw terminals, 3.3 V trigger, 5-36 V, about 34 x 17 x 12 mm"
+  material "FR4" (density: 1850 kg/m3)
+  mass 8 g
+  color "#22457a"
+  // Lets the Pi turn the infrared lights on only while someone is hitting, which keeps the case cooler.
+  // rough: Sizes are from the maker's drawing. The two power terminals sit side by side at the lower end, and their wires go in from the two long sides. The Pi's signal goes in at the top end.
+  sketch plan on xy { board = rect(17 mm, 34 mm, corner: 1 mm) }
+  board = extrude(plan, 1.6 mm)
+  // Solder points stick out about 1.5 mm behind both ends. Only the middle is flat, so the tape goes there.
+  sketch pins_plan on xy { pins = rect(14 mm, 9 mm, center: [0, -11.1 mm]) + rect(7 mm, 3.5 mm, center: [0, 13.6 mm]) }
+  pins = extrude(pins_plan, 1.5 mm, down: true)
+  sketch low_plan on board.top { power = rect(16.4 mm, 10.4 mm, center: [0, -11.1 mm]) }
+  power = extrude(low_plan, 10.4 mm)
+  sketch high_plan on board.top { signal = rect(8 mm, 7 mm, center: [0, 13 mm]) }
+  signal = extrude(high_plan, 9 mm)
+  sketch chip_plan on board.top { chip = rect(9 mm, 10 mm, center: [0, 1 mm]) }
+  chip = extrude(chip_plan, 2.4 mm)
+  color power "#4fae5b"
+  color signal "#4fae5b"
+  color chip "#23262a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

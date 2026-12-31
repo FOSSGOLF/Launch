@@ -1,0 +1,43 @@
+partdown 3
+part "Pi 5 power module" {
+  bought
+  designation "12 V to 5 V 5 A power module for Raspberry Pi 5, with its fan, taken off its black base, Geekworm Pi5-5V5APD, 5.5 x 2.1 mm jack"
+  material "FR4" (density: 1850 kg/m3)
+  mass 40 g
+  color "#22457a"
+  // rough: The maker lists 44 x 55 mm. A seller picture of a sister board scales to 40 mm, so the holder takes 40 to 44 mm. The plugs and the 30 mm fan are placed from that picture, to about 0.5 mm.
+  // The input end, with the round jack, is at -y.
+  sketch board_plan on xy(6 mm) { board = rect(44 mm, 55 mm, corner: 3 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch jack_plan on xy(7.5 mm) { jack = rect(10 mm, 14 mm, center: [6.5 mm, -23.5 mm]) }
+  jack = extrude(jack_plan, 11.9 mm)
+  sketch usb_plan on xy(7.5 mm) { usb = rect(9 mm, 8 mm, center: [-8.3 mm, -25.2 mm]) + rect(9 mm, 7.5 mm, center: [8.5 mm, 23.7 mm]) }
+  usb = extrude(usb_plan, 3.3 mm)
+  sketch usb_a_plan on xy(7.5 mm) { usb_a = rect(13.3 mm, 10.5 mm, center: [-6.9 mm, 22.4 mm]) }
+  usb_a = extrude(usb_a_plan, 7.7 mm)
+  sketch switch_plan on xy(7.5 mm) { body = rect(4.6 mm, 9.6 mm, center: [-17.6 mm, 14.7 mm]) }
+  switch = extrude(switch_plan, 4.5 mm)
+  sketch fan_plug_plan on xy(7.5 mm) { body = rect(7.6 mm, 6.8 mm, center: [-16.2 mm, 3 mm]) }
+  fan_plug = extrude(fan_plug_plan, 6 mm)
+  sketch jumper_plan on xy(7.5 mm) { body = rect(2.8 mm, 6 mm, center: [-17.2 mm, -6 mm]) }
+  jumper = extrude(jumper_plan, 18.2 mm)
+  sketch posts_plan on xy(7.5 mm) { s = repeat(circle(d: 4 mm), at: [[-11.3 mm, -13.5 mm], [12.7 mm, -13.5 mm], [-11.3 mm, 10.5 mm], [12.7 mm, 10.5 mm]]) }
+  posts = extrude(posts_plan, 7.6 mm)
+  sketch fan_plan on xy(15 mm) { frame_shape = rect(30 mm, 30 mm, center: [0.7 mm, -1.5 mm], corner: 3 mm) - circle(d: 28 mm, center: [0.7 mm, -1.5 mm]) }
+  fan = extrude(fan_plan, 7 mm)
+  sketch arms_plan on xy(15 mm) { arms = rect(29 mm, 2 mm, center: [0.7 mm, -1.5 mm]) + rect(2 mm, 29 mm, center: [0.7 mm, -1.5 mm]) + circle(d: 16 mm, center: [0.7 mm, -1.5 mm]) }
+  arms = extrude(arms_plan, 1.5 mm)
+  sketch hub_plan on xy(16 mm) { hub = circle(d: 16 mm, center: [0.7 mm, -1.5 mm]) }
+  hub = extrude(hub_plan, 5.6 mm)
+  color jack "#8d9299"
+  color usb "#b9bec4"
+  color usb_a "#b9bec4"
+  color switch "#b9bec4"
+  color fan_plug "#e9e6dc"
+  color jumper "#f2c21a"
+  color posts "#b9bec4"
+  color fan "#26282c"
+  color arms "#26282c"
+  color hub "#26282c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

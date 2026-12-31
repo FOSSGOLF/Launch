@@ -1,0 +1,22 @@
+partdown 3
+part "Spring pin" {
+  bought
+  designation "PATIKIL spring plunger with knurled knob, M10 x 1.5, 5 mm pin"
+  material "304 stainless"
+  color "#aeb4bb"
+
+  // Pull the knob to free the leg. Seller sizes: 5 mm pin that sticks out 5.5 mm, 19 mm of thread, 19 mm knob, 38 mm over all.
+  // rough: The 8 mm neck is scaled from the seller's picture. The loose nut that comes with it isn't needed.
+  // The origin is at the back end of the thread. Drawn at the root of the thread.
+  sketch body_plan on xy { s = circle(d: 8.4 mm) }
+  body = extrude(body_plan, 19 mm, down: true)
+  sketch pin_plan on xy { s = circle(d: 5 mm) }
+  pin = extrude(pin_plan, 24.5 mm, down: true)
+  pin_tip = chamfer(edges(pin.end), 0.8 mm)
+  sketch neck_plan on xy { s = circle(d: 8 mm) }
+  neck = extrude(neck_plan, 6.5 mm)
+  sketch knob_plan on xy(6 mm) { s = circle(d: 19 mm) }
+  knob = extrude(knob_plan, 7.5 mm)
+  knob_edge = chamfer(edges(knob.end), 0.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

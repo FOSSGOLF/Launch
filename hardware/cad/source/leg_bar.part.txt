@@ -1,0 +1,128 @@
+partdown 3
+part "Leg bar (black carbon nylon)" {
+  material "PA6-CF" (density: 1170 kg/m3)
+  made by print(walls: 6, infill: 50)
+  color "#1e1f22"
+
+  // One bar across the back carries the rear leg in its middle. Each end lies flat on a broad seat of the upper case and is held by three screws from behind.
+  // why: The leg can sit in the middle, as the user wants, and nothing hangs on the battery cover, so the cover still comes off.
+  sketch panel_plan on xz(-51.4 mm) { s = polygon([[-140.9 mm, 91.6 mm], [140.9 mm, 91.6 mm], [140.9 mm, 115.3 mm], [126.3 mm, 118.3 mm], [126.3 mm, 129.5 mm], [-126.3 mm, 129.5 mm], [-126.3 mm, 118.3 mm], [-140.9 mm, 115.3 mm]]) }
+  panel = extrude(panel_plan, 4 mm, down: true)
+  // Thicker behind the leg, where it presses.
+  sketch backing_plan on xz(-49.4 mm) { s = polygon([[-45 mm, 107 mm], [45 mm, 107 mm], [45 mm, 129.4 mm], [-45 mm, 129.4 mm]]) }
+  backing = extrude(backing_plan, 2.1 mm, down: true)
+  // The bar is a little thinner here, so that the folded leg lies close to the back.
+  sketch leg_bed_plan on xz(-54.4 mm) { s = polygon([[-47.6 mm, 91 mm], [47.6 mm, 91 mm], [47.6 mm, 130.5 mm], [-47.6 mm, 130.5 mm]]) }
+  leg_bed = cut(leg_bed_plan, depth: 1.1 mm)
+  // The deep parts of the bar, beside the leg.
+  sketch beam_right_plan on yz(47.6 mm) { s = polygon([[55.3 mm, 95 mm], [60 mm, 95 mm], [62.4 mm, 98.5 mm], [62.4 mm, 118 mm], [58.4 mm, 129.5 mm], [55.3 mm, 129.5 mm]], corner: [0 mm, 3 mm, 3 mm, 8 mm, 3 mm, 0 mm]) }
+  beam_right = extrude(beam_right_plan, 79.6 mm)
+  sketch beam_left_plan on yz(-127.2 mm) { s = polygon([[55.3 mm, 95 mm], [60 mm, 95 mm], [62.4 mm, 98.5 mm], [62.4 mm, 118 mm], [58.4 mm, 129.5 mm], [55.3 mm, 129.5 mm]], corner: [0 mm, 3 mm, 3 mm, 8 mm, 3 mm, 0 mm]) }
+  beam_left = extrude(beam_left_plan, 79.6 mm)
+  // The leg turns between these two lugs. They are wide enough to sink the heads of the hinge screws.
+  sketch lug_right_plan on yz(47.6 mm) { s = polygon([[54.2 mm, 91.6 mm], [55 mm, 91.6 mm], [55 mm, 89 mm], [59 mm, 89 mm], [62 mm, 87.009 mm], [76.5 mm, 87.009 mm], [76.5 mm, 98 mm], [74.4 mm, 104 mm], [74.4 mm, 116.2 mm], [61.2 mm, 116.2 mm], [57 mm, 129.5 mm], [54.2 mm, 129.5 mm]], corner: [0 mm, 0 mm, 0 mm, 0 mm, 0 mm, 4.5 mm, 8 mm, 8 mm, 10.2 mm, 2 mm, 2 mm, 0 mm]) }
+  lug_right = extrude(lug_right_plan, 17 mm)
+  sketch lug_left_plan on yz(-64.6 mm) { s = polygon([[54.2 mm, 91.6 mm], [55 mm, 91.6 mm], [55 mm, 89 mm], [59 mm, 89 mm], [62 mm, 87.009 mm], [76.5 mm, 87.009 mm], [76.5 mm, 98 mm], [74.4 mm, 104 mm], [74.4 mm, 116.2 mm], [61.2 mm, 116.2 mm], [57 mm, 129.5 mm], [54.2 mm, 129.5 mm]], corner: [0 mm, 0 mm, 0 mm, 0 mm, 0 mm, 4.5 mm, 8 mm, 8 mm, 10.2 mm, 2 mm, 2 mm, 0 mm]) }
+  lug_left = extrude(lug_left_plan, 17 mm)
+  // This block fills part of the notch in the top of the folded leg, above the power button. The other part is for the knob of the spring pin.
+  sketch middle_plan on yz(-25.5 mm) { s = polygon([[54.3 mm, 108.4 mm], [61 mm, 108.4 mm], [63 mm, 110.4 mm], [63 mm, 120 mm], [58 mm, 129.5 mm], [54.3 mm, 129.5 mm]], corner: [0 mm, 2 mm, 2 mm, 4 mm, 2 mm, 0 mm]) }
+  middle = extrude(middle_plan, 29.5 mm)
+  // The deep part of the bar goes on to its ends, for the heads of the screws.
+  sketch end_right_plan on yz(127.1 mm) { s = polygon([[55.3 mm, 95 mm], [60 mm, 95 mm], [62.4 mm, 98.5 mm], [62.4 mm, 114.9 mm], [55.3 mm, 114.9 mm]], corner: [0 mm, 3 mm, 3 mm, 1.5 mm, 0 mm]) }
+  end_right = extrude(end_right_plan, 13.6 mm)
+  sketch end_left_plan on yz(-140.7 mm) { s = polygon([[55.3 mm, 95 mm], [60 mm, 95 mm], [62.4 mm, 98.5 mm], [62.4 mm, 114.9 mm], [55.3 mm, 114.9 mm]], corner: [0 mm, 3 mm, 3 mm, 1.5 mm, 0 mm]) }
+  end_left = extrude(end_left_plan, 13.6 mm)
+  // why: The fans on the two side covers pass here when the covers go on, so the ends stay 0.7 mm clear of them.
+  sketch fan_room_plan on xz(-51 mm) { s = polygon([[126.3 mm, 118.3 mm], [129 mm, 118.3 mm], [129 mm, 131 mm], [126.3 mm, 131 mm]]) + polygon([[-129 mm, 118.3 mm], [-126.3 mm, 118.3 mm], [-126.3 mm, 131 mm], [-129 mm, 131 mm]]) }
+  fan_room = cut(fan_room_plan, depth: 13 mm)
+  // The lower edge of the middle back cover slides down behind the bar here, with 0.4 mm of room.
+  sketch cover_room_plan on xz(-50.4 mm) { s = polygon([[45.4 mm, 126 mm], [108.8 mm, 126 mm], [108.8 mm, 131 mm], [45.4 mm, 131 mm]]) + polygon([[-108.8 mm, 126 mm], [-45.4 mm, 126 mm], [-45.4 mm, 131 mm], [-108.8 mm, 131 mm]]) }
+  cover_room = cut(cover_room_plan, depth: 1.3 mm)
+  // The leg turns on these two pegs. They carry the load, so the thin hinge screws only keep the leg from sliding off.
+  // why: An M3 screw alone would bend and cut into the plastic. The peg is part of the bar. There is room to drill it out to 5 mm later.
+  sketch peg_right_plan on yz(36.5 mm) { s = circle(d: 8 mm, center: [63.2 mm, 106 mm]) }
+  peg_right = extrude(peg_right_plan, 11.3 mm)
+  sketch peg_left_plan on yz(-47.8 mm) { s = circle(d: 8 mm, center: [63.2 mm, 106 mm]) }
+  peg_left = extrude(peg_left_plan, 11.3 mm)
+  // A small round at the root of each peg. The leg has room for it.
+  root_right = fillet(edges(peg_right.sides, lug_right.start), 0.9 mm)
+  root_left = fillet(edges(peg_left.sides, lug_left.end), 0.9 mm)
+  // The hinge screw goes in from the outside, sunk, and bites into the last half of the lug and the peg.
+  sketch reach_right_plan on yz(106.6 mm) { s = circle(d: 8.4 mm, center: [63.2 mm, 106 mm]) }
+  reach_right = cut(reach_right_plan, depth: 46 mm)
+  // The end of this groove slopes up, because a square end would crack first.
+  sketch reach_end_right_plan on place(origin: [106.5 mm, 63.2 mm, 106 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 8.4 mm) }
+  reach_end_right = cut(reach_end_right_plan, depth: 10 mm, draft: 20 deg)
+  sketch bite_right_plan on place(origin: [60.6 mm, 63.2 mm, 106 mm], z: [1, 0, 0], x: [0, 1, 0]) { s = circle(d: 2.7 mm) }
+  bite_right = cut(bite_right_plan, depth: 24.4 mm)
+  sketch bite_sunk_right_plan on place(origin: [60.6 mm, 63.2 mm, 106 mm], z: [1, 0, 0], x: [0, 1, 0]) { s = circle(d: 6.4 mm) }
+  bite_sunk_right = cut(bite_sunk_right_plan, depth: 1.5 mm, draft: 45 deg)
+  sketch clear_right_plan on yz(60.7 mm) { s = circle(d: 3.4 mm, center: [63.2 mm, 106 mm]) }
+  clear_right = cut(clear_right_plan, depth: 15.1 mm)
+  sketch reach_left_plan on yz(-60.6 mm) { s = circle(d: 8.4 mm, center: [63.2 mm, 106 mm]) }
+  reach_left = cut(reach_left_plan, depth: 46 mm)
+  // The end of this groove slopes up, because a square end would crack first.
+  sketch reach_end_left_plan on place(origin: [-106.5 mm, 63.2 mm, 106 mm], z: [1, 0, 0], x: [0, 1, 0]) { s = circle(d: 8.4 mm) }
+  reach_end_left = cut(reach_end_left_plan, depth: 10 mm, draft: 20 deg)
+  sketch bite_left_plan on place(origin: [-60.6 mm, 63.2 mm, 106 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 2.7 mm) }
+  bite_left = cut(bite_left_plan, depth: 24.4 mm)
+  sketch bite_sunk_left_plan on place(origin: [-60.6 mm, 63.2 mm, 106 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 6.4 mm) }
+  bite_sunk_left = cut(bite_sunk_left_plan, depth: 1.5 mm, draft: 45 deg)
+  sketch clear_left_plan on yz(-45.6 mm) { s = circle(d: 3.4 mm, center: [63.2 mm, 106 mm]) }
+  clear_left = cut(clear_left_plan, depth: 15.1 mm)
+  // Three sunk M3 x 30 from behind hold this end on its seat. The two lower ones carry the pull of the leg, the upper edge of the bar presses on the case.
+  low_right = hole(place(origin: [0, 62.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[117.5 mm, -111.8 mm], [125.5 mm, -111.8 mm]], d: 3.4 mm, depth: 13 mm, countersink_d: 6.4 mm)
+  sketch high_right_pocket_plan on xz(-59.2 mm) { s = circle(d: 7 mm, center: [119.3 mm, 123 mm]) }
+  high_right_pocket = cut(high_right_pocket_plan, depth: 6 mm)
+  sketch high_right_sunk_plan on place(origin: [119.3 mm, 59.2 mm, 123 mm], z: [0, 1, 0], x: [1, 0, 0]) { s = circle(d: 6.4 mm) }
+  high_right_sunk = cut(high_right_sunk_plan, depth: 1.5 mm, draft: 45 deg)
+  sketch high_right_clear_plan on place(origin: [119.3 mm, 59.3 mm, 123 mm], z: [0, 1, 0], x: [1, 0, 0]) { s = circle(d: 3.4 mm) }
+  high_right_clear = cut(high_right_clear_plan, depth: 9 mm)
+  // Three sunk M3 x 30 from behind hold this end on its seat. The two lower ones carry the pull of the leg, the upper edge of the bar presses on the case.
+  low_left = hole(place(origin: [0, 62.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-117.5 mm, -111.8 mm], [-125.5 mm, -111.8 mm]], d: 3.4 mm, depth: 13 mm, countersink_d: 6.4 mm)
+  sketch high_left_pocket_plan on xz(-59.2 mm) { s = circle(d: 7 mm, center: [-119.3 mm, 123 mm]) }
+  high_left_pocket = cut(high_left_pocket_plan, depth: 6 mm)
+  sketch high_left_sunk_plan on place(origin: [-119.3 mm, 59.2 mm, 123 mm], z: [0, 1, 0], x: [1, 0, 0]) { s = circle(d: 6.4 mm) }
+  high_left_sunk = cut(high_left_sunk_plan, depth: 1.5 mm, draft: 45 deg)
+  sketch high_left_clear_plan on place(origin: [-119.3 mm, 59.3 mm, 123 mm], z: [0, 1, 0], x: [1, 0, 0]) { s = circle(d: 3.4 mm) }
+  high_left_clear = cut(high_left_clear_plan, depth: 9 mm)
+  // Two ears and a rest for the power button and the foam that lifts it again.
+  sketch lever_ear_plan on yz(-6.6 mm) { s = polygon([[38 mm, 106 mm], [38 mm, 99 mm], [41 mm, 90.8 mm], [50 mm, 90.8 mm], [51.4 mm, 94 mm], [51.5 mm, 94 mm], [51.5 mm, 106 mm]], corner: [0 mm, 0 mm, 2 mm, 2 mm, 0 mm, 0 mm, 0 mm]) }
+  lever_ear = extrude(lever_ear_plan, 3 mm)
+  sketch lever_ear_two_plan on yz(-20.4 mm) { s = polygon([[38 mm, 106 mm], [38 mm, 99 mm], [41 mm, 90.8 mm], [50 mm, 90.8 mm], [51.4 mm, 94 mm], [51.5 mm, 94 mm], [51.5 mm, 106 mm]], corner: [0 mm, 0 mm, 2 mm, 2 mm, 0 mm, 0 mm, 0 mm]) }
+  lever_ear_two = extrude(lever_ear_two_plan, 3 mm)
+  sketch lever_pin_hole_plan on yz(-16 mm) { s = circle(d: 2.6 mm, center: [45.5 mm, 94.6 mm]) }
+  lever_pin_hole = cut(lever_pin_hole_plan, depth: 5 mm)
+  sketch lever_pin_hole_two_plan on yz(-3 mm) { s = circle(d: 3.3 mm, center: [45.5 mm, 94.6 mm]) }
+  lever_pin_hole_two = cut(lever_pin_hole_two_plan, depth: 5 mm)
+  sketch foam_rest_plan on xz(-38 mm) { s = polygon([[-20.4 mm, 99 mm], [-3.6 mm, 99 mm], [-3.6 mm, 106 mm], [-20.4 mm, 106 mm]]) }
+  foam_rest = extrude(foam_rest_plan, 2.4 mm, down: true)
+  sketch foam_wall_plan on xz(-38 mm) { s = polygon([[-20.4 mm, 105.9 mm], [-3.6 mm, 105.9 mm], [-3.6 mm, 108 mm], [-20.4 mm, 108 mm]]) }
+  foam_wall = extrude(foam_wall_plan, 13.5 mm, down: true)
+  sketch button_hole_plan on xz(-48.4 mm) { s = polygon([[-17.2 mm, 95.8 mm], [-6.8 mm, 95.8 mm], [-6.8 mm, 105.8 mm], [-17.2 mm, 105.8 mm]], corner: 2.8 mm) }
+  button_hole = cut(button_hole_plan, depth: 8 mm)
+  // The pin in the leg clicks in here when the leg is open. The hole is blind, so the solid end behind it holds its rim together.
+  // why: 5.4 mm for a 5 mm pin. Printed holes come out a little small, and at 5.2 mm the pin could have stayed out.
+  sketch lock_hole_plan on yz(53.3 mm) { s = circle(d: 5.4 mm, center: [69.873 mm, 91.744 mm]) }
+  lock_hole = cut(lock_hole_plan, depth: 6.3 mm)
+  // A short slope at the rim leads the pin in.
+  sketch lock_rim_plan on place(origin: [47.6 mm, 69.873 mm, 91.744 mm], z: [-1, 0, 0], x: [0, 1, 0]) { s = circle(d: 6.4 mm) }
+  lock_rim = cut(lock_rim_plan, depth: 0.5 mm, draft: 45 deg)
+  // Soft edges round the hinge.
+  soft_right = fillet(edges(lug_right.end, lug_right.sides), 2 mm)
+  soft_left = fillet(edges(lug_left.start, lug_left.sides), 2 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame low_heads_right = place(origin: [117.5 mm, 62.4 mm, 111.8 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame low_heads_right_two = place(origin: [125.5 mm, 62.4 mm, 111.8 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame high_head_right = place(origin: [119.3 mm, 59.2 mm, 123 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame low_heads_left = place(origin: [-117.5 mm, 62.4 mm, 111.8 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame low_heads_left_two = place(origin: [-125.5 mm, 62.4 mm, 111.8 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame high_head_left = place(origin: [-119.3 mm, 59.2 mm, 123 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame hinge = place(origin: [0 mm, 63.2 mm, 106 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_head_right = place(origin: [60.6 mm, 63.2 mm, 106 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_head_left = place(origin: [-60.6 mm, 63.2 mm, 106 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame lever_hinge = place(origin: [-12 mm, 45.5 mm, 94.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame lever_screw = place(origin: [-3.6 mm, 45.5 mm, 94.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame foam_seat = place(origin: [-12 mm, 40.4 mm, 102 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 54 mm, 129.5 mm], z: [0, 0, 1], x: [0.6088, 0.7934, 0])
+}

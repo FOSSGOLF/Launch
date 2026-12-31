@@ -1,0 +1,26 @@
+partdown 3
+part "Screen back (white ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#f2f1ec"
+
+  // The screen's own four threaded posts. The numbers are from its maker's drawing. Change them here if yours differs.
+  param post_wide = 154.9 mm in 140..163 mm "Screen posts, side to side"
+  param post_high = 92 mm in 80..100 mm "Screen posts, top to bottom"
+  param sunk: count = 0 in 0..1 "Sunk screw heads: 1 only for the later screen that slides over the radar cover, 0 for now"
+  // Closes the screen from behind, and holds it by its four posts.
+  sketch plate_plan on xz(-15.25 mm) { s = polygon([[-109.5 mm, 97 mm], [109.5 mm, 97 mm], [109.5 mm, 249.6 mm], [-109.5 mm, 249.6 mm]], corner: [0 mm, 0 mm, 3 mm, 3 mm]) }
+  plate = extrude(plate_plan, 1.4 mm, down: true)
+  // Both plugs go in here from behind. The right part of the opening lets their cables bend back into the empty bay.
+  sketch plug_window_plan on xz(-14.25 mm) { s = polygon([[20 mm, 138 mm], [100 mm, 138 mm], [100 mm, 184 mm], [20 mm, 184 mm]], corner: 3 mm) }
+  plug_window = cut(plug_window_plan, depth: 3.4 mm)
+  joint_holes = hole(place(origin: [0, 16.65 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-96 mm, -107 mm], [88 mm, -106 mm], [-96 mm, -226 mm], [98 mm, -226 mm]], d: 3.6 mm, countersink_d: 6.2 mm)
+  post_holes = hole(place(origin: [0 mm, 16.65 mm, 170 mm], z: [0, 1, 0], x: [1, 0, 0]), at: grid(center: [0, 0], count: [2, 2], step: [post_wide, post_high]), d: 3 mm, countersink_d: 3.05 mm + 2.25 mm * sunk)
+  // The two upper screw heads pass through notches in the top edge of the case as the screen slides in. These two blocks fill the notches again.
+  sketch notch_fill_plan on xz(-16.6 mm) { s = repeat(rect(6 mm, 2.5 mm, center: [0 mm, 248.35 mm]), at: [[-post_wide / 2, 0 mm], [post_wide / 2, 0 mm]]) }
+  notch_fill = extrude(notch_fill_plan, 2.4 mm, down: true)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame joint_heads = axis(joint_holes, at: plate.end)
+  frame post_heads = axis(post_holes, at: plate.end)
+  frame print_bed = place(plate.start, at: [0, 155 mm])
+}

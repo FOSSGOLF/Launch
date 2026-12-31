@@ -1,0 +1,24 @@
+partdown 3
+part "Angle radar USB cable" {
+  bought
+  designation "USB-A to micro-USB cable, angled at both ends, 23 to 30 cm (9 to 12 in)"
+  material "Cable" (density: 1600 kg/m3)
+  mass 14 g
+  color "#4b5563"
+  // The bend must point to the right, seen from the front. Check whether that is a left-angle or a right-angle plug when the board arrives.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(70.15 mm) { body = rect(11.1 mm, 7.6 mm, center: [79.05 mm, 7.2 mm], corner: 1 mm) }
+  plug_1 = extrude(plug_1_plan, 9.25 mm)
+  sketch plug_2_plan on xy(70 mm) { body = rect(6.1 mm, 7.6 mm, center: [87.45 mm, 7.2 mm], corner: 1 mm) }
+  plug_2 = extrude(plug_2_plan, 8.8 mm)
+  sketch plug_3_plan on xy(1.9 mm) { body = rect(16 mm, 7 mm, center: [91.9 mm, 36 mm], corner: 1 mm) }
+  plug_3 = extrude(plug_3_plan, 16 mm)
+  plug_4 = tube(along: [[99.8 mm, 36 mm, 6.4 mm], [103.7 mm, 36 mm, 6.4 mm]], d: 5 mm)
+  cable_1 = tube(along: [[89.4 mm, 7.2 mm, 74.4 mm], [92.76 mm, 7.35 mm, 74.02 mm], [94.71 mm, 7.65 mm, 73.27 mm], [96.44 mm, 8.08 mm, 72.15 mm], [97.88 mm, 8.64 mm, 70.72 mm], [98.98 mm, 9.29 mm, 69.04 mm], [99.71 mm, 10 mm, 67.19 mm], [100.05 mm, 10.73 mm, 65.24 mm], [100.05 mm, 11.45 mm, 63.24 mm], [99.47 mm, 12.74 mm, 59.26 mm], [97.46 mm, 14.28 mm, 53.45 mm], [94.54 mm, 15.24 mm, 47.9 mm], [90.02 mm, 15.55 mm, 40.74 mm], [86.9 mm, 15.06 mm, 35.24 mm], [85.32 mm, 14.41 mm, 31.37 mm], [84.37 mm, 13.52 mm, 27.35 mm], [84.25 mm, 12.45 mm, 23.26 mm], [85.08 mm, 11.28 mm, 19.29 mm], [86.88 mm, 10.12 mm, 15.64 mm], [89.55 mm, 9.08 mm, 12.54 mm], [92.9 mm, 8.25 mm, 10.1 mm], [96.71 mm, 7.67 mm, 8.36 mm], [98.72 mm, 7.49 mm, 7.73 mm], [102.87 mm, 7.35 mm, 6.89 mm], [109.18 mm, 7.78 mm, 6.4 mm], [113.3 mm, 8.72 mm, 6.35 mm], [115.28 mm, 9.47 mm, 6.35 mm], [118.91 mm, 11.63 mm, 6.35 mm], [120.46 mm, 13.07 mm, 6.34 mm], [121.74 mm, 14.75 mm, 6.34 mm], [122.7 mm, 16.64 mm, 6.32 mm], [123.31 mm, 18.66 mm, 6.31 mm], [123.53 mm, 20.77 mm, 6.31 mm], [123.37 mm, 22.88 mm, 6.3 mm], [122.85 mm, 24.93 mm, 6.32 mm], [122 mm, 26.87 mm, 6.35 mm], [119.5 mm, 30.27 mm, 6.47 mm], [117.94 mm, 31.69 mm, 6.55 mm], [114.35 mm, 33.92 mm, 6.75 mm], [110.37 mm, 35.34 mm, 6.86 mm], [106.19 mm, 35.96 mm, 6.68 mm], [102.8 mm, 36 mm, 6.4 mm]], d: 3.8 mm, bend: 8.4 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color plug_4 "#23262a"
+  color cable_1 "#4b5563"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

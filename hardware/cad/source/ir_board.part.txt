@@ -1,0 +1,37 @@
+partdown 3
+part "Infrared light board" {
+  bought
+  designation "850 nm round board with 3 LEDs, 12 V, 53 mm, 17 mm middle hole"
+  material "FR4" (density: 1850 kg/m3)
+  mass 25 g
+  color "#1b1c20"
+  // rough: Only the 53 mm width and the 17 mm middle hole are stated. Everything else is scaled from the seller's pictures. Its black front cover is left off.
+  sketch plan on xy {
+    disk = circle(d: 53 mm)
+    middle = circle(d: 17 mm)
+    mount_holes = repeat(circle(d: 2.5 mm), at: [[13.9 mm, -15 mm], [-14.3 mm, -14 mm], [15 mm, 13.2 mm], [-13.4 mm, 14.4 mm]])
+    board_shape = disk - middle - mount_holes
+  }
+  board = extrude(plan, 1.6 mm, down: true)
+  // The three lenses sit at the top and both sides. The plugs and the light sensor are at the bottom.
+  sketch lens_plan on xy { lenses = repeat(circle(d: 16.6 mm), at: [[0.5 mm, 17.8 mm], [18.2 mm, -0.7 mm], [-18.2 mm, -0.7 mm]]) }
+  lenses = extrude(lens_plan, 10 mm)
+  sketch led_plan on lenses.end { leds = repeat(circle(d: 9 mm), at: [[0.5 mm, 17.8 mm], [18.2 mm, -0.7 mm], [-18.2 mm, -0.7 mm]]) }
+  leds = cut(led_plan, depth: 2 mm)
+  sketch power_plan on xy { socket = rect(5.5 mm, 6.8 mm, center: [9.4 mm, -19.3 mm]) }
+  power_socket = extrude(power_plan, 6.5 mm)
+  // The white plug also sticks out behind the board.
+  sketch power_back_plan on xy(-1.6 mm) { tail = rect(5.5 mm, 6 mm, center: [9.4 mm, -19.3 mm]) }
+  power_back = extrude(power_back_plan, 4.8 mm, down: true)
+  sketch spare_plan on xy { socket = rect(7 mm, 4 mm, center: [-9 mm, -21 mm]) }
+  spare_socket = extrude(spare_plan, 4.5 mm)
+  sketch sensor_plan on xy { tube = circle(d: 7.2 mm, center: [-2.2 mm, -19.7 mm]) }
+  light_sensor = extrude(sensor_plan, 8 mm)
+  color lenses "#c9c4c0"
+  color leds "#8f8a86"
+  color power_socket "#eceae2"
+  color power_back "#eceae2"
+  color spare_socket "#e6dcc0"
+  color light_sensor "#2f7f74"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

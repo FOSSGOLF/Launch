@@ -1,0 +1,17 @@
+partdown 3
+part "Exhaust fan lead" {
+  bought
+  designation "The fan's own 2 wires"
+  material "Cable" (density: 1600 kg/m3)
+  mass 5 g
+  color "#e2b714"
+  // 12 V. Runs all the time, whenever the battery is on.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  cable_1 = tube(along: [[145.6 mm, 46 mm, 115.6 mm], [145.6 mm, 46 mm, 112 mm], [142.89 mm, 31.6 mm, 116.19 mm], [143.49 mm, 27.03 mm, 120.09 mm], [142 mm, 24 mm, 118.5 mm], [142 mm, 20.5 mm, 122 mm]], d: 2.4 mm, bend: 2.4 mm)
+  cable_2 = tube(along: [[142 mm, 20.5 mm, 122 mm], [142.8 mm, 18 mm, 124.6 mm], [143.34 mm, 16.78 mm, 125.88 mm], [143.41 mm, 18.68 mm, 132.84 mm], [171.46 mm, 13.34 mm, 155 mm], [176.85 mm, 9 mm, 156.6 mm], [176.85 mm, 9 mm, 159.6 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_3 = tube(along: [[142 mm, 20.5 mm, 122 mm], [142.2 mm, 17.6 mm, 124 mm], [137.24 mm, 20.42 mm, 124.73 mm], [136.66 mm, 16.31 mm, 127.12 mm], [139.17 mm, 9.78 mm, 126.78 mm], [142.95 mm, 9 mm, 123.4 mm], [142.95 mm, 9 mm, 120.4 mm]], d: 1.6 mm, bend: 2 mm)
+  color cable_1 "#e2b714"
+  color cable_2 "#e2b714"
+  color cable_3 "#e2b714"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -2,6 +2,17 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: the screen's second look
+
+The owner asked for all of these after seeing the first one. `screen-design/` still has the original.
+
+| Changed | Why |
+|---|---|
+| Green became Studio's blue, `#0A84FF`, everywhere but the dot on the impact view | The unit and Studio should look like one product. Text on a dark blue button is a lighter blue, so it stays readable. "Ready", the hitting zone and the level bubble are blue when good now, and still yellow or white when not |
+| The small line drawings are gone from the tiles | Asked for on club path and launch angle. The other angles lost theirs too, so tiles match |
+| Names and numbers are about a third bigger, and the unit is beside the name: "CARRY YDS", then 138 | Easier to read from the ball. Long numbers still shrink to fit |
+| Path, face, direction, spin axis, offline and attack show + or − instead of words | That's how a TrackMan shows them. + is right, or up for attack, for right and left-handed players alike. Tapping a tile still says it in words. Impact offset and height keep "toe", "heel", "high" and "low" |
+
 ## December 31, 2026: clubhead drawings and a putter
 
 | Changed | Why |

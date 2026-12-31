@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Face, Flight, Mini } from './art'
+import { Face, Flight } from './art'
 import { estimated, hasHit, metrics, text, valueOf, word } from './metrics'
 import { useUnit, type Shot } from './unit'
 
@@ -9,17 +9,17 @@ function Tile({ metric, shot, index }: { metric: string; shot: Shot | undefined;
   const { name, unit, kind } = metrics[metric]!
   const club = useUnit().settings?.club
   const v = valueOf(shot, metric), hand = shot?.hand ?? 'right'
-  const graph = kind === 'impact' || kind === 'flight', small = ['side', 'launch', 'descent'].includes(kind) && v !== null
-  const foot = ['offset', 'height'].includes(kind) && v !== null ? `${unit} · ${word(metric, v, hand)}` : unit === '°' ? '' : unit
+  const graph = kind === 'impact' || kind === 'flight', beside = unit === '°' ? '' : unit
+  const foot = ['offset', 'height'].includes(kind) ? word(metric, v, hand) : ''
   const guess = shot && estimated(shot, metric) && (graph || v !== null)
   const shown = text(shot, metric), missing = kind === 'impact' && !hasHit(shot) ? 'Not measured' : ''
   return (
-    <button className={`tile ${graph ? 'graph' : small ? 'miniTile' : ''}`} data-index={index} data-metric={metric}
-      aria-label={`${name} ${graph ? missing : shown} ${foot}${guess ? ' estimated' : ''}. Hold to change`}>
-      <span className="label">{name}</span>
+    <button className={`tile ${graph ? 'graph' : ''}`} data-index={index} data-metric={metric}
+      aria-label={`${name} ${graph ? missing : `${shown} ${unit}`} ${foot}${guess ? ' estimated' : ''}. Hold to change`}>
+      <span className="label">{name}{beside && <small>{beside}</small>}</span>
       {graph ? <div className="art">{kind === 'impact' ? <Face shot={shot} club={club} /> : <Flight shot={shot} />}</div> : <>
         <span className={`value ${v === null ? 'missed' : ''}`}>{shown}{unit === '°' && v !== null && <i>°</i>}</span>
-        {small ? <Mini metric={metric} value={v} kind={kind} hand={hand} /> : <span className="unit">{foot}</span>}
+        {foot && <span className="unit">{foot}</span>}
       </>}
       {missing && <span className="noHit">{missing}</span>}
       {guess && <span className="guess">estimated</span>}
@@ -39,11 +39,11 @@ export function Tiles({ tiles, shot, page, onSwipe, onTap, onHold }: Props) {
     for (const tile of box.current?.querySelectorAll<HTMLElement>('.tile') ?? [])
       for (const el of tile.querySelectorAll<HTMLElement>('.value,.label')) {
         el.style.fontSize = ''
-        if (el.classList.contains('value')) el.style.fontSize = `${Math.min(tile.clientWidth * 0.32, tile.clientHeight * 0.405)}px`
+        if (el.classList.contains('value')) el.style.fontSize = `${Math.min(tile.clientWidth * 0.42, tile.clientHeight * 0.5)}px`
         const range = document.createRange()
         range.selectNodeContents(el)
         const wide = range.getBoundingClientRect().width / (tile.getBoundingClientRect().width / tile.offsetWidth || 1)
-        if (wide > tile.clientWidth * 0.9) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * tile.clientWidth * 0.9) / wide}px`
+        if (wide > tile.clientWidth * 0.88) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * tile.clientWidth * 0.88) / wide}px`
       }
   })
   useEffect(() => {

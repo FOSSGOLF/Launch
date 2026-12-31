@@ -32,7 +32,7 @@ export function Leveling({ onSkip }: { onSkip: () => void }) {
         <circle cx="150" cy="150" r="135" fill="#14181b" stroke="#3a4046" strokeWidth="3" />
         <path d="M150 15V285M15 150H285" stroke="#343a40" />
         <circle cx="150" cy="150" r="44" fill="none" stroke="#6d757c" strokeWidth="2" />
-        <circle className="bubble" cx={x} cy={y} r="34" fill={near(roll) && near(lean) ? '#bafa53' : '#e6eaee'} opacity=".92" />
+        <circle className="bubble" cx={x} cy={y} r="34" fill={near(roll) && near(lean) ? 'var(--accent)' : '#e6eaee'} opacity=".92" />
       </svg>
       <div>
         <h1>{statusText(u)}</h1>

@@ -265,8 +265,8 @@ function Detail({ metric, shot }: { metric: string; shot: Shot | undefined }) {
     <h3>{clubName(shot?.club)} · {shots.length} shot{shots.length === 1 ? '' : 's'}</h3>
     {shots.length > 0 && <svg viewBox="0 0 480 132" style={{ width: '100%', display: 'block' }} role="img" aria-label="The last shots">
       <path stroke="#3c444a" strokeDasharray="3 4" d="M12 16H468M12 57H468M12 98H468" />
-      <polyline points={spots.map((p) => p.join()).join(' ')} fill="none" stroke="#bafa53" strokeWidth="2.3" />
-      {spots.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={shots[i] === shot ? 6 : 3.5} fill={shots[i] === shot ? 'white' : '#bafa53'} /><text x={x} y="124" fill="#b8c1c5" fontSize="11.5" textAnchor="middle">{shotNumber(u, shots[i]!)}</text></g>)}
+      <polyline points={spots.map((p) => p.join()).join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2.3" />
+      {spots.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={shots[i] === shot ? 6 : 3.5} fill={shots[i] === shot ? 'white' : 'var(--accent)'} /><text x={x} y="124" fill="#b8c1c5" fontSize="11.5" textAnchor="middle">{shotNumber(u, shots[i]!)}</text></g>)}
     </svg>}
   </>
 }

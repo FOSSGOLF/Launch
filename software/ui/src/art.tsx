@@ -1,7 +1,7 @@
 // The drawings inside tiles. The shapes are from the owner's design.
 import { useId } from 'react'
 import { headOf } from './clubheads'
-import { hasHit, valueOf, word } from './metrics'
+import { hasHit, valueOf } from './metrics'
 import type { Shot } from './unit'
 
 const paths: Record<string, string> = {
@@ -59,46 +59,17 @@ export function Flight({ shot }: { shot: Shot | undefined }) {
   const arc = `M34 180 C${end * 0.45} ${top * 0.1} ${end * 0.81} ${top - 60} ${end} 180`
   return (
     <svg viewBox="0 0 390 220" aria-hidden="true">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#bafa53" stopOpacity=".28" /><stop offset="1" stopColor="#bafa53" stopOpacity="0" /></linearGradient></defs>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--accent)" stopOpacity=".28" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
       <g fill="none" stroke="#495056" strokeWidth=".8" strokeDasharray="3 4">
         {[1, 2, 3, 4].map((i) => <path key={i} d={`M${34 + i * 80} 28V180M34 ${180 - i * 36}H354`} />)}
       </g>
       <path d="M34 180H354" stroke="#8e979c" />
-      <path d={`${arc}Z`} fill={`url(#${id})`} /><path d={arc} stroke="#bcfb54" fill="none" strokeWidth="3.5" />
-      <path d={`M${end} 180 Q${(end + 354) / 2} 167 354 180`} fill="none" stroke="#bcfb54" strokeWidth="2" strokeDasharray="3 2" />
-      <circle cx="34" cy="180" r="4" fill="white" /><circle cx={end} cy="180" r="5" fill="#bcfb54" />
+      <path d={`${arc}Z`} fill={`url(#${id})`} /><path d={arc} stroke="var(--accent)" fill="none" strokeWidth="3.5" />
+      <path d={`M${end} 180 Q${(end + 354) / 2} 167 354 180`} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
+      <circle cx="34" cy="180" r="4" fill="white" /><circle cx={end} cy="180" r="5" fill="var(--accent)" />
       <g fontSize="13" fontWeight="500" fill="#c6ced4" textAnchor="middle">
         <text x="34" y="202">0</text><text x="194" y="202">{Math.round(total / 2)}</text><text x="350" y="202">{Math.round(total)} yd</text>
         <text x="202" y={(top - 60) * 0.36 + 39} fill="#f9fafb" fontSize="16" fontWeight="650">{Math.round(apex)} ft</text>
-      </g>
-    </svg>
-  )
-}
-
-export function Mini({ metric, value, kind, hand }: { metric: string; value: number; kind: string; hand: 'right' | 'left' }) {
-  if (kind === 'side') {
-    const cx = 110 + Math.max(-80, Math.min(80, value * (metric === 'offline' ? 3 : metric === 'sideSpin' ? 0.04 : 9)))
-    return (
-      <svg className="mini" viewBox="0 0 220 56" aria-hidden="true">
-        <path d="M25 16H195" stroke="#69737c" strokeWidth="2" />
-        {Array.from({ length: 17 }, (_, i) => <path key={i} d={`M${30 + 10 * i} 9v${i % 4 ? 5 : 12}`} stroke={i === 8 ? '#fff' : '#858e95'} strokeWidth="1.4" />)}
-        <path d={`M110 16 H${cx}`} stroke="#bafa53" strokeWidth="3" /><circle cx={cx} cy="16" r="5" fill="#bafa53" stroke="#1b1d20" strokeWidth="1.5" />
-        <text x="110" y="47" fontSize="15.5" letterSpacing="1.3" fontWeight="600" fill="#c5cbd0" textAnchor="middle">{word(metric, value, hand).toUpperCase()}</text>
-      </svg>
-    )
-  }
-  const down = kind === 'descent'
-  const angle = Math.min(60, Math.max(-20, value)), r = (angle * Math.PI) / 180
-  const long = Math.min(141, Math.abs(43 / Math.sin(r || 0.001)))
-  return (
-    <svg className="mini" viewBox="0 0 220 60" aria-hidden="true">
-      <g transform={`translate(${down ? 177 : 44},${angle < 0 ? 12 : 49})`}>
-        <path d={`M${down ? -157 : -18} 0 H${down ? 18 : 157}`} stroke="#868f97" strokeWidth="2" strokeLinecap="round" />
-        <g transform={`scale(${down ? -1 : 1} 1)`}>
-          <path d={`M0 0H${long * Math.cos(r)}V${-long * Math.sin(r)}Z`} fill="#bafa5329" />
-          <path d={`M0 0L${long * Math.cos(r)} ${-long * Math.sin(r)}`} stroke="#bafa53" strokeWidth="3" strokeLinecap="round" />
-        </g>
-        <circle r="5.8" fill="white" />
       </g>
     </svg>
   )

@@ -410,7 +410,7 @@ The app changes are step 11 and get their own review. Until then the current app
 2. **Leveling.** The rules in the December 29 plan apply as written. `foss-body` is one state machine with no waiting inside it, so every rule can be tested against a pretend sensor and clock.
 3. **Alignment screen.** The cameras run at 640 × 400 and about 30 pictures a second here. Both live views show side by side.
    - **Target line:** drag it onto the target, or nudge it 0.1° at a time. One angle is stored and drawn through each camera's calibration, so both views always agree.
-   - **Hitting zone:** the part of the mat both cameras and the angle radar can see. It turns green when the ball is inside and at a good distance.
+   - **Hitting zone:** the part of the mat both cameras and the angle radar can see. It turns blue when the ball is inside and at a good distance.
    - **Ball:** found, not found, too close, too far, or outside.
    - **Level and light status**, and Done.
 4. **Done.** The cameras switch to the fast strip, exposure is set and locked, and the memory fills. Only then can the screen say Ready.

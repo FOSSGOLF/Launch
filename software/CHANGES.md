@@ -2,6 +2,29 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: steps 2 and 3, the screen, leveling and feet
+
+| Added | Why |
+|---|---|
+| `ui/` | The unit's own screen: the owner's design with real shots in place of the demo ones, plus the starting, leveling and alignment pages. [Pictures](ui/pictures) |
+| `foss_body/` | Leveling and the feet, with a pretend unit in place of the sensor and servos. The real parts come in step 9 |
+| `foss_launch/calibration/` | Where each camera sits, and the target line and hitting zone drawn through that. Both pictures always show the same line |
+| `foss_launch/cameras/` | Computer-made pictures of a ball, club and alignment stick, for the alignment page and for step 5 |
+
+**Added to the screen design:** status, battery and a bin with Undo in the top bar; every club; a face picture for woods and hybrids; left-handed pictures; deleting, bringing back and fixing the tags of old shots; and settings for the ball, place, golfer, leveling wait, distances and feet. Removed: the Demo label and the Next shot button. Estimated numbers say so, and a number that wasn't read is a dash.
+
+**Numbers that haven't passed aren't there at all.** With real shots today the screen has one page with ball speed, club speed, smash and carry. Other numbers and pages appear when they pass.
+
+**Found by using the screen by touch, and fixed:**
+
+- **Pack up never started while the unit was Ready.** The feet are locked while a shot may come, and that was renewed all the time. Asking the feet to move now ends that lock. A real shot still stops them.
+- **Our server never told OpenFlight the club, or asked it about the ball.** It tried a moment before the link was open, so both were dropped.
+- **The first tap after a swipe was lost, and lifting a finger after a hold also tapped whatever opened under it.** Both came from how the browser turns touches into clicks.
+
+**Different from the plan:** a stuck foot is noticed after about 4 seconds with the pretend servos, not 2, because their shaking hides it for longer. Until the real foot speeds are measured, ground that is more than 1 to 2° uneven can end in "Too uneven". Both get settled on the real parts.
+
+**Checked:** 46 tests for leveling and feet, and two that use every page by touch in a real browser, one of them restarting the server in between. All with pretend shots, cameras and feet.
+
 ## December 31, 2026: step 1, OpenFlight and our server
 
 The owner gave the go-ahead to start building. This is the first step of the [build order](code-plan.md#build-order-and-tests).

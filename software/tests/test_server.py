@@ -93,6 +93,19 @@ async def test_shots_and_settings_survive_our_server_restarting(unit, http):
         assert state["shots"][1]["ball_speed_mph"]
 
 
+async def test_openflight_is_told_the_club_and_asked_about_the_ball(unit, http):
+    async with LaunchTestLink(http, unit.port) as mac:
+        await ready(mac)
+        await mac.send("set_club", {"club": "pw"})
+        await mac.wait("club_changed", lambda d: d["club"] == "pw")
+    await unit.stop()
+    async with LaunchTestLink(http, unit.of_port) as openflight:  # hears what it tells everyone
+        openflight.events.clear()
+        await unit.start()
+        await openflight.wait("club_changed", lambda d: d["club"] == "pw")
+        await openflight.wait("iwr_setup")
+
+
 async def test_openflight_restarting(tmp_path, http):
     port = free_port()
     logs = tmp_path / "openflight"

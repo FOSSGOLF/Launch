@@ -415,6 +415,8 @@ The app changes are step 11 and get their own review. Until then the current app
    - **Level and light status**, and Done.
 4. **Done.** The cameras switch to the fast strip, exposure is set and locked, and the memory fills. Only then can the screen say Ready.
 
+OpenFlight's `--inclinometer` and `foss_body` would both read the one tilt sensor. Step 9 decides whether that's fine or whether OpenFlight goes without.
+
 If the tilt changes or the resting ball no longer matches the calibration, the unit levels again and returns here. The target line applies to new shots only.
 
 The cameras see only the unit's own infrared light, so the picture is black and white. A white alignment stick should show. A laser line won't. The alignment and leveling screens aren't in the current [screen design](screen-design/index.html), so step 2 designs them first.

@@ -18,13 +18,14 @@ class OpenFlightClient:
         # Reconnecting is done here, so a restart of OpenFlight is always noticed the same way.
         self._io = socketio.AsyncClient(reconnection=False)
         self._io.on("*", self._got)
-        self._io.on("connect", self._connected)
         self._io.on("disconnect", self._disconnected)
 
     async def run(self) -> None:
         while True:
             try:
                 await self._io.connect(self.url, transports=["websocket"], wait_timeout=5)
+                # Not from its "connect" event, because nothing can be sent yet at that point.
+                await self._on_event("connected", {})
                 await self._io.wait()
             except socketio.exceptions.ConnectionError:
                 pass
@@ -42,9 +43,6 @@ class OpenFlightClient:
         return True
 
     # These have to be real coroutine functions, or Socket.IO never waits for them.
-    async def _connected(self) -> None:
-        await self._on_event("connected", {})
-
     async def _disconnected(self, *_) -> None:
         await self._on_event("disconnected", {})
 

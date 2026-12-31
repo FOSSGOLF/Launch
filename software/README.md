@@ -28,6 +28,16 @@ uv run --no-sync python -m foss_launch.server.run_openflight --pretend   # OpenF
 uv run --no-sync foss-server                                             # our server, on port 8080
 ```
 
+For the screen with leveling and alignment, build it once (needs [Node](https://nodejs.org)), and add the pretend feet and cameras:
+
+```sh
+(cd ui && npm install && npm run build)
+uv run --no-sync foss-body --pretend --socket ~/foss-launch-data/body.sock
+uv run --no-sync foss-server --pretend-cameras --body ~/foss-launch-data/body.sock   # in place of foss-server above
+```
+
+Then open `localhost:8080` in a browser. It's drawn for 1024 × 600. The screen's tests also need [Playwright](https://playwright.dev), and are skipped without it.
+
 F.O.S.S. Launch Test connects to `localhost:8080`. Shots and settings are kept in `~/foss-launch-data`.
 
 ## Folders
@@ -36,7 +46,7 @@ F.O.S.S. Launch Test connects to `localhost:8080`. Shots and settings are kept i
 |---|---|
 | `foss_launch/` | Our server, the shot math, what may be shown, and storage |
 | `foss_body/` | Leveling, feet, lights and battery |
-| `ui/` | The unit's screen |
+| `ui/` | The unit's screen, with [pictures of it](ui/pictures) |
 | `openflight/`, `patches/` | OpenFlight at one exact version, and our changes to it |
 | `tests/`, `tools/` | Tests that need no parts, and tools for replaying and scoring shots |
 

@@ -15,6 +15,7 @@ import socketio
 from aiohttp import web
 from pydantic import ValidationError
 
+from ..cameras.link import Cameras, PretendCameras
 from ..messages.types import TO_UNIT
 from ..store.database import Store
 from .body_link import BodyLink
@@ -28,9 +29,10 @@ SCREEN = "screen"
 SCREEN_FILES = Path(__file__).resolve().parents[2] / "ui" / "dist"
 SCREEN_ONLY = {
     "change_settings", "change_distances", "save_pages", "body", "get_history", "simulate_shot",
+    "get_alignment", "drag_line",
 }
 """The unit's own screen may do these. A Mac or phone on the Wi-Fi can't."""
-FOR_SCREEN = {"unit_settings", "distances", "pages", "number_states"}
+FOR_SCREEN = {"unit_settings", "distances", "pages", "number_states", "body"}
 
 
 def is_local_network(address: str | None) -> bool:
@@ -51,7 +53,7 @@ def is_this_unit(address: str | None) -> bool:
 
 
 class Server:
-    def __init__(self, data: Path, openflight_url: str, body_socket: Path, recordings: bool = True):
+    def __init__(self, data: Path, openflight_url: str, body_socket: Path, recordings: bool = True, cameras: Cameras | None = None):
         # Only pages from this server itself may connect from a browser. Launch Test isn't one.
         self.io = socketio.AsyncServer(async_mode="aiohttp", cors_allowed_origins=None, always_connect=True, max_http_buffer_size=100_000)
         self.web = web.Application(middlewares=[_local_only])
@@ -61,10 +63,12 @@ class Server:
         self.unit = Unit(
             self.store, self._send, log_folder=data / "openflight",
             to_openflight=self.openflight.send, to_body=self.body.send, recordings=recordings, boot=_boot(),
+            cameras=cameras,
         )
         self.io.on("connect", self._connect)
         self.io.on("*", self._event)
         self.io.attach(self.web)
+        self.web.router.add_get("/camera/{which:[01]}", self._picture)
         if SCREEN_FILES.is_dir():
             self.web.router.add_get("/", lambda _: web.FileResponse(SCREEN_FILES / "index.html"))
             self.web.router.add_static("/", SCREEN_FILES)
@@ -74,6 +78,15 @@ class Server:
 
     async def _send(self, event: str, data: dict) -> None:
         await self.io.emit(event, data, room=SCREEN if event in FOR_SCREEN else None)
+
+    async def _picture(self, request: web.Request) -> web.Response:
+        """A live picture for the alignment page. Pictures of the room never leave the unit."""
+        if not is_this_unit(request.remote):
+            raise web.HTTPForbidden
+        got = await asyncio.to_thread(self.unit.cameras.picture, int(request.match_info["which"]))
+        if got is None:
+            raise web.HTTPNotFound
+        return web.Response(body=got[0], content_type=got[1], headers={"Cache-Control": "no-store"})
 
     async def _start(self, _) -> None:
         await self.unit.read_log()  # shots hit while this program was down
@@ -116,6 +129,7 @@ class Server:
             await self.io.emit("distances", u.distances, to=sid)
             await self.io.emit("pages", self.store.setting("pages"), to=sid)
             await self.io.emit("number_states", u.number_states(), to=sid)
+            await self.io.emit("body", u.situation.body or {}, to=sid)
 
     @staticmethod
     def _on_unit(environ: Mapping) -> bool:
@@ -174,6 +188,13 @@ class Server:
                     return {"ok": False, "error": "unknown order"}
                 if not self.body.send(data["do"]):
                     return {"ok": False, "error": "the leveling program isn't answering"}
+            case "get_alignment":
+                return {"ok": True, **u.alignment()}
+            case "drag_line":
+                spot = [data.get(k) for k in ("camera", "x", "y")]
+                if not all(isinstance(v, (int, float)) and abs(v) < 5000 for v in spot):
+                    return {"ok": False, "error": "that isn't a spot in a picture"}
+                await u.drag_line(*spot)
             case "simulate_shot":
                 if not u.situation.pretend:
                     return {"ok": False, "error": "only with pretend shots"}
@@ -202,10 +223,11 @@ def main() -> None:
     parser.add_argument("--openflight", default="http://127.0.0.1:8081")
     parser.add_argument("--body", type=Path, default=Path("/run/foss-launch/body.sock"))
     parser.add_argument("--no-recordings", action="store_true", help="OpenFlight runs without --debug")
+    parser.add_argument("--pretend-cameras", action="store_true", help="computer-made pictures")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
-    server = Server(args.data, args.openflight, args.body, not args.no_recordings)
-    web.run_app(server.web, host=args.host, port=args.port, print=lambda *_: log.info("Ready on port %d", args.port))
+    server = Server(args.data, args.openflight, args.body, not args.no_recordings, PretendCameras() if args.pretend_cameras else None)
+    web.run_app(server.web, host=args.host, port=args.port, access_log=None, print=lambda *_: log.info("Ready on port %d", args.port))
 
 
 if __name__ == "__main__":

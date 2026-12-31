@@ -8,6 +8,8 @@ from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 
 from .. import MATH_VERSION
+from ..calibration.target_line import angle_through, ball_place, overlay
+from ..cameras.link import Cameras
 from ..clubs import CLUBS
 from ..show.passes import Passes
 from ..show.rules import Conditions, states
@@ -24,21 +26,11 @@ FULL_RECORDING_S = 10.0
 """Longest the angle radar is blind after a shot. It says itself when it can see again."""
 
 
-class Cameras:
-    """Stands in until step 7 adds the camera programs: none connected, nothing recorded."""
-
-    count = 0
-    wanted = 0
-
-    def keep(self, uid: str) -> None:
-        """Set the last second aside for this swing."""
-
-
 class Unit:
     def __init__(
         self, store: Store, send: Send, *, log_folder: Path, passes: Passes | None = None,
         cameras: Cameras | None = None, clock: Callable[[], float] = time.time,
-        to_openflight: Callable[[str, dict], Awaitable[bool]] | None = None,
+        to_openflight: Callable[[str, dict | None], Awaitable[bool]] | None = None,
         to_body: Callable[..., bool] | None = None, recordings: bool = True,
         boot: str = "",
     ):
@@ -67,7 +59,7 @@ class Unit:
             s.openflight, s.ball = True, None
             if self.to_openflight:
                 await self.to_openflight("set_club", {"club": self.settings.club})
-                await self.to_openflight("get_iwr_setup", {})
+                await self.to_openflight("get_iwr_setup", None)
         elif event == "disconnected":
             s.openflight = False
         elif event == "iwr_setup":
@@ -79,7 +71,7 @@ class Unit:
                 await self.set_club(str(data.get("club")), tell_openflight=False)
         elif event == "session_state":
             if "mock_mode" in data:
-                self._pretend(bool(data["mock_mode"]))
+                await self._pretend(bool(data["mock_mode"]))
             for shot in data.get("shots") or []:
                 await self._shot(shot, now)
         elif event in ("shot", "shot_update"):
@@ -89,19 +81,20 @@ class Unit:
             await self._processing(str(data.get("state")), now)
         await self.tick()
 
-    def _pretend(self, yes: bool) -> None:
+    async def _pretend(self, yes: bool) -> None:
         """OpenFlight itself says its shots are pretend. Only then may unchecked numbers be shown."""
         self.situation.pretend = yes
         if any(s["settings"].get("pretend") != yes for s in self.store.session_rows()):
             self.store.new_session()  # pretend and real shots never share one
-        if yes and not self.passes.everything:
-            self.passes = Passes.for_pretend_shots()
-        elif not yes and self.passes.everything:
-            self.passes = Passes.load()
+        if yes != self.passes.everything:
+            self.passes = Passes.for_pretend_shots() if yes else Passes.load()
+            await self._send_number_states()
+            await self.send("session_state", self.session_state())
 
     async def _processing(self, state: str, now: float) -> None:
         if state == "capturing":
-            await self._do(self.joiner.capturing(now, self.cameras.count))
+            self.to_body("shot")
+            await self._do(self.joiner.capturing(now, self.cameras.recording))
             if self.recordings and not self.situation.pretend:
                 self.situation.radar_busy_until = now + FULL_RECORDING_S
         elif state == "failed":
@@ -141,7 +134,7 @@ class Unit:
 
     async def ball_left(self) -> None:
         """The backup trigger: a camera saw the ball go."""
-        await self._do(self.joiner.capturing(self.clock(), self.cameras.count, "camera"))
+        await self._do(self.joiner.capturing(self.clock(), self.cameras.recording, "camera"))
 
     # From the screen and the Mac
 
@@ -195,6 +188,26 @@ class Unit:
         self.store.set_setting("distances", self.distances)
         return self.distances
 
+    # Alignment
+
+    def alignment(self) -> dict:
+        """For the screen's alignment page: what to draw over each camera's picture."""
+        turn, c = self.settings.target_line_deg, self.cameras
+        ball = c.ball()
+        return {
+            "target_line_deg": turn, "place": ball_place(ball, turn), "light_ok": c.light_ok,
+            "cameras": overlay(c.rig, turn, ball) if c.rig and c.count else [],
+            "calibrated": bool(c.rig and c.rig.measured),
+        }
+
+    async def drag_line(self, camera: int, x: float, y: float) -> None:
+        """The line was dragged to this spot in one picture. Both pictures follow."""
+        if self.cameras.rig is None or camera not in (0, 1):
+            return
+        angle = angle_through(self.cameras.rig, camera, (x, y), self.cameras.ball())
+        if angle is not None:
+            await self.change_settings(target_line_deg=round(max(-10.0, min(10.0, angle)), 1))
+
     # What's sent on connecting
 
     def tags(self) -> dict:
@@ -218,16 +231,24 @@ class Unit:
         now, s = self.clock(), self.situation
         await self._do(self.joiner.tick(now))
         s.cameras, s.reading, s.aligned = self.cameras.count, self.joiner.busy(), self.settings.aligned
+        s.light_ok = self.cameras.light_ok
+        s.ball_seen = not self.cameras.count or self.cameras.ball() is not None
         status = unit_status(s, now)
         if status.can_shoot or status.state == "reading":
             self.to_body("shot_may_come")  # locks the feet for a few seconds, and is sent again
+        if s.pretend or (s.ball or {}).get("state") == "locked":
+            self.to_body("ball_there")  # keeps the lights on
         out = status.model_dump()
         if out != self._last_status:
             self._last_status = out
             await self.send("unit_status", out)
 
     async def body_status(self, body: dict | None) -> None:
-        before, self.situation.body = self.situation.body, body
+        before = self.situation.body
+        if body is None and before and before.get("reason") == "safe_to_turn_off":
+            return  # it finished folding and stopped, so that stays on the screen
+        self.situation.body = body
+        await self.send("body", body or {})
         if body and before and before["state"] == "level" and body["state"] != "level":
             self._change(aligned=False)  # it moved, so the target line has to be checked again
             await self.send("unit_settings", self.settings.model_dump())
@@ -271,7 +292,7 @@ class Unit:
             include={"club", "location", "ball_type", "ball_dots", "hand", "target_line_deg"}
         ) | {
             "distances": self.distances, "tilt_deg": body.get("tilt_deg"),
-            "not_level": bool(body) and body["state"] != "level", "pretend": self.situation.pretend,
+            "not_level": bool(body.get("not_level")), "pretend": self.situation.pretend,
         }
 
     def _save_attempt(self, a: Attempt | None) -> None:

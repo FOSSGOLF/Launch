@@ -25,6 +25,8 @@ class Situation:
     body: dict | None = None
     """The last status from `foss-body`, or None if it isn't answering."""
     aligned: bool = False
+    ball_seen: bool = True
+    """By the cameras. The radar's own answer counts first."""
     reading: bool = False
     notes: list[str] = field(default_factory=list)
 
@@ -54,7 +56,7 @@ def _state(s: Situation, now: float) -> tuple[str, str | None]:
     if now < s.radar_busy_until:
         return "reading", "radar_busy"
     if s.pretend:
-        return "ready", None
+        return ("ready", None) if s.ball_seen else ("place_ball", None)
     return _ball(s.ball)
 
 

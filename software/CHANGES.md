@@ -28,7 +28,9 @@ What changed in this folder and why. Newest at the top.
 
 **Not covered:** a shot restored on the unit while the app was away stays deleted in the app if it's from an earlier unit session. A shot both hit and deleted while the app was away never reaches it.
 
-**Checked:** 20 new tests, all with pretend shots. They include 6 runs of 40 random shots, deletes, restores, tags and dropped links, which must end with the app and the unit agreeing. **Launch Test itself hasn't been run against the pretend unit yet.** The tests follow what its code does, read on December 31. A Wi-Fi link that goes quiet without closing wasn't tested either.
+**Checked:** 20 new tests, all with pretend shots. They include 6 runs of 40 random shots, deletes, restores, tags and dropped links, which must end with the app and the unit agreeing. A Wi-Fi link that goes quiet without closing wasn't tested.
+
+**Launch Test 0.1.0's own checks, run on the owner's Mac against the pretend unit:** all 50 number checks passed, and 22 of 23 in the whole-session test. The one that failed, the same way in two runs, looks for a deleted shot's id anywhere in `session_state`, and now finds it in the new `deleted` list. The shot itself was gone from `shots`, as it should be. That check needs to look only in `shots`, which is a change to the app's tests for step 11. This ran the app's code without its window, so the screens weren't tried.
 
 ## December 31, 2026: steps 4 and 5, storage, replay and the two-camera math
 

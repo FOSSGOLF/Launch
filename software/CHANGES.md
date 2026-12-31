@@ -2,6 +2,34 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: step 6, Launch Test's side of the messages
+
+| Added | Why |
+|---|---|
+| `tools/pretend_unit.py` | A pretend launch monitor for F.O.S.S. Launch Test: our real server with made-up shots, late numbers, missed shots and a link that can be cut. Everything it sends says it's pretend |
+| `tools/launch_test.py` | How the app should read the unit and keep in step with it, as the pattern for the app's own changes in step 11. It also reads OpenFlight itself. The app's code isn't in this repository, and the app wasn't changed |
+| `foss_launch/messages/messages.schema.json` | Every message in one file, for the app and for reviewers. A test fails if it's out of date |
+
+**Changed in the server's messages.** Each one only adds to what was there:
+
+- **`session_state` has a list of deleted shots.** Without it, an app that was away when a shot was deleted never found out.
+- **`session_state` has `message_version`,** so an app can tell our unit from OpenFlight itself.
+- **`mock_mode` is empty until OpenFlight has said whether its shots are real.** It used to say "real" while it didn't know, which could have let pretend shots into a real session. Launch Test 0.1.0 already allows for it being empty.
+- **Deleting or restoring a shot also sends `session_state`.** That's all OpenFlight itself sends, so anything made for OpenFlight now hears of it too.
+
+**Rules in the app's pattern:**
+
+- A change made in the app counts there at once, waits while the link is down, and is sent when the unit is back. Until the unit confirms it, the app's version stays.
+- A delete is never sent to OpenFlight itself, because it couldn't be undone there.
+- A number that doesn't say how it was got is called estimated, never measured.
+- Numbers on trial are kept apart from the rest.
+
+**Found for step 11:** the unit sends the impact spot in mm and the app compares in inches, so it has to convert. The app has no place yet for swing plane, swing direction, face to path and spin loft.
+
+**Not covered:** a shot restored on the unit while the app was away stays deleted in the app if it's from an earlier unit session. A shot both hit and deleted while the app was away never reaches it.
+
+**Checked:** 20 new tests, all with pretend shots. They include 6 runs of 40 random shots, deletes, restores, tags and dropped links, which must end with the app and the unit agreeing. **Launch Test itself hasn't been run against the pretend unit yet.** The tests follow what its code does, read on December 31. A Wi-Fi link that goes quiet without closing wasn't tested either.
+
 ## December 31, 2026: steps 4 and 5, storage, replay and the two-camera math
 
 | Added | Why |

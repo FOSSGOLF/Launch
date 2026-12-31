@@ -1,0 +1,1596 @@
+{
+ "from_unit": {
+  "shot_processing": {
+   "properties": {
+    "state": {
+     "enum": [
+      "capturing",
+      "calculating",
+      "failed"
+     ],
+     "title": "State",
+     "type": "string"
+    }
+   },
+   "required": [
+    "state"
+   ],
+   "title": "ShotProcessing",
+   "type": "object"
+  },
+  "shot": {
+   "$defs": {
+    "Shot": {
+     "additionalProperties": true,
+     "description": "One shot. Numbers are filled by `show/rules.py`, which is why extra fields are allowed here.",
+     "properties": {
+      "timestamp": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Timestamp",
+       "type": "string"
+      },
+      "shot_uid": {
+       "title": "Shot Uid",
+       "type": "string"
+      },
+      "message_version": {
+       "title": "Message Version",
+       "type": "integer"
+      },
+      "club": {
+       "title": "Club",
+       "type": "string"
+      },
+      "location": {
+       "enum": [
+        "indoor",
+        "outdoor"
+       ],
+       "title": "Location",
+       "type": "string"
+      },
+      "ball_type": {
+       "enum": [
+        "rct",
+        "normal"
+       ],
+       "title": "Ball Type",
+       "type": "string"
+      },
+      "ball_dots": {
+       "title": "Ball Dots",
+       "type": "boolean"
+      },
+      "hand": {
+       "enum": [
+        "right",
+        "left"
+       ],
+       "title": "Hand",
+       "type": "string"
+      },
+      "impact_time_ms": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Time Ms"
+      },
+      "practice_swing": {
+       "default": false,
+       "title": "Practice Swing",
+       "type": "boolean"
+      },
+      "ball_speed_mph": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Ball Speed Mph"
+      },
+      "club_speed_mph": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Speed Mph"
+      },
+      "smash_factor": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Smash Factor"
+      },
+      "launch_angle_vertical": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Launch Angle Vertical"
+      },
+      "launch_angle_horizontal": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Launch Angle Horizontal"
+      },
+      "club_path_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Path Deg"
+      },
+      "club_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Angle Deg"
+      },
+      "swing_plane_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Swing Plane Deg"
+      },
+      "swing_direction_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Swing Direction Deg"
+      },
+      "low_point_in": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Low Point In"
+      },
+      "face_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face Angle Deg"
+      },
+      "face_angle_max_compression_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face Angle Max Compression Deg"
+      },
+      "face_to_path_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face To Path Deg"
+      },
+      "dynamic_loft_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Dynamic Loft Deg"
+      },
+      "spin_loft_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Loft Deg"
+      },
+      "impact_side_mm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Side Mm"
+      },
+      "impact_height_mm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Height Mm"
+      },
+      "spin_rpm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Rpm"
+      },
+      "spin_axis_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Axis Deg"
+      },
+      "carry_spin_adjusted": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Carry Spin Adjusted"
+      },
+      "estimated_carry_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Estimated Carry Yards"
+      },
+      "total_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Total Yards"
+      },
+      "side_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Side Yards"
+      },
+      "peak_height_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Peak Height Ft"
+      },
+      "landing_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Landing Angle Deg"
+      }
+     },
+     "required": [
+      "timestamp",
+      "shot_uid",
+      "message_version",
+      "club",
+      "location",
+      "ball_type",
+      "ball_dots",
+      "hand"
+     ],
+     "title": "Shot",
+     "type": "object"
+    }
+   },
+   "description": "`shot` once, then `shot_update` with the whole shot again. The last one wins.",
+   "properties": {
+    "shot": {
+     "$ref": "#/$defs/Shot"
+    },
+    "final": {
+     "title": "Final",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "shot",
+    "final"
+   ],
+   "title": "ShotMessage",
+   "type": "object"
+  },
+  "shot_update": {
+   "$defs": {
+    "Shot": {
+     "additionalProperties": true,
+     "description": "One shot. Numbers are filled by `show/rules.py`, which is why extra fields are allowed here.",
+     "properties": {
+      "timestamp": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Timestamp",
+       "type": "string"
+      },
+      "shot_uid": {
+       "title": "Shot Uid",
+       "type": "string"
+      },
+      "message_version": {
+       "title": "Message Version",
+       "type": "integer"
+      },
+      "club": {
+       "title": "Club",
+       "type": "string"
+      },
+      "location": {
+       "enum": [
+        "indoor",
+        "outdoor"
+       ],
+       "title": "Location",
+       "type": "string"
+      },
+      "ball_type": {
+       "enum": [
+        "rct",
+        "normal"
+       ],
+       "title": "Ball Type",
+       "type": "string"
+      },
+      "ball_dots": {
+       "title": "Ball Dots",
+       "type": "boolean"
+      },
+      "hand": {
+       "enum": [
+        "right",
+        "left"
+       ],
+       "title": "Hand",
+       "type": "string"
+      },
+      "impact_time_ms": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Time Ms"
+      },
+      "practice_swing": {
+       "default": false,
+       "title": "Practice Swing",
+       "type": "boolean"
+      },
+      "ball_speed_mph": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Ball Speed Mph"
+      },
+      "club_speed_mph": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Speed Mph"
+      },
+      "smash_factor": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Smash Factor"
+      },
+      "launch_angle_vertical": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Launch Angle Vertical"
+      },
+      "launch_angle_horizontal": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Launch Angle Horizontal"
+      },
+      "club_path_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Path Deg"
+      },
+      "club_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Angle Deg"
+      },
+      "swing_plane_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Swing Plane Deg"
+      },
+      "swing_direction_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Swing Direction Deg"
+      },
+      "low_point_in": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Low Point In"
+      },
+      "face_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face Angle Deg"
+      },
+      "face_angle_max_compression_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face Angle Max Compression Deg"
+      },
+      "face_to_path_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face To Path Deg"
+      },
+      "dynamic_loft_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Dynamic Loft Deg"
+      },
+      "spin_loft_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Loft Deg"
+      },
+      "impact_side_mm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Side Mm"
+      },
+      "impact_height_mm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Height Mm"
+      },
+      "spin_rpm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Rpm"
+      },
+      "spin_axis_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Axis Deg"
+      },
+      "carry_spin_adjusted": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Carry Spin Adjusted"
+      },
+      "estimated_carry_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Estimated Carry Yards"
+      },
+      "total_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Total Yards"
+      },
+      "side_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Side Yards"
+      },
+      "peak_height_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Peak Height Ft"
+      },
+      "landing_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Landing Angle Deg"
+      }
+     },
+     "required": [
+      "timestamp",
+      "shot_uid",
+      "message_version",
+      "club",
+      "location",
+      "ball_type",
+      "ball_dots",
+      "hand"
+     ],
+     "title": "Shot",
+     "type": "object"
+    }
+   },
+   "description": "`shot` once, then `shot_update` with the whole shot again. The last one wins.",
+   "properties": {
+    "shot": {
+     "$ref": "#/$defs/Shot"
+    },
+    "final": {
+     "title": "Final",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "shot",
+    "final"
+   ],
+   "title": "ShotMessage",
+   "type": "object"
+  },
+  "club_changed": {
+   "properties": {
+    "club": {
+     "title": "Club",
+     "type": "string"
+    },
+    "selected": {
+     "default": false,
+     "title": "Selected",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "club"
+   ],
+   "title": "ClubChanged",
+   "type": "object"
+  },
+  "session_state": {
+   "$defs": {
+    "Shot": {
+     "additionalProperties": true,
+     "description": "One shot. Numbers are filled by `show/rules.py`, which is why extra fields are allowed here.",
+     "properties": {
+      "timestamp": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Timestamp",
+       "type": "string"
+      },
+      "shot_uid": {
+       "title": "Shot Uid",
+       "type": "string"
+      },
+      "message_version": {
+       "title": "Message Version",
+       "type": "integer"
+      },
+      "club": {
+       "title": "Club",
+       "type": "string"
+      },
+      "location": {
+       "enum": [
+        "indoor",
+        "outdoor"
+       ],
+       "title": "Location",
+       "type": "string"
+      },
+      "ball_type": {
+       "enum": [
+        "rct",
+        "normal"
+       ],
+       "title": "Ball Type",
+       "type": "string"
+      },
+      "ball_dots": {
+       "title": "Ball Dots",
+       "type": "boolean"
+      },
+      "hand": {
+       "enum": [
+        "right",
+        "left"
+       ],
+       "title": "Hand",
+       "type": "string"
+      },
+      "impact_time_ms": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Time Ms"
+      },
+      "practice_swing": {
+       "default": false,
+       "title": "Practice Swing",
+       "type": "boolean"
+      },
+      "ball_speed_mph": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Ball Speed Mph"
+      },
+      "club_speed_mph": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Speed Mph"
+      },
+      "smash_factor": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Smash Factor"
+      },
+      "launch_angle_vertical": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Launch Angle Vertical"
+      },
+      "launch_angle_horizontal": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Launch Angle Horizontal"
+      },
+      "club_path_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Path Deg"
+      },
+      "club_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Club Angle Deg"
+      },
+      "swing_plane_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Swing Plane Deg"
+      },
+      "swing_direction_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Swing Direction Deg"
+      },
+      "low_point_in": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Low Point In"
+      },
+      "face_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face Angle Deg"
+      },
+      "face_angle_max_compression_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face Angle Max Compression Deg"
+      },
+      "face_to_path_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Face To Path Deg"
+      },
+      "dynamic_loft_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Dynamic Loft Deg"
+      },
+      "spin_loft_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Loft Deg"
+      },
+      "impact_side_mm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Side Mm"
+      },
+      "impact_height_mm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Impact Height Mm"
+      },
+      "spin_rpm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Rpm"
+      },
+      "spin_axis_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Spin Axis Deg"
+      },
+      "carry_spin_adjusted": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Carry Spin Adjusted"
+      },
+      "estimated_carry_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Estimated Carry Yards"
+      },
+      "total_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Total Yards"
+      },
+      "side_yards": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Side Yards"
+      },
+      "peak_height_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Peak Height Ft"
+      },
+      "landing_angle_deg": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Landing Angle Deg"
+      }
+     },
+     "required": [
+      "timestamp",
+      "shot_uid",
+      "message_version",
+      "club",
+      "location",
+      "ball_type",
+      "ball_dots",
+      "hand"
+     ],
+     "title": "Shot",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "mock_mode": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Mock Mode"
+    },
+    "club": {
+     "title": "Club",
+     "type": "string"
+    },
+    "shots": {
+     "items": {
+      "$ref": "#/$defs/Shot"
+     },
+     "title": "Shots",
+     "type": "array"
+    },
+    "deleted": {
+     "default": [],
+     "items": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+     },
+     "title": "Deleted",
+     "type": "array"
+    },
+    "message_version": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Message Version"
+    }
+   },
+   "required": [
+    "club",
+    "shots"
+   ],
+   "title": "SessionState",
+   "type": "object"
+  },
+  "unit_status": {
+   "properties": {
+    "state": {
+     "enum": [
+      "starting",
+      "hold_still",
+      "leveling",
+      "aligning",
+      "place_ball",
+      "move_ball",
+      "ready",
+      "reading",
+      "not_ready"
+     ],
+     "title": "State",
+     "type": "string"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "can_shoot": {
+     "title": "Can Shoot",
+     "type": "boolean"
+    },
+    "cameras": {
+     "enum": [
+      0,
+      1,
+      2
+     ],
+     "title": "Cameras",
+     "type": "integer"
+    },
+    "tilt_deg": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Tilt Deg"
+    },
+    "battery_pct": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Battery Pct"
+    }
+   },
+   "required": [
+    "state",
+    "can_shoot",
+    "cameras"
+   ],
+   "title": "UnitStatus",
+   "type": "object"
+  },
+  "shot_deleted": {
+   "description": "`shot_deleted` and `shot_restored`.",
+   "properties": {
+    "timestamp": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Timestamp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "timestamp"
+   ],
+   "title": "ShotGone",
+   "type": "object"
+  },
+  "shot_restored": {
+   "description": "`shot_deleted` and `shot_restored`.",
+   "properties": {
+    "timestamp": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Timestamp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "timestamp"
+   ],
+   "title": "ShotGone",
+   "type": "object"
+  },
+  "tags_changed": {
+   "description": "`tags_changed` and `set_tags`: for the next shots.",
+   "properties": {
+    "location": {
+     "anyOf": [
+      {
+       "enum": [
+        "indoor",
+        "outdoor"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Location"
+    },
+    "ball_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "rct",
+        "normal"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ball Type"
+    },
+    "ball_dots": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ball Dots"
+    }
+   },
+   "title": "Tags",
+   "type": "object"
+  }
+ },
+ "to_unit": {
+  "set_club": {
+   "properties": {
+    "club": {
+     "title": "Club",
+     "type": "string"
+    }
+   },
+   "required": [
+    "club"
+   ],
+   "title": "SetClub",
+   "type": "object"
+  },
+  "get_session": {},
+  "delete_shot": {
+   "description": "`delete_shot` and `restore_shot`.",
+   "properties": {
+    "timestamp": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Timestamp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "timestamp"
+   ],
+   "title": "WhichShot",
+   "type": "object"
+  },
+  "restore_shot": {
+   "description": "`delete_shot` and `restore_shot`.",
+   "properties": {
+    "timestamp": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Timestamp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "timestamp"
+   ],
+   "title": "WhichShot",
+   "type": "object"
+  },
+  "set_tags": {
+   "description": "`tags_changed` and `set_tags`: for the next shots.",
+   "properties": {
+    "location": {
+     "anyOf": [
+      {
+       "enum": [
+        "indoor",
+        "outdoor"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Location"
+    },
+    "ball_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "rct",
+        "normal"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ball Type"
+    },
+    "ball_dots": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ball Dots"
+    }
+   },
+   "title": "Tags",
+   "type": "object"
+  },
+  "set_shot_tags": {
+   "properties": {
+    "location": {
+     "anyOf": [
+      {
+       "enum": [
+        "indoor",
+        "outdoor"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Location"
+    },
+    "ball_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "rct",
+        "normal"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ball Type"
+    },
+    "ball_dots": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ball Dots"
+    },
+    "timestamp": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Timestamp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "timestamp"
+   ],
+   "title": "SetShotTags",
+   "type": "object"
+  }
+ }
+}

@@ -86,7 +86,7 @@ software/
     fusion/                files copied from OpenFlight's fusion branch, with FROM.md naming the version
   foss_body/               leveling.py, feet.py, leg.py, lights.py, battery.py, hardware.py, pretend.py
   ui/                      the unit's screen: React, TypeScript and Vite, like OpenFlight's
-  tools/                   replay.py, study.py, pretend_unit.py. Step 8: score.py
+  tools/                   replay.py, study.py, pretend_unit.py, launch_test.py. Step 8: score.py
   tests/                   tests that need no parts
   bench/                   tests that need the real unit
   setup/                   install script and systemd files
@@ -327,7 +327,7 @@ The link is OpenFlight's: Socket.IO on port 8080. Its names, units and shapes st
 | `shot_processing` | `state`: capturing, calculating, failed | No |
 | `shot`, `shot_update` | `{ "shot": {…}, "final": true or false }` | `final` is new |
 | `club_changed` | `club`, `selected` | No |
-| `session_state` | `mock_mode`, `club`, and every shot of the current session. Sent on connecting and on `get_session` | Same shape, from our own storage |
+| `session_state` | `mock_mode` (empty until OpenFlight has said), `club`, and every shot of the current session. Sent on connecting, on `get_session` and after a delete or restore | Same shape, from our own storage. `deleted` and `message_version` are new |
 | `unit_status` | `state`, `reason`, `can_shoot`, `cameras` (2, 1 or 0), `tilt_deg`, `battery_pct` | Yes |
 | `shot_deleted`, `shot_restored` | `timestamp` | Yes |
 | `tags_changed` | `location`, `ball_type`, `ball_dots` for the next shots | Yes |

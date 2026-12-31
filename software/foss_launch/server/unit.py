@@ -8,7 +8,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 
-from .. import MATH_VERSION
+from .. import MATH_VERSION, MESSAGE_VERSION
 from ..calibration.target_line import angle_through, ball_place, overlay
 from ..cameras.clip import Clip
 from ..cameras.link import Cameras
@@ -55,6 +55,7 @@ class Unit:
         self.settings = UnitSettings.model_validate(store.setting("unit") or {})
         self.distances = DISTANCES | (store.setting("distances") or {})
         self.situation = Situation(started=clock(), cameras_wanted=self.cameras.wanted)
+        self.pretend_passes = Passes.for_pretend_shots()
         self.mode_known = False
         """OpenFlight has said whether its shots are real."""
         self._last_status: dict | None = None
@@ -94,11 +95,15 @@ class Unit:
 
     async def _pretend(self, yes: bool) -> None:
         """OpenFlight itself says its shots are pretend. Only then may unchecked numbers be shown."""
+        news = not self.mode_known or yes != self.situation.pretend
         self.situation.pretend, self.mode_known = yes, True
         if any(s["settings"].get("pretend") != yes for s in self.store.session_rows()):
             self.store.new_session()  # pretend and real shots never share one
-        if yes != self.passes.everything:
-            self.passes = Passes.for_pretend_shots() if yes else Passes.load()
+        if news:
+            if yes:
+                self.passes = self.pretend_passes
+            elif self.passes.everything:
+                self.passes = Passes.load()
             await self._send_number_states()
             await self.send("session_state", self.session_state())
 
@@ -221,6 +226,7 @@ class Unit:
         if not deleted:
             saved = self.store.shot(timestamp=timestamp)
             await self.send("shot_update", {"shot": saved["sent"], "final": saved["final"]})
+        await self.send("session_state", self.session_state())  # all that OpenFlight itself sends
         return True
 
     async def change_settings(self, **changes) -> None:
@@ -263,8 +269,9 @@ class Unit:
 
     def session_state(self) -> dict:
         return {
-            "mock_mode": self.situation.pretend, "club": self.settings.club,
-            "shots": self.store.session_shots(),
+            "mock_mode": self.situation.pretend if self.mode_known else None, "club": self.settings.club,
+            "shots": self.store.session_shots(), "deleted": self.store.deleted_lately(),
+            "message_version": MESSAGE_VERSION,
         }
 
     def number_states(self) -> dict:

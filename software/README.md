@@ -38,6 +38,12 @@ uv run --no-sync foss-server --pretend-cameras --body ~/foss-launch-data/body.so
 
 Then open `localhost:8080` in a browser. It's drawn for 1024 × 600. The screen's tests also need [Playwright](https://playwright.dev), and are skipped without it.
 
+To try F.O.S.S. Launch Test without the rest, run the pretend unit. Start a practice session in the app and connect to `127.0.0.1`:
+
+```sh
+uv run --no-sync python -m tools.pretend_unit
+```
+
 F.O.S.S. Launch Test connects to `localhost:8080`. Shots and settings are kept in `~/foss-launch-data`.
 
 To try the camera math on computer-made pictures, or to work stored shots out again:
@@ -55,7 +61,7 @@ uv run --no-sync python -m tools.replay ~/foss-launch-data
 | `foss_body/` | Leveling, feet, lights and battery |
 | `ui/` | The unit's screen, with [pictures of it](ui/pictures) |
 | `openflight/`, `patches/` | OpenFlight at one exact version, and our changes to it |
-| `tests/`, `tools/` | Tests that need no parts, and tools for replaying and scoring shots |
+| `tests/`, `tools/` | Tests that need no parts, and tools for replaying shots and for trying Launch Test |
 
 The first steps need no parts. The full order is in the code plan.
 

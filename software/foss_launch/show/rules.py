@@ -6,8 +6,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..clubs import club_type
-from ..metrics import METRICS, Metric, Value
+from ..clubs import PUTTER, club_type
+from ..metrics import FLIGHT, METRICS, Metric, Value
 from .passes import Passes
 
 
@@ -29,7 +29,7 @@ class Conditions:
 
 def state_of(metric: Metric, when: Conditions, passes: Passes) -> State:
     kind = club_type(when.club)
-    if passes.is_off(metric.name):
+    if passes.is_off(metric.name) or (kind == PUTTER and metric.name in FLIGHT):
         return State.OFF
     if metric.from_start:
         return State.SHOWN

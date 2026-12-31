@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from functools import lru_cache
 
+from ..clubs import PUTTER
 from ..metrics import Value
 
 STEP_S = 0.02
@@ -76,4 +77,6 @@ def _club(name: str):
 
 
 def typical_launch(club: str) -> float:
+    if club == PUTTER:
+        return 2.0  # degrees, about what a putter's loft gives
     return _model().physics(_club(club)).optimal_launch_deg

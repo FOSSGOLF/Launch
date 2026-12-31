@@ -1,7 +1,9 @@
-"""Clubs, by OpenFlight's names, and the four types numbers are checked in."""
+"""Clubs, by OpenFlight's names, and the four types numbers are checked in. The putter is only ours."""
 
 DRIVER, WOODS, IRONS, WEDGES = "driver", "woods", "irons", "wedges"
 CLUB_TYPES = (DRIVER, WOODS, IRONS, WEDGES)
+PUTTER = "putter"
+"""OpenFlight doesn't have one. No number has a pass for it, and a putt has no carry or flight."""
 
 CLUBS: dict[str, str] = {
     "driver": DRIVER,
@@ -9,6 +11,7 @@ CLUBS: dict[str, str] = {
     **{c: WOODS for c in ("3-hybrid", "5-hybrid", "7-hybrid", "9-hybrid")},
     **{f"{n}-iron": IRONS for n in range(2, 10)},
     **{c: WEDGES for c in ("pw", "gw", "sw", "lw")},
+    PUTTER: PUTTER,
 }
 
 

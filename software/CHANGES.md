@@ -2,6 +2,15 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: clubhead drawings and a putter
+
+| Changed | Why |
+|---|---|
+| `ui/src/clubheads.ts` is new, and the impact view in `ui/src/art.tsx` uses it | The owner wanted their own clubheads on the impact view, as thin lines with a crosshair. There's one each for driver, woods, hybrids, irons, wedges and putter. They're outlines traced from the owner's pictures. No picture, logo or marking is in this repository |
+| The dot is green and there's no heat spot | It's the style the owner picked. The ticks are 5 mm apart and the dot is placed on the same scale, set by eye for each head. The ring for how sure the spot is stays |
+| The impact picture and its page are always there, and say "Not measured" | Nothing measures the impact spot before step 10. The club is still worth showing, and an empty face alone could look like a missed read. Offset and height still wait for their pass |
+| The putter is in the club list | OpenFlight has no putter, so it isn't told, and the shot is renamed after OpenFlight names the club before it. A putt has no carry or flight, and none of its angles can pass yet. Nobody has tested whether the radar sees a putt |
+
 ## December 31, 2026: steps 4 and 5, storage, replay and the two-camera math
 
 | Added | Why |

@@ -58,6 +58,7 @@ _ALL = (
 )
 
 METRICS: dict[str, Metric] = {m.name: m for m in _ALL}
+FLIGHT = ("carry_spin_adjusted", "total_yards", "side_yards", "peak_height_ft", "landing_angle_deg")
 
 
 @dataclass(frozen=True)

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 
 from .. import MESSAGE_VERSION
+from ..clubs import PUTTER
 from ..metrics import METRICS, Value
 from ..show.passes import Passes
 from ..show.rules import Conditions, State, outgoing_numbers, states
@@ -24,14 +25,17 @@ FROM_TARGET_LINE = (
 def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) -> dict:
     """`settings` are the tags, hand and target line when the ball was hit, not now."""
     club = (a.of_shot or {}).get("club") or settings.get("club") or "unknown"
+    if settings.get("club") == PUTTER:
+        club = PUTTER  # OpenFlight has no putter, so it still names the club before it
     when = Conditions(club, settings["ball_type"], settings["ball_dots"], settings["location"])
     state = states(when, passes)
     values = turn(a.values(), settings.get("target_line_deg", 0.0))
     if (a.of_shot or {}).get("angle_source") != "mock":
         values = correct_speeds(values, club, settings.get("distances") or DISTANCES)
     values |= smash(values)
-    shown = add_flight(values, club, lambda n: state[n] is State.SHOWN)
-    tried = add_flight(values, club)
+    flies = club != PUTTER
+    shown = add_flight(values, club, lambda n: state[n] is State.SHOWN) if flies else {}
+    tried = add_flight(values, club) if flies else {}
     flight = {n: (shown if state[n] is State.SHOWN else tried).get(n) for n in shown | tried}
     values |= {n: v for n, v in flight.items() if v is not None}
     return {

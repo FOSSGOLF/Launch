@@ -1,6 +1,7 @@
 // The drawings inside tiles. The shapes are from the owner's design.
 import { useId } from 'react'
-import { valueOf, word } from './metrics'
+import { headOf } from './clubheads'
+import { hasHit, valueOf, word } from './metrics'
 import type { Shot } from './unit'
 
 const paths: Record<string, string> = {
@@ -19,45 +20,32 @@ export const Icon = ({ name }: { name: string }) => (
   </svg>
 )
 
-const ironShape = 'M35 29 Q51 16 85 24 Q139 34 190 69 Q208 82 216 79 Q224 76 227 65 L240 19 L260 25 L244 93 Q241 110 221 123 Q206 133 178 135 L55 135 Q29 135 22 110 Q7 54 35 29Z'
-const ironFace = 'M43 33 Q59 25 91 34 Q137 43 184 76 L184 126 H45 Q27 116 25 77 Q25 46 43 33Z'
-const woodShape = 'M22 92 Q14 40 96 24 Q176 16 214 58 L232 18 L250 24 L232 82 Q228 124 176 134 Q104 144 52 132 Q26 122 22 92Z'
-const woodFace = 'M40 90 Q34 52 100 40 Q168 34 198 66 Q206 102 170 116 Q104 126 62 116 Q42 108 40 90Z'
-
-/** The face seen from the front, with the hit on it. No mark if the spot wasn't read. */
+/** The face seen from the front, with the hit on it. No dot if the spot wasn't read. */
 export function Face({ shot, club }: { shot: Shot | undefined; club?: string }) {
   const id = useId().replace(/\W/g, '')
   const side = valueOf(shot, 'offset'), up = valueOf(shot, 'height')
-  const wood = /driver|wood|hybrid/.test(shot?.club ?? club ?? '')
-  const shape = wood ? woodShape : ironShape, face = wood ? woodFace : ironFace
-  const [cx, cy] = wood ? [120, 80] : [112, 86]
+  const h = headOf(shot?.club ?? club)
+  const [cx, cy] = h.middle, [left, top, right, bottom] = h.cross, t = 1.3 * h.mm
   const error = Math.max(Number(shot?.impact_side_mm_error ?? 0), Number(shot?.impact_height_mm_error ?? 0))
-  const x = cx! - (side ?? 0) * 2.15, y = cy! - (up ?? 0) * 2.15
+  const x = cx - (side ?? 0) * h.mm, y = cy - (up ?? 0) * h.mm, dot = h.box[2] * 0.02
+  let ticks = '' // 5 mm apart
+  for (let i = -30; i <= 30; i++) {
+    const tx = cx + i * 5 * h.mm, ty = cy + i * 5 * h.mm
+    if (i && tx > left && tx < right) ticks += `M${tx} ${cy - t}V${cy + t}`
+    if (i && ty > top && ty < bottom) ticks += `M${cx - t} ${ty}H${cx + t}`
+  }
   return (
-    <svg viewBox="0 0 280 155" aria-hidden="true" style={shot?.hand === 'left' ? { transform: 'scaleX(-1)' } : undefined}>
+    <svg className="head" viewBox={h.box.join(' ')} aria-hidden="true" style={shot?.hand === 'left' ? { transform: 'scaleX(-1)' } : undefined}>
       <defs>
-        <linearGradient id={`${id}m`} x1="0" y1=".2" x2="1" y2=".4">
-          {[[0, '#656e75'], [0.12, '#eff2f1'], [0.26, '#929a9d'], [0.52, '#555b60'], [0.71, '#ced4d5'], [0.8, '#575d60'], [0.88, '#f9fcfd'], [1, '#777f86']].map(([o, c]) => <stop key={o} offset={o} stopColor={String(c)} />)}
-        </linearGradient>
-        <linearGradient id={`${id}f`} x1=".1" y1="0" x2=".7" y2="1">
-          {[[0, '#a6aeb4'], [0.42, '#59636b'], [0.73, '#79828a'], [1, '#b4bbc1']].map(([o, c]) => <stop key={o} offset={o} stopColor={String(c)} />)}
-        </linearGradient>
-        <radialGradient id={`${id}h`}>
-          <stop stopColor="#fff" /><stop offset=".13" stopColor="#fff9ac" /><stop offset=".24" stopColor="#fe3920" /><stop offset=".4" stopColor="#ff8d04" />
-          <stop offset=".56" stopColor="#e7f52d" /><stop offset=".72" stopColor="#77fa39" stopOpacity=".78" /><stop offset="1" stopColor="#2dd894" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`${id}c`}><path d={face} /></clipPath>
+        <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={h.fade[0]} y2={h.fade[1]}><stop stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
+        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={h.box[0]} y={h.box[1]} width={h.box[2]} height={h.box[3]}><rect x={h.box[0]} y={h.box[1]} width={h.box[2]} height={h.box[3]} fill={`url(#${id}g)`} /></mask>
       </defs>
-      <path d={shape} transform="translate(0,4)" fill="#40464c" stroke="#777f84" />
-      <path d={shape} fill={`url(#${id}m)`} stroke="#bbc2c5" strokeWidth="1.4" />
-      <g clipPath={`url(#${id}c)`}>
-        <path fill={`url(#${id}f)`} d="M0 0H210V140H0z" />
-        {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M39 ${35 + i * 6}H${wood ? 200 : 179}`} stroke="#39434d" strokeWidth="1.55" />)}
-      </g>
-      <path d={`M${cx} 18V145M10 ${cy}H215`} stroke="white" strokeWidth="1.4" opacity=".85" strokeDasharray="5 3" />
-      {side !== null && up !== null && <>
-        {error > 0 && <circle cx={x} cy={y} r={22 + error * 2.15} fill="#ffffff1c" stroke="#ffffff66" strokeDasharray="3 3" />}
-        <circle className="hit" cx={x} cy={y} r="22" fill={`url(#${id}h)`} />
+      <path className="edge" d={h.edge} mask={`url(#${id}m)`} />
+      <path className="fine" d={h.face + h.lines} />
+      <path className="cross" d={`M${left} ${cy}H${right}M${cx} ${top}V${bottom}${ticks}`} />
+      {hasHit(shot) && <>
+        {error > 0 && <circle className="unsure" cx={x} cy={y} r={dot + error * h.mm} />}
+        <circle className="hit" cx={x} cy={y} r={dot} />
       </>}
     </svg>
   )

@@ -127,6 +127,6 @@ export function statusText(u: Unit): string {
   if (!u.connected) return 'Connecting'
   if (!u.status) return 'Starting'
   const { state, reason } = u.status
-  if (state === 'ready') return reason === 'low_light' ? 'Ready · Low light, radar only' : reason === 'one_camera' ? 'Ready · One camera' : reason === 'radar_only' ? 'Ready · Radar only' : 'Ready'
+  if (state === 'ready') return reason === 'low_light' ? 'Ready · Low light, radar only' : reason === 'one_camera' ? 'Ready · One camera' : reason === 'radar_only' ? 'Ready · Radar only' : reason === 'storage_low' ? 'Ready · Storage low' : reason === 'storage_full' ? 'Ready · Storage full' : 'Ready'
   return (reason && reasons[reason]) || statesText[state] || state
 }

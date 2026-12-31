@@ -77,16 +77,16 @@ software/
   foss_launch/             our Python package (Python 3.13, same as OpenFlight)
     messages/              every message as a typed class, and the JSON schema made from them
     server/                app.py, openflight_client.py, join.py, sessions.py, status.py
-    cameras/               worker.py, sync.py, clip.py, preview.py, light.py
-    calibration/           lens.py, stereo.py, radar_to_camera.py, target_line.py
-    solve/                 clock.py, find_ball.py, find_club.py, path.py, contact.py,
-                           club_numbers.py, face.py, impact.py, spin.py, flight.py
+    cameras/               clip.py, pictures.py (computer-made), link.py. Step 7: worker.py, sync.py, light.py
+    calibration/           camera.py, target_line.py. Step 7: lens.py, stereo.py, radar_to_camera.py
+    solve/                 solver.py, find_ball.py, find_club.py, path.py, club_numbers.py, flight.py,
+                           speeds.py. Step 10: face.py, impact.py, spin.py
     show/                  rules.py, passes.py, passes.toml
-    store/                 database.py, files.py, cleanup.py
+    store/                 database.py, files.py
     fusion/                files copied from OpenFlight's fusion branch, with FROM.md naming the version
   foss_body/               leveling.py, feet.py, leg.py, lights.py, battery.py, hardware.py, pretend.py
   ui/                      the unit's screen: React, TypeScript and Vite, like OpenFlight's
-  tools/                   replay.py, pretend_unit.py, make_pictures.py, score.py
+  tools/                   replay.py, study.py, pretend_unit.py. Step 8: score.py
   tests/                   tests that need no parts
   bench/                   tests that need the real unit
   setup/                   install script and systemd files
@@ -194,7 +194,7 @@ If the time error passes but the two cameras drift apart by up to half a picture
 | Then | Ready, but only when both radars and the cameras can see again | `foss-server` |
 
 - **The 0.1 s is an estimate.** Because the whole second is kept, a request can come up to about 0.8 s after the hit and still have the 200 ms before it. A bench test measures the real delay on every shot, and the server logs it.
-- **Lining up in time.** The trigger time can be several milliseconds off. `clock.py` finds contact separately in the pictures and in each radar, then lines those up. If they can't be lined up within one picture, the shot keeps separate radar and camera numbers and nothing is mixed.
+- **Lining up in time.** The trigger time can be several milliseconds off. The camera math finds contact in the pictures by itself. If that's more than one picture away from the radar's time, it's written down with the shot. Radar and camera numbers are never averaged.
 - **Matching.** See [Which shot is it](#which-shot-is-it).
 - **Practice swings.** If the ball is still in place in both cameras, it's a practice swing and isn't counted.
 - **Backup trigger.** In OpenFlight's own replay the angle radar fired on 57 of 71 marked swings. In step 8 the camera programs watch the ball while Ready. If it leaves and no radar trigger came, they save the clip and ask for the speed radar's buffer. Whichever comes first counts, and the other is ignored until the next Ready.
@@ -227,14 +227,14 @@ All positions use one frame: forward along the target line, right, and up, with 
 
 1. **Resting ball.** Find it in both cameras and work out where it is in 3D. Compare with the angle radar's distance. This check runs before every shot, so a bumped camera is noticed.
 2. **Club before contact.** In each picture, subtract the background and find the moving club: the outline of the head and the lower end of the shaft.
-3. **One 3D path.** Fit a smooth curve to all club points from both cameras at once, each at its own time. We guess four to six usable pictures before contact at 450 a second. A 100 mph club moves about 4 in between them.
+3. **One 3D path.** Fit a smooth curve to all club points from both cameras at once, each at its own time. On computer-made pictures there are 6 to 10 usable ones from each camera before contact at 450 a second. A 100 mph club moves about 4 in between them.
 4. **Contact.** The moment the ball first moves in the pictures, between two pictures.
 5. **Club path and attack angle.** The direction of the curve at contact. The fit stops at contact so the hit doesn't mix in.
 6. **Ball.** The same fit for the ball's first pictures gives launch angle and direction.
 7. **Compare with the radar.** The cameras and the radar are solved separately first. If they disagree by more than three times their combined uncertainty, neither is averaged. The better proven one is kept, and the disagreement is logged.
 8. **Uncertainty.** Every number comes with one, from the fit and the calibration. Too wide means a dash.
 
-**What the geometry allows.** With the cameras 314 mm apart, the ball 6 ft away and nominal optics, being one pixel off moves a point about 1.4 mm sideways and about 8 mm in depth. Path and attack angle depend mostly on the sideways and up-down part, so picture sharpness isn't the limit. Following the same spot on the club from picture to picture is. Step 5 measures that with computer-made pictures of each club type.
+**What the geometry allows.** With the cameras 314 mm apart, the ball 6 ft away and nominal optics, being one pixel off moves a point about 1.4 mm sideways and about 8 mm in depth. Path and attack angle depend mostly on the sideways and up-down part, so picture sharpness isn't the limit. Following the same spot on the club from picture to picture is. Step 5 measured that with computer-made pictures of each club type, and the results are in [CHANGES.md](CHANGES.md). They're within the marks, but real clubs are harder to see.
 
 | Number | How | Expected |
 |---|---|---|

@@ -9,11 +9,12 @@ from __future__ import annotations
 import math
 import struct
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from ..calibration.camera import BALL_R, FULL, STRIP, Camera
+from .clip import Clip
 
 SHAFT_R = 0.0048
 FINE = 3
@@ -91,10 +92,10 @@ class Swing:
         u = raw - d * (raw @ d)
         return u / np.linalg.norm(u)
 
-    def head_at(self, t: float) -> tuple[np.ndarray, np.ndarray]:
+    def head_at(self, t: float, slows: bool = True) -> tuple[np.ndarray, np.ndarray]:
         """(middle of the face, rotation) at this time. Slows a little after the hit."""
         d, u = self.direction(), self.toward_hub()
-        if t > 0:
+        if t > 0 and slows:
             t = t * 0.8
         turn = self.club_mps * t / self.radius_m
         at = self.radius_m * (math.sin(turn) * d + (1 - math.cos(turn)) * u)
@@ -102,6 +103,40 @@ class Swing:
         r = _about(axis, turn) @ _about(np.array([0, 0, 1.0]), math.radians(self.face_deg + (1 if self.hand == "left" else -1) * self.closing_deg_s * t)) @ _about(np.array([0, 1.0, 0]), math.radians(self.lean_deg))
         start = np.array([-BALL_R - 0.0005, 0, 0]) - r @ np.array([0, self.side_m if self.hand == "right" else -self.side_m, 0])
         return start + at, r
+
+    def middle_at(self, t: float) -> np.ndarray:
+        """The middle of the whole head, as if there was no ball to slow it down."""
+        from scipy.spatial import Delaunay
+
+        head = HEADS[self.club].corners * (1, 1 if self.hand == "right" else -1, 1)
+        solid = Delaunay(head, qhull_options="QJ")
+        parts = head[solid.simplices]
+        size = np.abs(np.linalg.det(parts[:, 1:] - parts[:, :1]))
+        at, r = self.head_at(t, slows=False)
+        return at + r @ (parts.mean(axis=1) * size[:, None]).sum(axis=0) / size.sum()
+
+    def truth(self) -> dict[str, float]:
+        """What a perfect launch monitor would say. Club numbers follow the middle of the head, as
+        TrackMan defines them, so they differ a little from `path_deg`, which is the face's."""
+        h = 5e-4
+        a, b, c = (self.middle_at(t) for t in (-h, 0.0, h))
+        v, bend = (c - a) / (2 * h), (a - 2 * b + c) / h**2
+        across = bend - v * (bend @ v) / (v @ v)
+        flat = np.cross(v, across)
+        flat = flat / np.linalg.norm(flat) * (1 if flat[2] >= 0 else -1)
+        along = np.cross(flat, (0, 0, 1.0))
+        along = along * (1 if along[0] > 0 else -1)
+        ahead = np.arange(-0.012, 0.012, 1e-4)
+        low = min(ahead, key=lambda t: self.middle_at(t)[2])
+        return {
+            "launch_angle_vertical": self.launch_deg, "launch_angle_horizontal": self.direction_deg,
+            "club_path_deg": math.degrees(math.atan2(v[1], v[0])),
+            "club_angle_deg": math.degrees(math.atan2(v[2], math.hypot(v[0], v[1]))),
+            "swing_plane_deg": math.degrees(math.acos(abs(flat[2]))),
+            "swing_direction_deg": math.degrees(math.atan2(along[1], along[0])),
+            "low_point_in": float(self.middle_at(low)[0] - b[0]) / 0.0254,
+            "ball_mps": self.ball_mps, "club_mps": float(np.linalg.norm(v)),
+        }
 
     def ball_at(self, t: float) -> np.ndarray:
         if t <= 0:
@@ -149,7 +184,11 @@ def picture(camera: Camera, t: float, swing: Swing | None, look: Look, rng: np.r
         from scipy.ndimage import gaussian_filter
 
         out = gaussian_filter(out, look.blur_px)
-    out = out + rng.normal(0, look.noise * np.sqrt(np.maximum(out, 10) / 100), out.shape)
+    return _noisy(out, look, rng)
+
+
+def _noisy(out: np.ndarray, look: Look, rng: np.random.Generator) -> np.ndarray:
+    out = out + rng.normal(0, 1, out.shape) * look.noise * np.sqrt(np.maximum(out, 10) / 100)
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -245,6 +284,18 @@ def _about(axis: np.ndarray, angle: float) -> np.ndarray:
     x, y, z = axis / np.linalg.norm(axis)
     k = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
     return np.eye(3) + math.sin(angle) * k + (1 - math.cos(angle)) * k @ k
+
+
+def clip(camera: Camera, swing: Swing, look: Look, rng: np.random.Generator, offset_s: float = 0.0, hit: float = 0.0, fps: float = 450.0, before: int = 11, after: int = 9, quiet: int = 8) -> Clip:
+    """What one camera keeps around a hit at `hit` seconds. `offset_s` is how far into a picture the
+    hit falls. The first `quiet` pictures are from before the club comes into view."""
+    calm = replace(look, club_there=False)
+    one = picture(camera, 0.0, None, replace(calm, noise=0.0), rng).astype(float)
+    still = [_noisy(one, look, rng) for _ in range(quiet)]
+    when = (np.arange(-before, after) + 0.0) / fps + offset_s
+    moving = [picture(camera, t, swing, look, rng) for t in when]
+    early = when[0] - np.arange(quiet, 0, -1) / fps
+    return Clip(np.array(still + moving), np.concatenate([early, when]) + hit)
 
 
 def png(img: np.ndarray) -> bytes:

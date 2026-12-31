@@ -18,9 +18,11 @@ from pydantic import ValidationError
 from ..cameras.link import Cameras, PretendCameras
 from ..messages.types import TO_UNIT
 from ..store.database import Store
+from ..store.files import ClipFolder
 from .body_link import BodyLink
 from .openflight_client import OpenFlightClient
 from .settings import BodyOrder, data_folder
+from .solver_link import SolverLink
 from .unit import Unit
 
 log = logging.getLogger(__name__)
@@ -60,10 +62,11 @@ class Server:
         self.store = Store(data / "shots.db")
         self.openflight = OpenFlightClient(openflight_url, self._from_openflight)
         self.body = BodyLink(body_socket, self._from_body)
+        self.solver = SolverLink()
         self.unit = Unit(
             self.store, self._send, log_folder=data / "openflight",
             to_openflight=self.openflight.send, to_body=self.body.send, recordings=recordings, boot=_boot(),
-            cameras=cameras,
+            cameras=cameras, clips=ClipFolder(data / "clips"), solver=self.solver,
         )
         self.io.on("connect", self._connect)
         self.io.on("*", self._event)
@@ -89,13 +92,18 @@ class Server:
         return web.Response(body=got[0], content_type=got[1], headers={"Cache-Control": "no-store"})
 
     async def _start(self, _) -> None:
+        self.unit.clips.clean()
         await self.unit.read_log()  # shots hit while this program was down
-        self._tasks = [asyncio.create_task(t) for t in (self.openflight.run(), self.body.run(), self._every_so_often())]
+        self._tasks = [
+            asyncio.create_task(t)
+            for t in (self.openflight.run(), self.body.run(), self._every_so_often(), self.unit.resume())
+        ]
 
     async def _stop(self, _) -> None:
         for t in self._tasks:
             t.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
+        self.solver.close()
         self.store.close()
 
     async def _every_so_often(self) -> None:

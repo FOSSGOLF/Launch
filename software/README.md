@@ -40,6 +40,13 @@ Then open `localhost:8080` in a browser. It's drawn for 1024 × 600. The screen'
 
 F.O.S.S. Launch Test connects to `localhost:8080`. Shots and settings are kept in `~/foss-launch-data`.
 
+To try the camera math on computer-made pictures, or to work stored shots out again:
+
+```sh
+uv run --no-sync python -m tools.study realistic
+uv run --no-sync python -m tools.replay ~/foss-launch-data
+```
+
 ## Folders
 
 | | |

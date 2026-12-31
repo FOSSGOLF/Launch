@@ -7,6 +7,7 @@ order of events can be tested.
 
 from __future__ import annotations
 
+import math
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -21,6 +22,10 @@ FINAL_S = 15.0
 """Longest wait for late numbers after the shot itself."""
 BEFORE_S, AFTER_S = 1.0, 0.25
 """With no clip, how far before and after `capturing` the hit can have been."""
+
+
+RADAR_ERROR_DEG = 1.0
+"""When the radar doesn't say how sure it is."""
 
 
 @dataclass
@@ -42,6 +47,7 @@ class Attempt:
     cameras_wanted: int = 0
     camera_done: bool = False
     camera_values: dict[str, Value] = field(default_factory=dict)
+    ball_stayed: bool = False
     notes: list[str] = field(default_factory=list)
 
     def values(self) -> dict[str, Value]:
@@ -49,6 +55,19 @@ class Attempt:
         out = from_shot(self.of_shot or {})
         out.update(from_capture(self.capture or {}))
         out.update(self.camera_values)
+        return out
+
+    def disagreements(self) -> list[str]:
+        """Radar and cameras are never averaged. If they're further apart than both allow, it's noted."""
+        radar = from_shot(self.of_shot or {}) | from_capture(self.capture or {})
+        out = []
+        for name, c in self.camera_values.items():
+            r = radar.get(name)
+            if r is None:
+                continue
+            apart = abs(r.value - c.value)
+            if apart > 3 * math.hypot(r.error or RADAR_ERROR_DEG, c.error or 0.0):
+                out.append(f"radar and cameras are {apart:.1f} apart on {name}")
         return out
 
 
@@ -153,12 +172,13 @@ class Joiner:
             a.notes.append(f"camera {camera + 1} doesn't have the hit")
         return []
 
-    def solved(self, uid: str, values: Mapping[str, Value], notes: list[str], now: float) -> list[Effect]:
+    def solved(self, uid: str, values: Mapping[str, Value], notes: list[str], now: float, ball_stayed: bool = False) -> list[Effect]:
         a = self.find(uid)
         if a is None:
             return [("loose", Loose("camera numbers", "no such swing", {"uid": uid}))]
         a.camera_done = True
         a.camera_values = dict(values)
+        a.ball_stayed = ball_stayed
         a.notes += notes
         if a.state not in ("shot", "final"):
             return []

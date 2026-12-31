@@ -44,7 +44,7 @@ def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) ->
         "ball_dots": settings["ball_dots"],
         "hand": settings["hand"],
         "impact_time_ms": round(a.impact * 1000, 3) if a.impact is not None else None,
-        "practice_swing": bool((a.of_shot or {}).get("practice_swing")),
+        "practice_swing": a.ball_stayed or bool((a.of_shot or {}).get("practice_swing")),
         "not_level": bool(settings.get("not_level")),
         # Always empty: OpenFlight's own can rest on a launch angle it filled in.
         "estimated_carry_yards": None,

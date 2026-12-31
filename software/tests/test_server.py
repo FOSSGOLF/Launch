@@ -86,7 +86,13 @@ async def test_shots_and_settings_survive_our_server_restarting(unit, http):
 
     await unit.start()
     async with LaunchTestLink(http, unit.port) as mac:
-        state = await mac.wait("session_state", lambda d: len(d["shots"]) == 2)
+        await mac.wait("session_state")
+        # The one it missed comes in once OpenFlight is back in touch.
+        async with asyncio.timeout(10):
+            while len(mac.all("session_state")[-1]["shots"]) < 2:
+                await mac.send("get_session", {})
+                await asyncio.sleep(0.1)
+        state = mac.all("session_state")[-1]
         assert state["shots"][0] == shot
         assert state["club"] == "7-iron"
         assert (shot["club"], shot["ball_type"], shot["ball_dots"]) == ("7-iron", "rct", True)

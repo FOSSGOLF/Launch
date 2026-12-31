@@ -2,6 +2,43 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: steps 4 and 5, storage, replay and the two-camera math
+
+| Added | Why |
+|---|---|
+| `foss_launch/solve/` | Finds the ball and club head in both cameras' pictures and turns them into launch angle and direction, club path, attack angle, swing plane, swing direction and low point. Each comes with how sure it is, and shows a dash when it's too unsure |
+| `foss_launch/store/files.py` | Keeps each shot's pictures, whole or not at all. Warns under 10 GB free and stops keeping pictures under 5 |
+| `foss_launch/server/solver_link.py` | Runs the camera math in its own process, so a crash there can't lose a shot |
+| `tools/replay.py` | Works stored shots out again after the math changes, and compares radar alone, each camera and both. It never changes what's stored |
+| `tools/study.py` | Tries the camera math on computer-made pictures, one difficulty at a time |
+
+**Results on computer-made pictures**, with noise, blur and a careful calibration's errors, 8 shots for each club type. Average error, then the worst, in degrees:
+
+| Club | Launch angle | Direction | Club path | Attack angle | Swing plane |
+|---|---|---|---|---|---|
+| Driver | 0.13, 0.40 | 0.04, 0.12 | 0.33, 0.46 | 0.24, 0.37 | 1.3, 1.8 (1 dash) |
+| Woods | 0.08, 0.33 | 0.02, 0.05 | 0.12, 0.18 | 0.12, 0.48 | 0.9, 1.2 (1 dash) |
+| Irons | 0.14, 0.39 | 0.03, 0.04 | 0.29, 0.43 | 0.29, 0.54 | 1.3, 1.7 (4 dashes) |
+| Wedges | 0.23, 0.50 (1 dash) | 0.03, 0.05 | 0.26, 0.45 | 0.31, 0.46 | 2.4, 2.5 (5 dashes) |
+
+That meets step 5's marks: path and attack within 1°, launch within 0.5°. **It shows the math works, not that real clubs will read this well.** The computer-made clubs are simple shapes that stand out from the background. Real ones have dark crowns, shiny faces and grooves.
+
+**What else it showed** (one or two shots for each club type in each of these):
+
+- **Timing between the cameras matters less than we feared.** A known offset from 0 to 1.1 ms changes nothing, and an unknown error of 100 µs cost under 0.2°.
+- **More pictures than expected.** 6 to 10 from each camera before the hit, not the 4 to 6 we guessed. The computer-made club stays in view for its last 35 to 45 cm.
+- **One camera with the radar's speeds does nearly as well** for launch, path and attack. The second camera mainly adds swing plane and low point, better wedges, and a check on the first. Real shots have to settle this in step 10.
+- **Wedges are the hardest.** The ball climbs out of the picture after 4 or 5 pictures.
+- **Losing 4 pictures right before the hit** still gave path and attack within 1°, with less certainty, and mostly dashes for swing plane.
+
+**Two choices that mattered:** the club is followed by the average reach of its outline in every direction, because the middle of its area drifts as the head turns and put wedge path 1° off. The path is a circle that may speed up a little, because the middle of a closing driver head moves forward against its face.
+
+**Found by the tests, and fixed:** after a restart, a shot hit while our server was down could start a new session, which hid the earlier ones. The server now waits until OpenFlight says whether its shots are real.
+
+**Not done yet:** face, loft, spin and impact spot, which are step 10. The camera programs are step 7. A real ball stays on the face for about half a millisecond, which these pictures leave out, so the moment of first touch has to be checked on real shots.
+
+**Checked:** 29 new tests. They include killing our server with no warning before, during and after shots, and replaying a shared OpenFlight recording of 24 shots. That recording is from its older angle radar.
+
 ## December 31, 2026: steps 2 and 3, the screen, leveling and feet
 
 | Added | Why |

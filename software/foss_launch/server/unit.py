@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections.abc import Awaitable, Callable, Mapping
@@ -9,12 +10,16 @@ from pathlib import Path
 
 from .. import MATH_VERSION
 from ..calibration.target_line import angle_through, ball_place, overlay
+from ..cameras.clip import Clip
 from ..cameras.link import Cameras
 from ..clubs import CLUBS
 from ..show.passes import Passes
 from ..show.rules import Conditions, states
+from ..solve.solver import Solved, solve
 from ..store.database import Store
-from .join import Attempt, Effect, Joiner
+from ..store.files import ClipFolder
+from .join import FINAL_S, Attempt, Effect, Joiner
+from .openflight_values import from_shot, impact_time
 from .publish import build_shot
 from .session_log import SessionLog
 from .settings import DISTANCES, Distances, UnitSettings
@@ -22,6 +27,7 @@ from .status import Situation, unit_status
 
 log = logging.getLogger(__name__)
 Send = Callable[[str, dict], Awaitable[None]]
+ONE_PICTURE_S = 1 / 450
 FULL_RECORDING_S = 10.0
 """Longest the angle radar is blind after a shot. It says itself when it can see again."""
 
@@ -32,7 +38,8 @@ class Unit:
         cameras: Cameras | None = None, clock: Callable[[], float] = time.time,
         to_openflight: Callable[[str, dict | None], Awaitable[bool]] | None = None,
         to_body: Callable[..., bool] | None = None, recordings: bool = True,
-        boot: str = "",
+        boot: str = "", clips: ClipFolder | None = None,
+        solver: Callable[..., Awaitable[Solved]] | None = None,
     ):
         self.store, self.send, self.clock = store, send, clock
         self.cameras = cameras or Cameras()
@@ -41,11 +48,15 @@ class Unit:
         self.to_openflight = to_openflight
         self.to_body = to_body or (lambda *_, **__: False)
         self.recordings = recordings
+        self.clips = clips
+        self.solver = solver or _solve_here
         self.joiner = Joiner()
         self.joiner.restore(store.unfinished())
         self.settings = UnitSettings.model_validate(store.setting("unit") or {})
         self.distances = DISTANCES | (store.setting("distances") or {})
         self.situation = Situation(started=clock(), cameras_wanted=self.cameras.wanted)
+        self.mode_known = False
+        """OpenFlight has said whether its shots are real."""
         self._last_status: dict | None = None
         if boot != store.setting("boot"):
             store.set_setting("boot", boot)
@@ -83,7 +94,7 @@ class Unit:
 
     async def _pretend(self, yes: bool) -> None:
         """OpenFlight itself says its shots are pretend. Only then may unchecked numbers be shown."""
-        self.situation.pretend = yes
+        self.situation.pretend, self.mode_known = yes, True
         if any(s["settings"].get("pretend") != yes for s in self.store.session_rows()):
             self.store.new_session()  # pretend and real shots never share one
         if yes != self.passes.everything:
@@ -112,6 +123,8 @@ class Unit:
         await self._do(self.joiner.shot(shot, now))
 
     async def read_log(self) -> None:
+        if not self.mode_known:
+            return  # whether these are real or pretend shots decides what may be shown of them
         now = self.clock()
         for file, entry in self.log.poll():
             if entry["type"] == "iwr6843_capture":
@@ -129,8 +142,43 @@ class Unit:
         await self._do(self.joiner.clip(uid, camera, first, last, self.clock()))
         self._save_attempt(self.joiner.find(uid))
 
-    async def solved(self, uid: str, values: Mapping, notes: list[str]) -> None:
-        await self._do(self.joiner.solved(uid, values, notes, self.clock()))
+    async def pictures(self, uid: str, clips: dict[int, Clip]) -> None:
+        """Both cameras' pictures of one swing: keep them, then work out the numbers."""
+        for i, c in clips.items():
+            if len(c.times):
+                await self.clip(uid, i, float(c.times[0]), float(c.times[-1]))
+        if self.clips:
+            a, rig = self.joiner.find(uid), self.cameras.rig
+            about = {"uid": uid, "opened": a.opened if a else None, "hand": self.settings.hand, "calibration": rig and rig.version}
+            await asyncio.to_thread(self.clips.save, uid, clips, about)
+            self.situation.storage = self.clips.room()
+        await self._work_out(uid, clips, self.settings.hand)
+
+    async def _work_out(self, uid: str, clips: dict[int, Clip], hand: str) -> None:
+        if self.cameras.rig is None:
+            await self.solved(uid, Solved(notes=["the cameras aren't calibrated"]))
+            return
+        a = self.joiner.find(uid)
+        # Nothing can be sent before the radar's own shot, and one camera needs its speeds.
+        until = self.clock() + FINAL_S
+        while a and a.state == "open" and self.clock() < until:
+            await asyncio.sleep(0.1)
+        await self.solved(uid, await self.solver(self.cameras.rig, clips, hand=hand, **radar_speeds(a.of_shot if a else None)))
+
+    async def solved(self, uid: str, got: Solved) -> None:
+        a, notes = self.joiner.find(uid), list(got.notes)
+        if a and a.impact and got.hit and impact_time(a.of_shot or {}) and abs(got.hit - a.impact) > ONE_PICTURE_S:
+            notes.append(f"the cameras saw the hit {1000 * (got.hit - a.impact):+.1f} ms from the radar's time")
+        await self._do(self.joiner.solved(uid, got.values, notes, self.clock(), got.ball_stayed))
+        if a and a.camera_done:
+            a.notes += [n for n in a.disagreements() if n not in a.notes]
+            self._save_attempt(a)
+
+    async def resume(self) -> None:
+        """Pictures that were kept but not worked out when this program stopped."""
+        for a in list(self.joiner.attempts):
+            if a.cameras_wanted and not a.camera_done and self.clips and (kept := self.clips.load(a.uid)):
+                await self._work_out(a.uid, kept[0], kept[1]["hand"])
 
     async def ball_left(self) -> None:
         """The backup trigger: a camera saw the ball go."""
@@ -284,7 +332,7 @@ class Unit:
         # between, the shot is read back from OpenFlight's log with the same id.
         if not (saved and saved["deleted"]):
             await self.send("shot_update" if saved else "shot", {"shot": sent, "final": a.state == "final"})
-        self.store.save(a, sent, settings, MATH_VERSION)
+        self.store.save(a, sent, settings, MATH_VERSION, self.cameras.rig.version if self.cameras.rig else None)
 
     def _settings_now(self) -> dict:
         body = self.situation.body or {}
@@ -305,6 +353,19 @@ class Unit:
 
     async def _send_number_states(self) -> None:
         await self.send("number_states", self.number_states())
+
+
+async def _solve_here(rig, clips, **more) -> Solved:
+    return await asyncio.to_thread(solve, rig, clips, **more)
+
+
+def radar_speeds(of_shot: Mapping | None) -> dict[str, float | None]:
+    """In m/s, for when only one camera saw it."""
+    got = from_shot(of_shot or {})
+    return {
+        name: got[field].value * 0.44704 if field in got else None
+        for name, field in (("ball_mps", "ball_speed_mph"), ("club_mps", "club_speed_mph"))
+    }
 
 
 def _as_sent(entry: Mapping) -> dict:

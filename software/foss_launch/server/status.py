@@ -28,6 +28,8 @@ class Situation:
     ball_seen: bool = True
     """By the cameras. The radar's own answer counts first."""
     reading: bool = False
+    storage: str = "fine"
+    """For pictures. "low" under 10 GB, and "full" under 5, when only numbers are kept."""
     notes: list[str] = field(default_factory=list)
 
 
@@ -36,6 +38,8 @@ def unit_status(s: Situation, now: float) -> UnitStatus:
     cameras = s.cameras if s.light_ok else 0
     if state == "ready" and s.cameras_wanted and cameras < s.cameras_wanted:
         reason = "low_light" if not s.light_ok else "one_camera" if cameras else "radar_only"
+    if state == "ready" and reason is None and s.storage != "fine":
+        reason = f"storage_{s.storage}"
     body = s.body or {}
     return UnitStatus(
         state=state, reason=reason, can_shoot=state == "ready", cameras=min(cameras, 2),

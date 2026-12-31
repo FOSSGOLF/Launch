@@ -193,6 +193,7 @@ const runs = {
     await button('Delete this shot').tap()
     await page.locator('#shotInfo', { hasText: 'Shot 4' }).waitFor()
     await button('Shot history').tap()
+    await page.locator('.historyRow').nth(3).waitFor()
     await fits('history'); await picture('history')
     assert.equal(await page.locator('.historyRow').count(), 4)
     await button('Fix its tags').first().tap()

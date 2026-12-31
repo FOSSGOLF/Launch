@@ -189,6 +189,19 @@ async def test_how_and_when_each_number_was_got(unit):
     assert {"low_point", "side", "peak_height", "dynamic_loft"} <= n.keys()
 
 
+async def test_a_putt(unit):
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        app.pick("putter")
+        await link.flush()
+        await until(lambda: not app.waiting)
+        await unit.do("shot")
+        await until(lambda: app.live and app.live[0].final)
+    putt = app.live[0]
+    assert app.club == putt.sent["club"] == "putter" and putt.numbers["ball_speed"][0].value < 20
+    assert not putt.numbers.keys() & {"carry", "total", "side", "peak_height", "landing_angle"}
+
+
 async def test_delete_and_restore_from_both_ends(unit):
     app = AppSide(pretend=True)
     async with linked(app, unit.port) as link:

@@ -2,9 +2,9 @@
 
 import pytest
 
-from foss_launch.clubs import CLUBS
+from foss_launch.clubs import CLUBS, PUTTER
 from foss_launch.messages import Shot
-from foss_launch.metrics import METRICS, Value
+from foss_launch.metrics import FLIGHT, METRICS, Value
 from foss_launch.server.join import Attempt
 from foss_launch.server.openflight_values import from_shot
 from foss_launch.server.publish import build_shot
@@ -115,9 +115,15 @@ def test_the_target_line_comes_off_every_direction_and_nothing_else():
     assert [out[n] for n in camera] == [2.0, 2.0, 3.0, 3.0, 2.0, 2.0]
 
 
-def test_every_club_has_a_flight():
-    for club in CLUBS:
+def test_every_club_but_the_putter_has_a_flight():
+    for club in CLUBS.keys() - {PUTTER}:
         assert sent(ALL, NOW | {"club": club}, club=club)["carry_spin_adjusted"] > 50
+
+
+def test_a_putt_has_no_flight_and_isnt_named_after_the_club_before_it():
+    out = sent(ALL, NOW | {"club": PUTTER}, club="7-iron", ball_speed_mph=8.0, club_speed_mph=5.0)
+    assert out["club"] == PUTTER and out["ball_speed_mph"] and out["club_speed_mph"]
+    assert all(out[n] is None and f"trial_{n}" not in out for n in FLIGHT)
 
 
 def test_missed_is_null_and_never_zero():

@@ -1,7 +1,7 @@
 // Everything that opens over the tiles: pages, clubs, history, brightness, settings and one number's last shots.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Face, Flight, Icon } from './art'
-import { allowed, basePages, clubName, clubs, groups, layouts, metrics, pagesThere, text, tilesOf, valueOf, word } from './metrics'
+import { allowed, basePages, clubName, clubs, groups, layouts, hasHit, metrics, pagesThere, text, tilesOf, valueOf, word } from './metrics'
 import { grid } from './Tiles'
 import { ask, change, currentShot, now, savePages, shotNumber, useUnit, type Pages, type Shot } from './unit'
 
@@ -254,7 +254,8 @@ function ShotTags({ shot, go }: { shot: Shot; go: Go }) {
 function Detail({ metric, shot }: { metric: string; shot: Shot | undefined }) {
   const u = useUnit()
   const { unit, kind } = metrics[metric]!
-  if (kind === 'impact' || kind === 'flight') return <div className="bigArt">{kind === 'impact' ? <Face shot={shot} /> : <Flight shot={shot} />}</div>
+  if (kind === 'impact') return <><div className="bigArt"><Face shot={shot} club={u.settings?.club} /></div>{!hasHit(shot) && <p className="sub center">Not measured</p>}</>
+  if (kind === 'flight') return <div className="bigArt"><Flight shot={shot} /></div>
   const shots = u.shots.filter((s) => s.club === shot?.club && !s.practice_swing && valueOf(s, metric) !== null).slice(-12)
   const all = shots.map((s) => valueOf(s, metric)!), lo = Math.min(...all), hi = Math.max(...all)
   const spots = all.map((n, i) => [all.length === 1 ? 240 : 13 + (454 * i) / (all.length - 1), hi === lo ? 57 : 98 - (82 * (n - lo)) / (hi - lo)] as const)

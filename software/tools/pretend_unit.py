@@ -28,6 +28,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from foss_launch.clubs import PUTTER
 from foss_launch.metrics import Value
 from foss_launch.server.app import PORT, Server
 from foss_launch.show.passes import Passes
@@ -52,6 +53,8 @@ class PretendOpenFlight:
         self._log = logs / f"session_{datetime.now():%Y%m%d_%H%M%S_%f}.jsonl"
         self._club, self._number, self._one = "7-iron", 0, asyncio.Lock()
         self._shots: set[asyncio.Task] = set()
+        self.putting: Callable[[], bool] = lambda: False
+        """OpenFlight has no putter, so it isn't told of one, but a pretend putt should still be slow."""
         self.solved: Callable[[dict, Solved], Awaitable[None]]
 
     async def run(self) -> None:
@@ -107,13 +110,15 @@ class PretendOpenFlight:
         self._number += 1
         ball = r.gauss(club.average_ball_speed_mph, 3)
         up, side = r.gauss(club.optimal_launch_deg, 1.5), r.gauss(0, 2)
+        if self.putting():
+            ball, up = r.gauss(8, 1), r.gauss(2, 0.5)
         spin, attack, path = r.gauss(club.typical_spin_rpm, 300), r.gauss(-3, 1), r.gauss(0, 2)
         shot = {
             "shot_number": self._number, "timestamp": datetime.fromtimestamp(impact).isoformat(), "impact_timestamp": impact,
-            "club": self._club, "ball_speed_mph": 0.0 if practice else ball, "club_speed_mph": ball / club.optimal_smash,
+            "club": self._club, "ball_speed_mph": 0.0 if practice else ball, "club_speed_mph": ball / (1.6 if self.putting() else club.optimal_smash),
             "launch_angle_vertical": up, "launch_angle_vertical_source": "mock",
             "launch_angle_horizontal": side, "launch_angle_horizontal_source": "mock", "angle_source": "mock",
-            "spin_rpm": spin if r.random() < 0.7 else None, "spin_source": "measured", "practice_swing": practice,
+            "spin_rpm": spin if r.random() < 0.7 and not self.putting() else None, "spin_source": "measured", "practice_swing": practice,
         }
         if practice:
             shot |= dict.fromkeys(("launch_angle_vertical", "launch_angle_horizontal", "spin_rpm"))
@@ -152,6 +157,7 @@ class PretendUnit:
         self.unit = s.unit
         s.openflight = self.openflight = PretendOpenFlight(s._from_openflight, data / "openflight", pace, seed)
         self.openflight.solved = self._solved
+        self.openflight.putting = lambda: self.unit.settings.club == PUTTER
         self.unit.to_openflight = self.openflight.send
         if today:
             self.unit.pretend_passes = Passes.load()

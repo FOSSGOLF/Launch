@@ -306,7 +306,7 @@ So a pass means "good enough to show", not "proven". A number that lands close t
 
 **The same moment.** TrackMan gives face and path at maximum compression. We believe the GCQuad gives them at first touch, but Foresight hasn't confirmed it. Ours are at first touch. Launch Test already keeps the moment with each number, and scores must not mix them silently.
 
-**At first**, speeds and smash show from the first real session. Launch angle has to pass in that session, because OpenFlight's latest test read a 7 iron 5.4° low. Carry shows from the start, marked estimated until launch passes. The Club data and Impact pages stay hidden until something on them passes.
+**At first**, speeds and smash show from the first real session. Launch angle has to pass in that session, because OpenFlight's latest test read a 7 iron 5.4° low. Carry shows from the start, marked estimated until launch passes. The Club data page stays hidden until something on it passes. The Impact page always shows the clubhead, without a dot and with "Not measured" until the impact spot is measured and has passed.
 
 ## Messages
 

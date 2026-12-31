@@ -100,6 +100,15 @@ input{accent-color:var(--accent);width:100%;min-height:3.4em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .tile .art svg,.bigArt svg{width:100%;height:100%;display:block}
 body{background:#060708}
+.head path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.head .edge{fill:#ffffff07;stroke:#e9eef1;stroke-width:2.2}
+.head .fine{stroke:#aab4bb;stroke-width:1;opacity:.55}
+.head .cross{stroke:#dfe6ea;stroke-width:1.1;opacity:.9}
+.head .hit{fill:var(--accent)}
+.head .unsure{fill:#ffffff14;stroke:#ffffff66;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.tile[data-metric=impact] .art{height:66%}
+.noHit{position:absolute;bottom:4%;left:0;width:100%;text-align:center;font-size:clamp(13px,5cqh,18px);color:var(--muted);font-weight:600}
+.center{text-align:center}
 #display{width:1024px;height:600px;position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden}
 .tile .label,.tile.miniTile .label{top:11%}
 .tile .value,.tile.miniTile .value{top:49%}

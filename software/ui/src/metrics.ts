@@ -52,7 +52,10 @@ export const basePages = [
 ]
 export const layouts = [1, 2, 3, 4, 6, 8]
 
-export const allowed = (u: Unit, key: string) => metrics[key]?.needs.every((f) => u.states[f] === 'shown') ?? false
+const passed = (u: Unit, key: string) => metrics[key]?.needs.every((f) => u.states[f] === 'shown') ?? false
+/** The club face is a picture as well as a number, so it's always there and says when the hit wasn't measured. */
+export const allowed = (u: Unit, key: string) => key === 'impact' || passed(u, key)
+export const hasHit = (s: Shot | undefined) => valueOf(s, 'offset') !== null && valueOf(s, 'height') !== null
 
 /** What a page really shows. A tile that may not be shown leaves its place to the next one that may. */
 export function tilesOf(u: Unit, page: number): string[] {
@@ -62,11 +65,12 @@ export function tilesOf(u: Unit, page: number): string[] {
   const wanted = (saved?.tiles ?? base.tiles).filter((k) => allowed(u, k))
   return wanted.slice(0, count)
 }
-/** A page is there once something on it, other than speeds and smash, may be shown. */
+/** A page is there once something on it, other than speeds and smash, may be shown. Impact always is, for its picture. */
 export function pageThere(u: Unit, page: number): boolean {
   if (page === 0) return true
   const common = ['ball', 'club', 'smash', 'carry']
-  return basePages[page]!.tiles.some((k) => !common.includes(k) && allowed(u, k))
+  const { name, tiles } = basePages[page]!
+  return name === 'Impact' || tiles.some((k) => !common.includes(k) && passed(u, k))
 }
 export const pagesThere = (u: Unit) => basePages.map((_, i) => i).filter((i) => pageThere(u, i))
 
@@ -106,6 +110,7 @@ export const clubs: [string, string][] = [
   ['5-hybrid', '5 Hybrid'], ['7-hybrid', '7 Hybrid'], ['9-hybrid', '9 Hybrid'], ['2-iron', '2 Iron'], ['3-iron', '3 Iron'],
   ['4-iron', '4 Iron'], ['5-iron', '5 Iron'], ['6-iron', '6 Iron'], ['7-iron', '7 Iron'], ['8-iron', '8 Iron'],
   ['9-iron', '9 Iron'], ['pw', 'Pitching wedge'], ['gw', 'Gap wedge'], ['sw', 'Sand wedge'], ['lw', 'Lob wedge'],
+  ['putter', 'Putter'],
 ]
 export const clubName = (id: string | undefined) => clubs.find(([k]) => k === id)?.[1] ?? 'No club'
 

@@ -12,7 +12,7 @@ from .. import MATH_VERSION, MESSAGE_VERSION
 from ..calibration.target_line import angle_through, ball_place, overlay
 from ..cameras.clip import Clip
 from ..cameras.link import Cameras
-from ..clubs import CLUBS
+from ..clubs import CLUBS, PUTTER
 from ..show.passes import Passes
 from ..show.rules import Conditions, states
 from ..solve.solver import Solved, solve
@@ -70,7 +70,7 @@ class Unit:
         if event == "connected":
             s.openflight, s.ball = True, None
             if self.to_openflight:
-                await self.to_openflight("set_club", {"club": self.settings.club})
+                await self._tell_openflight_the_club()
                 await self.to_openflight("get_iwr_setup", None)
         elif event == "disconnected":
             s.openflight = False
@@ -195,10 +195,14 @@ class Unit:
         if club not in CLUBS:
             return
         self._change(club=club)
-        if tell_openflight and self.to_openflight:
-            await self.to_openflight("set_club", {"club": club})
+        if tell_openflight:
+            await self._tell_openflight_the_club()
         await self.send("club_changed", {"club": club, "selected": True})
         await self._send_number_states()
+
+    async def _tell_openflight_the_club(self) -> None:
+        if self.to_openflight and self.settings.club != PUTTER:  # it would turn a putter down
+            await self.to_openflight("set_club", {"club": self.settings.club})
 
     async def set_tags(self, **tags) -> None:
         self._change(**{k: v for k, v in tags.items() if v is not None})

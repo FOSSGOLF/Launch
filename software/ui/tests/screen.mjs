@@ -209,6 +209,29 @@ const runs = {
     await hit(6)
     assert.equal((await ask('get_history')).shots.filter((s) => s.location === 'outdoor').length, 1)
 
+    // Every kind of club has its own drawing. A putt has no carry.
+    await swipe(true); await page.locator('#pages', { hasText: 'Club data' }).waitFor()
+    await swipe(true); await page.locator('#pages', { hasText: 'Impact' }).waitFor()
+    const drawings = new Set()
+    let number = 6
+    for (const club of ['Driver', '3 Wood', '5 Hybrid', '7 Iron', 'Sand wedge', 'Putter']) {
+      await button('Choose club').tap()
+      await dialog('Choose club').getByRole('button', { name: club, exact: true }).tap()
+      await page.locator('#club', { hasText: club }).waitFor()
+      await hit(++number)
+      await page.locator('.tile[data-metric=impact]', { hasText: 'Not measured' }).waitFor() // pretend shots have no hit on the face
+      drawings.add(await page.locator('.head .edge').getAttribute('d'))
+      await fits(club)
+    }
+    assert.equal(drawings.size, 6)
+    await button('Displays').tap()
+    await dialog('Displays').getByRole('button', { name: 'Overview' }).tap()
+    await page.locator('#pages', { hasText: 'Overview' }).waitFor()
+    await page.locator('.tile[data-metric=carry]').waitFor({ state: 'detached' })
+    await button('Choose club').tap()
+    await dialog('Choose club').getByRole('button', { name: '7 Iron' }).tap()
+    await page.locator('.tile[data-metric=carry]').waitFor()
+
     // A shot that couldn't be read says so
     await ask('simulate_shot', { fail: true })
     await status('Couldn’t read that one')
@@ -220,7 +243,7 @@ const runs = {
     await open()
     await page.locator('#tiles').waitFor({ timeout: 60000 })
     await page.locator('#club', { hasText: '7 Iron' }).waitFor()
-    await page.locator('#shotInfo', { hasText: 'Shot 6' }).waitFor()
+    await page.locator('#shotInfo', { hasText: 'Shot 12' }).waitFor()
     assert((await tiles()).includes('total'))
     assert.equal(await page.locator('#shade').evaluate((e) => e.style.opacity), '0.64')
     await button('Settings').tap()
@@ -251,8 +274,13 @@ const runs = {
     const every = new Set()
     const read = async () => (await page.locator('body').innerText()).split('\n').forEach((t) => every.add(t.trim().toLowerCase()))
     await read(); await fits('unproven'); await picture('unproven')
-    assert.deepEqual((await tiles()).sort(), ['ball', 'carry', 'club', 'smash'])
-    assert.equal(await page.locator('#dots button').count(), 0) // the other pages aren't there
+    assert.deepEqual((await tiles()).sort(), ['ball', 'carry', 'club', 'impact', 'smash'])
+    // The club face is there as a picture, and says it has no hit on it. The two pages with nothing to show aren't.
+    await page.locator('.tile[data-metric=impact]', { hasText: 'Not measured' }).waitFor()
+    assert.equal(await page.locator('.head .hit').count(), 0)
+    await swipe(true)
+    await page.locator('#pages', { hasText: 'Impact' }).waitFor()
+    await read(); await fits('unproven impact'); await picture('unproven-impact')
     await swipe(true)
     await page.locator('#pages', { hasText: 'Overview' }).waitFor()
     await button('Displays').tap(); await read()
@@ -264,7 +292,7 @@ const runs = {
     await finger([await middle(page.locator('.tile').first())], 650)
     for (const tab of await page.locator('.tabs button').all()) { await tab.tap(); await read() }
     await button('Close').tap()
-    for (const word of ['Launch angle', 'Launch direction', 'Spin', 'Backspin', 'Club path', 'Attack', 'Face', 'Loft', 'Swing plane', 'Impact', 'Offset', 'Total distance', 'Apex', 'Offline', 'Descent', 'Low point'])
+    for (const word of ['Launch angle', 'Launch direction', 'Spin', 'Backspin', 'Club path', 'Attack', 'Face', 'Loft', 'Swing plane', 'Offset', 'Height', 'Total distance', 'Apex', 'Offline', 'Descent', 'Low point'])
       for (const t of every) assert(!t.startsWith(word.toLowerCase()), `${t} is on the screen`)
     for (const a of allowed) assert(every.has(a.toLowerCase()), a)
   },

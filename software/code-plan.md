@@ -13,7 +13,8 @@ This plan covers the code: programs, folders, messages, tests and build order. T
 - Two cameras in step at 400 to 500 pictures a second, used for better club data and spin.
 - All numbers worked out on the unit. The Mac app is never needed for a shot.
 - As much club data as can be measured honestly. A number the unit can't measure isn't shown. One it can measure but missed on a shot shows a dash. **Never a made-up value.**
-- Indoors, ball 8 to 10 ft from the net, one golfer.
+- Indoors first, ball 8 to 10 ft from the net, one golfer.
+- Spin is tested first with RCT balls that also have dots drawn on them. **The goal is spin from an ordinary, unmarked ball outdoors.**
 - Checked against a TrackMan and a GCQuad.
 - On-device software first, the Mac app second.
 
@@ -175,7 +176,7 @@ If the time error passes but the two cameras drift apart by up to half a picture
 - **Backup trigger.** In OpenFlight's own replay the angle radar fired on 57 of 71 marked swings. In step 8 the camera programs watch the ball while Ready. If it leaves and no radar trigger came, they save the clip and ask for the speed radar's buffer. Whichever comes first counts, and the other is ignored until the next Ready.
 - **Early triggers.** On December 25, next to a TrackMan, it fired early on 24 of 62 shots. The clip shows this, because contact comes after the trigger. The server marks the shot "early" and keeps numbers only from sensors that saw contact.
 
-**The wait.** The slower launch math needs the full recording, which blinds the angle radar for 7 to 9 seconds. We start that way. Once the cameras or the radar's own quick result are as good on the same shots, `--debug` goes away and so does most of the wait.
+**The wait.** The slower launch math needs the full recording, which blinds the angle radar for 7 to 9 seconds. We start that way, and the owner agreed to it. Once the cameras or the radar's own quick result are as good on the same shots, `--debug` goes away and so does most of the wait.
 
 ## The camera math
 
@@ -200,18 +201,24 @@ All positions use one frame: forward along the target line, right, and up, with 
 | Low point | Same curve, carried on past contact | Possible, sensitive to small errors |
 | Face angle, face to path, dynamic loft, spin loft | Calculated from launch, path and a collision model | Possible. Both cameras are behind the ball and can't see the face |
 | Impact spot | Head position against ball position at contact | Hard. OpenFlight's version read none of its marked test shots |
-| Spin rate | Radar when it reads. Cameras only with a line or pattern on the ball | Possible |
-| Spin axis | Cameras with a marked ball. Otherwise calculated from face and path | Possible |
+| Spin rate | Radar when it reads, best with RCT balls. Cameras by following dots on the ball | Possible with RCT and dots. Hard with a plain ball |
+| Spin axis | Cameras with dots on the ball. Otherwise calculated from face and path | Possible |
 
 "Likely", "possible" and "hard" are our estimates.
 
 **No circles.** A calculated face angle comes from launch and path, so it is never used to correct either of them.
 
-**Spin from the cameras.** At 450 pictures a second a 3,000 rpm ball turns 40° between pictures and a 9,000 rpm wedge turns 120°. A single line on the ball looks the same after half a turn, so fast spin can be misread. The radar's spin, or a pattern that isn't symmetrical, has to settle which it is. If neither can, spin shows a dash.
+**Spin, in three stages.** Each stage is scored on its own, and passing one doesn't switch on the next.
+
+1. **RCT ball with dots.** An RCT ball has a radar mark inside, so the radar and the cameras can each read the same shot and check each other.
+2. **RCT ball without dots, and an ordinary ball with dots.** This shows what each method does alone.
+3. **Ordinary ball, no dots, then outdoors.** This is the goal and it isn't proven. OpenFlight's radar math read 11 of 61 shots in one test. The cameras would have to follow the ball's own printing, which may face away or be too small at 6 ft. Sunlight also adds infrared the cameras weren't tested in. If neither works well enough, spin shows a dash.
+
+**Dots.** At 450 pictures a second a 3,000 rpm ball turns 40° between pictures and a 9,000 rpm wedge turns 120°. A single line, or evenly spaced dots, can look the same after part of a turn, so fast spin could be misread. Use several dots with uneven spacing, spread over the whole ball so some always face the cameras. The ink has to look dark in infrared, and many inks don't, so try a few pens under the unit's own light first.
 
 ## Which numbers show
 
-Each number has a state for each club type (driver, woods and hybrids, irons, wedges):
+Each number has a state for each club type (driver, woods and hybrids, irons, wedges). Spin rate and spin axis also have one for each kind of ball and for indoors and outdoors, so passing with RCT balls and dots never turns on spin for a plain ball:
 
 | State | Unit's screen | Launch Test |
 |---|---|---|
@@ -230,7 +237,7 @@ Starting pass marks, on average, on shots that weren't used for tuning:
 | Club path, attack angle, swing plane, swing direction | 2° | TrackMan |
 | Face angle, dynamic loft | 2° | GCQuad |
 | Impact spot | 5 mm | GCQuad, and foot spray on the face |
-| Spin | 5%, and never double or half | GCQuad |
+| Spin rate | 5%, and never double or half | GCQuad |
 
 Each also needs at least 20 shots per club type and a reading on at least 80% of them, spin excepted. Average error alone isn't enough: the report also shows the spread, the worst shot and how often it was missing.
 
@@ -260,7 +267,7 @@ The link is OpenFlight's: Socket.IO on port 8080. Its names, units and shapes st
 | `session_state` | `mock_mode`, `club`, and every shot of the current session. Sent on connecting and on `get_session` | Same shape, from our own storage |
 | `unit_status` | `state`, `reason`, `can_shoot`, `cameras` (2, 1 or 0), `tilt_deg`, `battery_pct` | Yes |
 | `shot_deleted`, `shot_restored` | `timestamp` | Yes |
-| `tags_changed` | `location`, `ball_type` for the next shots | Yes |
+| `tags_changed` | `location`, `ball_type`, `ball_dots` for the next shots | Yes |
 
 `unit_status.state` is one of `starting`, `hold_still`, `leveling`, `aligning`, `place_ball`, `move_ball`, `ready`, `reading`, `not_ready`. `reason` is a short code such as `low_light`, `too_uneven`, `radar_lost` or `radar_busy`.
 
@@ -272,15 +279,15 @@ The link is OpenFlight's: Socket.IO on port 8080. Its names, units and shapes st
 | `get_session` | | No |
 | `delete_shot` | `timestamp` | No |
 | `restore_shot` | `timestamp` | Yes |
-| `set_tags` | `location`, `ball_type` | Yes |
-| `set_shot_tags` | `timestamp`, `location`, `ball_type` | Yes |
+| `set_tags` | `location`, `ball_type`, `ball_dots` | Yes |
+| `set_shot_tags` | `timestamp`, `location`, `ball_type`, `ball_dots` | Yes |
 
 **New fields on a shot**
 
 | Field | Unit | Plus is |
 |---|---|---|
 | `shot_uid`, `message_version` | | |
-| `location` (`indoor`, `outdoor`), `ball_type` (`rct`, `normal`), `hand` (`right`, `left`) | | |
+| `location` (`indoor`, `outdoor`), `ball_type` (`rct`, `normal`), `ball_dots` (true, false), `hand` (`right`, `left`) | | |
 | `impact_time_ms` | ms since 1970, best estimate of contact | |
 | `face_angle_deg`, `face_to_path_deg` | degrees | right |
 | `face_angle_max_compression_deg` | degrees | right |
@@ -301,7 +308,7 @@ Example, shortened:
 ```json
 ["shot_update", { "final": true, "shot": {
   "timestamp": "2027-01-15T14:05:09.123000", "shot_uid": "01JHK3…", "message_version": 1,
-  "club": "7-iron", "location": "indoor", "ball_type": "normal", "hand": "right",
+  "club": "7-iron", "location": "indoor", "ball_type": "rct", "ball_dots": true, "hand": "right",
   "ball_speed_mph": 118.4, "ball_speed_mph_kind": "measured",
   "club_speed_mph": 86.1, "smash_factor": 1.38,
   "launch_angle_vertical": 17.2, "launch_angle_vertical_source": "camera",
@@ -328,7 +335,7 @@ F.O.S.S. Launch Test 0.1.0 is a separate Mac app and isn't in this repository. W
 | Measured, calculated or estimated | Guessed from a few fields. Carry is always "estimated" | Read `_kind` |
 | The moment of a club number | Always "unknown" | Read `_moment` |
 | Deleting and restoring | Only inside the app | Send and follow both |
-| Indoor, outdoor and ball type | Set in the app only | Keep the two in step. The shot's own tags win |
+| Indoor, outdoor and ball type | Set in the app only | Keep the two in step, and add dots. The shot's own tags win |
 | Ready and why not | Not shown | Read `unit_status` |
 | Numbers on trial | Saved in the files as `sent_trial_…`, not shown | Score them in Compare, never among the main numbers |
 
@@ -371,7 +378,7 @@ Steps 1 to 6 need no parts. Each step is one or more pull requests with its test
 | 7 | Two real cameras | 10 minutes with both radars running. No missing pictures around 20 saved clips. Time error 20 µs or less on the blinking light. Processor, heat and memory card speed recorded |
 | 8 | Real radars, first real shots, backup trigger | Ball speed passes on 20 shots. Every trigger counted as right, early, late or missed. Launch angle tried against its pass mark |
 | 9 | Real leveling, alignment, power | 20 lifts and set-downs with no wrong move. Target line matches a stick on the mat within 0.5° |
-| 10 | Club data, then spin, then face, then impact spot | Each passes on shots not used for tuning before it shows |
+| 10 | Club data, then spin with RCT balls and dots, then face, then impact spot | Each passes on shots not used for tuning before it shows. Spin without dots and with ordinary balls is scored separately |
 | 11 | Launch Test changes from the table above | A full session: 50 shots on battery with the Mac connected, dropped and reconnected |
 
 **Tests that run on every change:** Python and screen unit tests, the message schema against recorded OpenFlight messages, replay of a small set of OpenFlight's shared recordings, and a check that `openflight/` differs from the pinned version only by the listed patches.
@@ -407,10 +414,7 @@ Steps 1 to 6 need no parts. Each step is one or more pull requests with its test
 
 ## Open questions
 
-For the owner:
-
-1. Is a 7 to 9 second wait between shots fine at first, in exchange for better launch angles?
-2. Is a ball with a line or pattern on it fine for camera spin?
+Answered by the owner on December 31: a 7 to 9 second wait between shots is fine at first, and testing starts with RCT balls with dots drawn on them. Spin should work without them outdoors in the end.
 
 For the reviewer:
 
@@ -420,6 +424,7 @@ For the reviewer:
 4. Are the pass marks and 20 shots per club type enough to call a number proven?
 5. Do the message names clash with anything in OpenFlight or Launch Test?
 6. Which failure is missing from the tests?
+7. What is the most promising way to read spin from an ordinary, unmarked ball outdoors with this hardware?
 
 ## Sources
 

@@ -15,6 +15,8 @@ What changed in this folder and why. Newest at the top.
 - **OpenFlight:** runs as its own program beside ours, instead of having our code added inside it.
 - **Unproven numbers:** hidden until they pass a check, instead of shown as estimated.
 
+**Added after the owner's answers, same day:** the 7 to 9 second wait is accepted for now. Spin is tested in stages, starting with RCT balls with dots drawn on them, and ending with an ordinary ball outdoors. Each kind of ball is scored separately, and shots get a new tag for dots, so results aren't mixed.
+
 `software-plan.pdf` was not changed. It still holds for the screen, leveling, tags, deleting and power.
 
 **What was checked:** the pinned OpenFlight versions, Raspberry Pi's camera driver and documentation, and Launch Test's code were read. Nothing was run, and nothing has been tested on real parts.

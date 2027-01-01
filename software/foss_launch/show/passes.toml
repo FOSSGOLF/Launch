@@ -1,0 +1,19 @@
+# Which numbers have passed their check against the TrackMan or GCQuad.
+#
+# Nothing has been checked yet, so nothing is listed. Ball speed, club speed, smash factor and carry
+# show from the first session. Everything else stays on trial until it has an entry like this:
+#
+# [[pass]]
+# number = "launch_angle_vertical"
+# club_type = "irons"              # driver, woods, irons or wedges
+# date = 2027-01-15
+# sessions = ["2027-01-15 garage"]
+# check_shots = 15
+# average_error = 0.7
+# bias = 0.2
+# math_version = "2026-12-31.1"    # must match foss_launch.MATH_VERSION
+#
+# Spin rate and spin axis also need: ball_type = "rct", ball_dots = true, location = "indoor"
+
+# Numbers that are switched off everywhere, trial included.
+off = []

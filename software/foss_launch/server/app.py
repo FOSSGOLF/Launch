@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import ipaddress
 import logging
+import random
 import time
 from collections.abc import Mapping
 from pathlib import Path
@@ -16,7 +17,10 @@ from aiohttp import web
 from pydantic import ValidationError
 
 from ..cameras.link import Cameras, PretendCameras
+from ..cameras.pretend_putt import pretend_putt
+from ..clubs import PUTTER
 from ..messages.types import TO_UNIT
+from ..solve.solver import Solved
 from ..store.database import Store
 from ..store.files import ClipFolder
 from .body_link import BodyLink
@@ -206,7 +210,12 @@ class Server:
             case "simulate_shot":
                 if not u.situation.pretend:
                     return {"ok": False, "error": "only with pretend shots"}
-                await self.openflight.send("simulate_shot", {"fail": data.get("fail") is True})
+                fail = data.get("fail") is True
+                if u.settings.club == PUTTER:  # OpenFlight can't pretend one
+                    await u.ball_left()
+                    await u.solved(u.joiner.attempts[-1].uid, Solved() if fail else pretend_putt(random.Random(), time.time()))
+                else:
+                    await self.openflight.send("simulate_shot", {"fail": fail})
         return {"ok": True}
 
 

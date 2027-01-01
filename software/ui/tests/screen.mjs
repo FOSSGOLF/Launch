@@ -21,7 +21,8 @@ async function open() {
   return page
 }
 let n = 0
-const picture = (name) => pictures && page.waitForTimeout(350).then(() => page.screenshot({ path: `${pictures}/${String(++n).padStart(2, '0')}-${name}.png` }))
+const bright = { style: '#shade{display:none}' } // also after the brightness was turned down
+const picture = (name) => pictures && page.waitForTimeout(350).then(() => page.screenshot({ ...bright, path: `${pictures}/${String(++n).padStart(2, '0')}-${name}.png` }))
 const button = (name, exact = true) => page.getByRole('button', { name, exact })
 const dialog = (name) => page.getByRole('dialog', { name })
 const area = (name) => page.getByRole('region', { name })
@@ -217,7 +218,7 @@ const runs = {
     await swipe(true); await page.locator('#pages', { hasText: 'Impact' }).waitFor()
     const drawings = new Set()
     let number = 6
-    for (const club of ['Driver', '3 Wood', '5 Hybrid', '7 Iron', 'Sand wedge', 'Putter']) {
+    for (const club of ['Driver', '3 Wood', '5 Hybrid', '7 Iron', 'Sand wedge']) {
       await button('Choose club').tap()
       await dialog('Choose club').getByRole('button', { name: club, exact: true }).tap()
       await page.locator('#club', { hasText: club }).waitFor()
@@ -226,13 +227,48 @@ const runs = {
       drawings.add(await page.locator('.head .edge').getAttribute('d'))
       await fits(club)
     }
-    assert.equal(drawings.size, 6)
     await button('Displays').tap()
     await dialog('Displays').getByRole('button', { name: 'Overview' }).tap()
-    await page.locator('#pages', { hasText: 'Overview' }).waitFor()
-    await page.locator('.tile[data-metric=carry]').waitFor({ state: 'detached' })
+    await page.locator('.tile[data-metric=carry]').waitFor()
+
+    // Picking the putter is putting mode: its own page, and nothing that flies
+    await button('Choose club').tap()
+    await dialog('Choose club').getByRole('button', { name: 'Putter', exact: true }).tap()
+    await page.locator('#pages', { hasText: 'Putting' }).waitFor()
+    await hit(++number)
+    await page.locator('.tile[data-metric=roll] .value:not(.missed)').waitFor()
+    await page.locator('.tile[data-metric=roll]', { hasText: 'estimated' }).waitFor()
+    assert.deepEqual(await tiles(), ['roll', 'ball', 'direction', 'path', 'club', 'smash'])
+    await status('Ready')
+    await fits('putting'); await picture('putting')
+    await swipe(true); await page.locator('#pages', { hasText: 'Impact' }).waitFor()
+    drawings.add(await page.locator('.head .edge').getAttribute('d'))
+    assert.equal(drawings.size, 6)
+    await swipe(true); await page.locator('#pages', { hasText: 'Putting' }).waitFor()
+
+    // A faster green makes the same putt roll farther, once its own green speed is corrected
+    const roll = async () => Number(await page.locator('.tile[data-metric=roll] .value').innerText())
+    const slow = await roll()
+    await button('Shot history').tap()
+    await fits('putts in the history')
+    await button('Fix its tags').first().tap()
+    for (let i = 1; i <= 4; i++) {
+      await button('Green speed, more').tap()
+      await page.locator('.step', { hasText: `${(10 + i / 2).toFixed(1)} ft` }).waitFor()
+    }
+    await fits('tags of a putt')
+    await button('Close').tap()
+    await page.waitForFunction((was) => Number(document.querySelector('.tile[data-metric=roll] .value').textContent) > was, slow)
+    await ask('simulate_shot', { fail: true })
+    await status('Couldn’t read that one')
+    await button('Settings').tap()
+    await button('Unit', true).tap()
+    await (await choose('Green speed', 'Green speed, more')).locator('.step', { hasText: '10.5 ft' }).waitFor()
+    await button('Close').tap()
+
     await button('Choose club').tap()
     await dialog('Choose club').getByRole('button', { name: '7 Iron' }).tap()
+    await page.locator('#pages', { hasText: 'Overview' }).waitFor()
     await page.locator('.tile[data-metric=carry]').waitFor()
 
     // A shot that couldn't be read says so
@@ -295,7 +331,15 @@ const runs = {
     await finger([await middle(page.locator('.tile').first())], 650)
     for (const tab of await page.locator('.tabs button').all()) { await tab.tap(); await read() }
     await button('Close').tap()
-    for (const word of ['Launch angle', 'Launch direction', 'Spin', 'Backspin', 'Club path', 'Attack', 'Face', 'Loft', 'Swing plane', 'Offset', 'Height', 'Total distance', 'Apex', 'Offline', 'Descent', 'Low point'])
+    // Putting needs the cameras, and there are none here. Nothing about a putt has passed either.
+    await button('Choose club').tap()
+    await dialog('Choose club').getByRole('button', { name: 'Putter', exact: true }).tap()
+    await status('Putting needs the cameras')
+    await page.locator('#nothing').waitFor()
+    assert.deepEqual(await tiles(), [])
+    await fits('unproven putting'); await picture('unproven-putting')
+    await read()
+    for (const word of ['Roll distance', 'Launch angle', 'Launch direction', 'Spin', 'Backspin', 'Club path', 'Attack', 'Face', 'Loft', 'Swing plane', 'Offset', 'Height', 'Total distance', 'Apex', 'Offline', 'Descent', 'Low point'])
       for (const t of every) assert(!t.startsWith(word.toLowerCase()), `${t} is on the screen`)
     for (const a of allowed) assert(every.has(a.toLowerCase()), a)
   },

@@ -42,6 +42,9 @@ export const groups: Record<string, Record<string, Metric>> = {
     apex: m('Apex', 'ft', 0, '', 'peak_height_ft'),
     descent: m('Descent angle', '°', 1, '', 'landing_angle_deg'),
   },
+  Putting: {
+    roll: m('Roll distance', 'ft', 1, '', 'putt_distance_ft'),
+  },
 }
 export const metrics: Record<string, Metric> = Object.assign({}, ...Object.values(groups))
 
@@ -50,7 +53,11 @@ export const basePages = [
   { name: 'Club data', count: 6, tiles: 'path face smash loft attack impact ftp plane'.split(' ') },
   { name: 'Impact', count: 3, tiles: 'impact offset height face path club ball smash'.split(' ') },
   { name: 'Ball flight', count: 3, tiles: 'flight carry total apex descent launch spin offline'.split(' ') },
+  { name: 'Putting', count: 6, tiles: 'roll ball direction path club smash attack'.split(' ') },
 ]
+const PUTTING = basePages.length - 1, IMPACT = 2
+/** The putter is picked. Then there's a page for putts, and the ones for full swings are gone. */
+export const putting = (u: Unit) => u.settings?.club === 'putter'
 export const layouts = [1, 2, 3, 4, 6, 8]
 
 const passed = (u: Unit, key: string) => metrics[key]?.needs.every((f) => u.states[f] === 'shown') ?? false
@@ -67,13 +74,18 @@ export function tilesOf(u: Unit, page: number): string[] {
   return wanted.slice(0, count)
 }
 /** A page is there once something on it, other than speeds and smash, may be shown. Impact always is, for its picture. */
-export function pageThere(u: Unit, page: number): boolean {
+function pageThere(u: Unit, page: number): boolean {
   if (page === 0) return true
   const common = ['ball', 'club', 'smash', 'carry']
   const { name, tiles } = basePages[page]!
   return name === 'Impact' || tiles.some((k) => !common.includes(k) && passed(u, k))
 }
-export const pagesThere = (u: Unit) => basePages.map((_, i) => i).filter((i) => pageThere(u, i))
+export const pagesThere = (u: Unit) => (putting(u) ? [PUTTING, IMPACT] : basePages.map((_, i) => i).filter((i) => i !== PUTTING && pageThere(u, i)))
+/** The page on the screen. Picking the putter goes to its page, and picking another club goes back. */
+export function pageNow(u: Unit): number {
+  const there = pagesThere(u), wanted = putting(u) ? u.puttPage : u.pages?.page
+  return wanted != null && there.includes(wanted) ? wanted : there[0]!
+}
 
 const field = (s: Shot | undefined, name: string) => (typeof s?.[name] === 'number' ? (s[name] as number) : null)
 export function valueOf(s: Shot | undefined, key: string): number | null {
@@ -124,6 +136,7 @@ const reasons: Record<string, string> = {
   feet_up: 'Feet folding, keep the power on', packed: 'Packed, open the rear leg to start', foot_stuck: 'A foot is stuck, hold the unit up',
   foot_wont_fold: 'A foot didn’t fold, hold the unit up', foot_too_long: 'A foot ran too long, hold the unit up',
   cant_level: 'Can’t get level, lift it and set it down again', tilt_sensor: 'Tilt sensor not answering',
+  putting_needs_cameras: 'Putting needs the cameras', low_light: 'Too dark for the cameras',
   battery_empty: 'Battery empty, turning off', safe_to_turn_off: 'Safe to press the red button',
 }
 const statesText: Record<string, string> = {

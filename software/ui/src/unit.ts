@@ -13,6 +13,7 @@ export type Shot = {
   hand: 'right' | 'left'
   not_level?: boolean
   practice_swing?: boolean
+  green_speed_ft?: number | null
 } & Record<string, unknown>
 
 export type Status = {
@@ -29,6 +30,7 @@ export type Settings = {
   ball_type: 'rct' | 'normal'
   ball_dots: boolean
   hand: 'right' | 'left'
+  green_speed_ft: number
   target_line_deg: number
   level_wait_s: number
   brightness: number
@@ -61,12 +63,14 @@ export type Unit = {
   distances: Distances | null
   states: Record<string, 'off' | 'trial' | 'shown'>
   pages: Pages | null
+  /** The page while the putter is picked. Not remembered. */
+  puttPage: number | null
   pagesLoaded: boolean
 }
 
 let unit: Unit = {
   connected: false, pretend: false, shots: [], picked: null, working: false, failed: 0, deleted: null, status: null,
-  settings: null, body: {}, distances: null, states: {}, pages: null, pagesLoaded: false,
+  settings: null, body: {}, distances: null, states: {}, pages: null, puttPage: null, pagesLoaded: false,
 }
 const heard = new Set<() => void>()
 export function change(next: Partial<Unit>) {
@@ -120,7 +124,7 @@ socket.on('shot_processing', (d) =>
 socket.on('unit_status', (status) => change({ status }))
 socket.on('unit_settings', (settings) => change({ settings }))
 socket.on('tags_changed', (t) => unit.settings && change({ settings: { ...unit.settings, ...t } }))
-socket.on('club_changed', (d) => unit.settings && change({ settings: { ...unit.settings, club: d.club } }))
+socket.on('club_changed', (d) => unit.settings && change({ settings: { ...unit.settings, club: d.club }, puttPage: null }))
 socket.on('body', (body) => change({ body }))
 socket.on('distances', (distances) => change({ distances }))
 socket.on('number_states', (states) => change({ states }))

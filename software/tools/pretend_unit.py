@@ -28,6 +28,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from foss_launch.cameras.pretend_putt import pretend_putt
 from foss_launch.clubs import PUTTER
 from foss_launch.metrics import Value
 from foss_launch.server.app import PORT, Server
@@ -201,29 +202,11 @@ class PretendUnit:
 
     async def _putt(self, impact: float, miss: bool, practice: bool) -> None:
         """As the real cameras will: they see the ball go, and a little later know how."""
-        r, wait, joiner = self.openflight._random, self.openflight._wait, self.unit.joiner
-        await self._on_ball_left()
-        a = joiner.attempts[-1]
-        await wait(1.2)
-        ball, path = max(1.5, r.gauss(5, 1.2)), r.gauss(0, 1)
-
-        def seen(v: float, error: float, club_number: bool = False) -> Value:
-            return Value(v, "measured", "pretend", error, "first_touch" if club_number else None)
-
-        values = {
-            "ball_speed_mph": seen(ball, 0.1), "launch_angle_horizontal": seen(0.3 * path + r.gauss(0, 0.8), 0.15),
-            "club_speed_mph": seen(ball / 1.6, 0.2), "club_path_deg": seen(path, 0.5, True), "club_angle_deg": seen(r.gauss(1.5, 0.8), 0.6, True),
-        }
-        none = miss or practice
-        await self.unit.solved(a.uid, Solved({} if none else values, ball_stayed=practice, hit=None if none else impact))
-
-    async def _on_ball_left(self) -> None:
-        cameras = self.unit.cameras
-        before, cameras.recording = cameras.recording, 2
-        try:
-            await self.unit.ball_left()
-        finally:
-            cameras.recording = before
+        await self.unit.ball_left()
+        uid = self.unit.joiner.attempts[-1].uid
+        await self.openflight._wait(1.2)
+        got = Solved(ball_stayed=practice) if miss or practice else pretend_putt(self.openflight._random, impact)
+        await self.unit.solved(uid, got)
 
     def newest(self, deleted: bool = False) -> str | None:
         shots = self.server.store.session_shots(deleted)

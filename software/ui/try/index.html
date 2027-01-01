@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Unit screen to try</title>
+    <meta name="claude:search" content="A working copy of a golf launch monitor's built-in touchscreen, to try in a browser with pretend shots. Hit a shot, change clubs, swipe between pages of ball and club numbers, hold a tile to swap it, and see start-up, leveling, alignment and putting. Dark screen with large number tiles and blue accents. Also called a simulator, demo or prototype of the device UI." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1b1f23" />
+  </head>
+  <body>
+    <div id="try">
+      <div id="unit"><div id="root"></div></div>
+      <div id="controls">
+        <p id="turn">Turn your phone sideways for a bigger screen.</p>
+        <div id="buttons">
+          <button id="hit" type="button">Hit a shot</button>
+          <button id="miss" type="button">Hit an unreadable one</button>
+          <button id="putt" type="button">Switch to putting</button>
+          <button id="start" type="button">Turn it on again</button>
+          <button id="full" type="button" hidden>Full screen</button>
+        </div>
+        <p id="note">These buttons aren’t on the unit. Shots are made up.</p>
+      </div>
+    </div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

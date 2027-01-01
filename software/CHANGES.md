@@ -2,6 +2,19 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: a page for trying the screen without a unit
+
+The owner asked for the unit's screen in a form they can try. Nothing the unit runs has changed.
+
+| Changed | Why |
+|---|---|
+| `tools/try_page.py` is new. It writes one HTML file, `ui/try/dist/unit-screen.html`, that opens in any browser | It works on a phone, with nothing to install |
+| `ui/try/` is new: the page around the screen, and `pretend-link.ts`, which answers in place of the unit | It builds the real `ui/src`, so it can't drift from the unit's screen. Only the link to the unit and the two camera pictures are swapped |
+| Its shots are made ahead of time by our real server, 10 for each club. After that they come round again | So the page needs no second version of the math. The one exception is a putt's roll distance, which is worked out again so that green speed does something |
+| Buttons beside the screen hit a shot, hit one it can't read, switch to putting, and turn it on again | There's no radar to start a shot. These aren't on the unit, and the page says so |
+
+Tried by touch in Chromium at phone sizes. Not yet tried in Safari on an iPhone.
+
 ## December 31, 2026: putting mode
 
 The owner asked for it. Picking the putter is putting mode: there's no separate switch, so the Mac app and the unit always agree.

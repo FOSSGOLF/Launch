@@ -111,8 +111,9 @@ export function text(s: Shot | undefined, key: string): string {
   const signDisplay = kind === 'side' || kind === 'up' ? 'exceptZero' : 'auto'
   return n.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places, signDisplay }).replace('-', '−')
 }
-/** What's under the picture of the face: nothing when the dot says it all. */
+/** What's under the picture of the face: nothing when the dot says it all, or before a shot. */
 export function hitText(s: Shot | undefined): string {
+  if (!s) return ''
   if (!hasHit(s)) return 'Not measured'
   if (valueOf(s, 'height') !== null) return ''
   const side = word('offset', valueOf(s, 'offset'), s?.hand ?? 'right')

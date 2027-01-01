@@ -2,6 +2,14 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: switching to putting clears the screen
+
+| Changed | Why |
+|---|---|
+| Picking the putter takes the last full swing off the unit's screen until the first putt, and picking another club takes the last putt off (`ui/src/unit.ts`) | The owner asked for it. Old numbers under a new mode look like they belong to it |
+| The shots stay saved and in the history, and tapping one there still shows it. After a restart, a putt and a full swing don't stand in for each other either | Only the display clears |
+| With no shot on the screen, the face has no "Not measured" under it (`ui/src/metrics.ts`) | Nothing was hit yet |
+
 ## January 1, 2027: the app's pattern after a practice putt
 
 | Changed | Why |

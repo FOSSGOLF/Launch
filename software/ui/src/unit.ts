@@ -54,6 +54,8 @@ export type Unit = {
   shots: Shot[]
   /** The shot on the screen: the newest, unless an older one was picked. */
   picked: string | null
+  /** Putting was just switched on or off, so nothing is shown until the next shot. */
+  cleared: boolean
   working: boolean
   failed: number
   deleted: { timestamp: string; at: number } | null
@@ -69,7 +71,7 @@ export type Unit = {
 }
 
 let unit: Unit = {
-  connected: false, pretend: false, shots: [], picked: null, working: false, failed: 0, deleted: null, status: null,
+  connected: false, pretend: false, shots: [], picked: null, cleared: false, working: false, failed: 0, deleted: null, status: null,
   settings: null, body: {}, distances: null, states: {}, pages: null, puttPage: null, pagesLoaded: false,
 }
 const heard = new Set<() => void>()
@@ -103,7 +105,7 @@ function put(shot: Shot, fresh: boolean) {
     shots.push(shot)
     shots.sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1))
   }
-  change({ shots, ...(fresh && at < 0 ? { picked: null, working: false } : {}) })
+  change({ shots, ...(fresh && at < 0 ? { picked: null, working: false, cleared: unit.cleared && !fitsClub(unit, shot) } : {}) })
 }
 
 socket.on('connect', () => change({ connected: true }))
@@ -125,7 +127,11 @@ socket.on('shot_processing', (d) =>
 socket.on('unit_status', (status) => change({ status, ...(status.state === 'reading' ? {} : { working: false }) }))
 socket.on('unit_settings', (settings) => change({ settings }))
 socket.on('tags_changed', (t) => unit.settings && change({ settings: { ...unit.settings, ...t } }))
-socket.on('club_changed', (d) => unit.settings && change({ settings: { ...unit.settings, club: d.club }, puttPage: null }))
+socket.on('club_changed', (d) => {
+  if (!unit.settings) return
+  const switched = isPutt(d.club) !== isPutt(unit.settings.club)
+  change({ settings: { ...unit.settings, club: d.club }, puttPage: null, ...(switched ? { cleared: true, picked: null } : {}) })
+})
 socket.on('body', (body) => change({ body }))
 socket.on('distances', (distances) => change({ distances }))
 socket.on('number_states', (states) => change({ states }))
@@ -135,5 +141,11 @@ export function savePages(pages: Pages) {
   change({ pages })
   void ask('save_pages', pages)
 }
-export const currentShot = (u: Unit) => u.shots.find((s) => s.timestamp === u.picked) ?? u.shots.at(-1)
+const isPutt = (club: string) => club === 'putter'
+const fitsClub = (u: Unit, s: Shot) => !u.settings || isPutt(s.club) === isPutt(u.settings.club)
+/** The shot on the screen: one picked in the history, or else the newest. Putts and full swings never stand in for each other. */
+export function currentShot(u: Unit): Shot | undefined {
+  const picked = u.shots.find((s) => s.timestamp === u.picked), newest = u.shots.at(-1)
+  return picked ?? (newest && !u.cleared && fitsClub(u, newest) ? newest : undefined)
+}
 export const shotNumber = (u: Unit, s: Shot) => u.shots.findIndex((x) => x.timestamp === s.timestamp) + 1

@@ -235,6 +235,14 @@ const runs = {
     await button('Choose club').tap()
     await dialog('Choose club').getByRole('button', { name: 'Putter', exact: true }).tap()
     await page.locator('#pages', { hasText: 'Putting' }).waitFor()
+    // The last full swing goes off the screen, and stays in the history
+    const empty = async () => {
+      await page.locator('#shotInfo').waitFor({ state: 'detached' })
+      assert.deepEqual(new Set(await page.locator('.tile .value').allInnerTexts()), new Set(['–']))
+      assert.equal(await page.locator('.head .hit, .head .hitLine, .noHit').count(), 0)
+    }
+    await empty(); await fits('putting before a putt'); await picture('putting-empty')
+    assert.equal((await ask('get_history')).shots.length, number)
     await hit(++number)
     await page.locator('.tile[data-metric=roll] .value:not(.missed)').waitFor()
     await page.locator('.tile[data-metric=roll]', { hasText: 'estimated' }).waitFor()
@@ -283,6 +291,7 @@ const runs = {
     await dialog('Choose club').getByRole('button', { name: '7 Iron' }).tap()
     await page.locator('#pages', { hasText: 'Overview' }).waitFor()
     await page.locator('.tile[data-metric=carry]').waitFor()
+    await empty() // and the putt goes when putting is over
 
     // A shot that couldn't be read says so
     await ask('simulate_shot', { fail: true })
@@ -295,6 +304,9 @@ const runs = {
     await open()
     await page.locator('#tiles').waitFor({ timeout: 60000 })
     await page.locator('#club', { hasText: '7 Iron' }).waitFor()
+    // The newest shot is a putt, so it's only shown when it's picked
+    await button('Shot history').tap()
+    await page.locator('.historyRow .history', { hasText: '#12' }).tap()
     await page.locator('#shotInfo', { hasText: 'Shot 12' }).waitFor()
     assert((await tiles()).includes('total'))
     assert.equal(await page.locator('#shade').evaluate((e) => e.style.opacity), '0.64')

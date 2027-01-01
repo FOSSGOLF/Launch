@@ -2,6 +2,34 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: putting mode
+
+The owner asked for it. Picking the putter is putting mode: there's no separate switch, so the Mac app and the unit always agree.
+
+| Changed | Why |
+|---|---|
+| The cameras measure a putt alone: they see the ball go, and no radar shot is needed (`server/join.py`, `server/unit.py`) | OpenFlight drops everything under 15 mph, in its trigger and in its speed math. A putt leaves at about 2 to 10 mph. OpenFlight giving up on one no longer closes it |
+| `solve/putt.py` is new | A putted ball slides, then rolls, and the putter hides most of it at first. So the ball is followed for 0.55 s, by the top of its edge once it's known where to look |
+| A putt sends ball speed, club speed, smash, start direction, path, attack angle and roll distance. Every other number is off | Those are what the cameras can see. Launch angle on a putt moves the ball by less than a picture can show |
+| Ball speed, club speed and smash start on trial for putts, with tighter marks (`metrics.py`) | The radar isn't behind them here, and 1 mph is a fifth of a putt. The marks: ball speed 0.2 mph, club speed 0.3, direction 0.5°, path and attack 1°, distance 10% |
+| Roll distance is worked out from ball speed and a green speed, 6 to 14 ft, kept with each putt (`solve/putt_distance.py`) | The net stops the ball, so distance can't be measured. It always says "estimated". How much a ball loses while it slides is a usual value, to be checked against the TrackMan |
+| With the putter picked, Ready depends on the cameras and not the radars | The unit said Ready only when the radar saw the ball, which says nothing about a putt |
+| The screen has a Putting page, and a green speed setting. Until a number passes, the page says why it's empty | The pages for full swings have nothing to show for a putt |
+| Both cameras may now place the resting ball 10 mm apart, not 4 (`solve/solver.py`) | Found on the way, and it also affects full swings: a careful calibration can be off by more than 4 mm, and then one camera was left out for no reason |
+| The math version is now `2026-12-31.3` | No number had passed yet, so nothing goes back on trial |
+
+**Results on computer-made putts**, each with its own speed (2 to 10 mph), line, putter, slide and mat, and a careful calibration's errors. 24 putts a row. Average error, then the worst:
+
+| Test | Ball speed, mph | Direction | Club speed, mph | Path | Attack |
+|---|---|---|---|---|---|
+| Two cameras | 0.09, 0.17 | 0.04°, 0.12° | 0.10, 0.29 (1 dash) | 0.44°, 1.21° | 0.21°, 0.60° (5 dashes) |
+| Mat off level by 1° | 0.09, 0.18 | 0.04°, 0.11° | 0.10, 0.31 (1 dash) | 0.44°, 1.35° | 0.20°, 0.55° (4 dashes) |
+| One camera | dash | 0.19°, 0.53° | dash | dash | dash |
+
+These are simple shapes on a plain mat. They show the math works, not how real putts will read.
+
+**Only real parts can settle:** whether the cameras notice a slow ball leaving, whether the light is good enough over the longer clip, how a shiny or dark putter reads, shadows and feet in the picture, and the roll distance. Putts need the camera trigger from step 8.
+
 ## December 31, 2026: the app's pattern for putts
 
 **What:** `tools/launch_test.py` reads `putt_distance_ft`, and keeps the green speed in step like the other tags. It's empty on anything but a putt, and the unit turns it down there.

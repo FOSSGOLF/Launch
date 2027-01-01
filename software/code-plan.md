@@ -18,7 +18,7 @@ This plan covers the code: programs, folders, messages, tests and build order. T
 - Checked against a TrackMan and a GCQuad.
 - On-device software first, the Mac app second.
 
-Not in this plan: GSPro and other games, putting, the long-range radar, phone app, and any change to Foss Studio.
+Not in this plan: GSPro and other games, the long-range radar, phone app, and any change to Foss Studio.
 
 ## Decisions to check first
 
@@ -174,7 +174,7 @@ OpenFlight then adds the radar board's own range error. In step 8, `tee_range_of
 
 If the time error passes but the two cameras drift apart by up to half a picture, the system still works. If the time error fails, two-camera numbers stay off.
 
-**Recording.** Each program keeps the last 1.0 second in memory, about 58 MB per camera at 450. On a shot it first keeps **the whole second**, then saves only 200 ms before to 100 ms after the measured hit. That is about 17 MB per camera, 35 MB a shot. A fresh second starts filling at once, so memory peaks at about 230 MB for both cameras.
+**Recording.** Each program keeps the last 1.0 second in memory, about 58 MB per camera at 450. On a shot it first keeps **the whole second**, then saves only 200 ms before to 100 ms after the measured hit. That is about 17 MB per camera, 35 MB a shot. **For a putt** it keeps a picture of the resting ball from before the putter was put down, then every third picture from 300 ms before to 600 ms after, about the same size. So it has to go on recording for 600 ms after the ball leaves. A fresh second starts filling at once, so memory peaks at about 230 MB for both cameras.
 
 **Falling back**, in order: fewer pictures a second, then a narrower strip, then one camera, then radar only. The screen says which one is active, and numbers that need two cameras show a dash.
 
@@ -197,7 +197,7 @@ If the time error passes but the two cameras drift apart by up to half a picture
 - **Lining up in time.** The trigger time can be several milliseconds off. The camera math finds contact in the pictures by itself. If that's more than one picture away from the radar's time, it's written down with the shot. If it is, or if either time is missing, none of the cameras' numbers is shown for that swing, though they still go out on trial. The cameras' launch angle corrects ball speed only once that angle has passed. Radar and camera numbers are never averaged.
 - **Matching.** See [Which shot is it](#which-shot-is-it).
 - **Practice swings.** If the ball is still in place in both cameras, it's a practice swing and isn't counted.
-- **Backup trigger.** In OpenFlight's own replay the angle radar fired on 57 of 71 marked swings. In step 8 the camera programs watch the ball while Ready. If it leaves and no radar trigger came, they save the clip and ask for the speed radar's buffer. Whichever comes first counts, and the other is ignored until the next Ready.
+- **Backup trigger.** In OpenFlight's own replay the angle radar fired on 57 of 71 marked swings. In step 8 the camera programs watch the ball while Ready. If it leaves and no radar trigger came, they save the clip and ask for the speed radar's buffer. Whichever comes first counts, and the other is ignored until the next Ready. **For a putt this is the only trigger**, because OpenFlight drops everything under 15 mph.
 - **Early triggers.** On December 25, next to a TrackMan, it fired early on 24 of 62 shots. The clip shows this, because contact comes after the trigger. The server marks the shot "early" and keeps numbers only from sensors that saw contact.
 
 **The wait.** The slower launch math needs the full recording, which blinds the angle radar for 7 to 9 seconds. We start that way, and the owner agreed to it. Once the cameras or the radar's own quick result are as good on the same shots, `--debug` goes away and so does most of the wait.

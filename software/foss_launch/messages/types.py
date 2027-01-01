@@ -88,9 +88,15 @@ class ClubChanged(Message):
 
 
 class SessionState(Message):
-    mock_mode: bool
+    mock_mode: bool | None = None
+    """None: OpenFlight hasn't said yet. This message comes again when it has."""
     club: str
     shots: list[Shot]
+    """This session's, oldest first, without the deleted ones."""
+    deleted: list[Timestamp] = []
+    """Shots deleted lately, for an app that was away when it happened."""
+    message_version: int | None = None
+    """None: not our server, but OpenFlight itself."""
 
 
 class UnitStatus(Message):

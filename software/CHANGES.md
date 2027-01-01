@@ -2,6 +2,50 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: two fixes from the review of step 6
+
+The review is in [pull request 3](https://github.com/FOSSGOLF/Launch/pull/3#issuecomment-8270434798). Both findings were right, and both were seen happening before they were fixed.
+
+| Changed | Why |
+|---|---|
+| Each shot keeps the club, ball, place, hand, target line and distances from its first trigger, also through a restart | They were read when the shot's numbers came out. Changing the ball or club in between changed the shot too, which could have scored its spin with the wrong kind of ball. OpenFlight's own name for the club is also set late, so ours from the trigger counts |
+| New tags on a deleted shot are kept, but nothing is sent until it's restored | The update put the shot back on the unit's screen |
+| An update never adds a shot, on the unit's screen or in the app's pattern. Only a new shot or the session's list does | The same could happen with a shot from an earlier session. Launch Test 0.1.0 does add one from an update, so that's a change for step 11 |
+
+A shot that arrives with no trigger, for example one hit while our server was down, still gets the settings from when it's read back. Nothing better is known about it.
+
+**Checked:** 6 new tests, with pretend shots. They cover a change between trigger and shot, a second trigger, a restart, edits by hand with late numbers after them, and tags queued in the app while the shot is deleted on the unit.
+
+## December 31, 2026: step 6, Launch Test's side of the messages
+
+| Added | Why |
+|---|---|
+| `tools/pretend_unit.py` | A pretend launch monitor for F.O.S.S. Launch Test: our real server with made-up shots, late numbers, missed shots and a link that can be cut. Everything it sends says it's pretend |
+| `tools/launch_test.py` | How the app should read the unit and keep in step with it, as the pattern for the app's own changes in step 11. It also reads OpenFlight itself. The app's code isn't in this repository, and the app wasn't changed |
+| `foss_launch/messages/messages.schema.json` | Every message in one file, for the app and for reviewers. A test fails if it's out of date |
+
+**Changed in the server's messages.** Each one only adds to what was there:
+
+- **`session_state` has a list of deleted shots.** Without it, an app that was away when a shot was deleted never found out.
+- **`session_state` has `message_version`,** so an app can tell our unit from OpenFlight itself.
+- **`mock_mode` is empty until OpenFlight has said whether its shots are real.** It used to say "real" while it didn't know, which could have let pretend shots into a real session. Launch Test 0.1.0 already allows for it being empty.
+- **Deleting or restoring a shot also sends `session_state`.** That's all OpenFlight itself sends, so anything made for OpenFlight now hears of it too.
+
+**Rules in the app's pattern:**
+
+- A change made in the app counts there at once, waits while the link is down, and is sent when the unit is back. Until the unit confirms it, the app's version stays.
+- A delete is never sent to OpenFlight itself, because it couldn't be undone there.
+- A number that doesn't say how it was got is called estimated, never measured.
+- Numbers on trial are kept apart from the rest.
+
+**Found for step 11:** the unit sends the impact spot in mm and the app compares in inches, so it has to convert. The app has no place yet for swing plane, swing direction, face to path and spin loft. It doesn't know the putter either: until it does, **a putt hit with the putter picked on the unit is filed under whatever club the app has picked.** The unit's own name for the club is still in its files.
+
+**Not covered:** a shot restored on the unit while the app was away stays deleted in the app if it's from an earlier unit session. A shot both hit and deleted while the app was away never reaches it.
+
+**Checked:** 21 new tests, all with pretend shots. They include 6 runs of 40 random shots, deletes, restores, tags and dropped links, which must end with the app and the unit agreeing. A Wi-Fi link that goes quiet without closing wasn't tested.
+
+**Launch Test 0.1.0's own checks, run on the owner's Mac against the pretend unit:** all 50 number checks passed, and 22 of 23 in the whole-session test. The one that failed, the same way in two runs, looks for a deleted shot's id anywhere in `session_state`, and now finds it in the new `deleted` list. The shot itself was gone from `shots`, as it should be. That check needs to look only in `shots`, which is a change to the app's tests for step 11. This ran the app's code without its window, so the screens weren't tried.
+
 ## December 31, 2026: no hit time counts as the wrong time
 
 | Changed | Why |

@@ -133,6 +133,13 @@ class Store:
         )
         return [_shot(r)["sent"] for r in rows]
 
+    def deleted_lately(self, count: int = 500) -> list[str]:
+        """Their ids, from any session."""
+        rows = self.db.execute(
+            "SELECT timestamp FROM shots WHERE deleted=1 ORDER BY saved_at DESC, rowid DESC LIMIT ?", (count,)
+        )
+        return [r[0] for r in rows]
+
     def recent(self, count: int = 50, deleted: bool = False) -> list[dict]:
         rows = self.db.execute(
             "SELECT * FROM shots WHERE deleted=? ORDER BY saved_at DESC, rowid DESC LIMIT ?", (deleted, count)

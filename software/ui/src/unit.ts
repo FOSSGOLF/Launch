@@ -91,6 +91,8 @@ Object.assign(window, { foss: ask })
 
 function put(shot: Shot, fresh: boolean) {
   const at = unit.shots.findIndex((s) => s.timestamp === shot.timestamp)
+  // Only a new shot is added. An update to one that isn't here is for a deleted or older shot.
+  if (at < 0 && !fresh) return
   const shots = [...unit.shots]
   if (at >= 0) shots[at] = shot
   else {

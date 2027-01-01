@@ -55,7 +55,7 @@ def solve(
     if putt:
         from .putt import solve_putt
 
-        return solve_putt(rig, clips)
+        return solve_putt(rig, clips, hand)
     out = Solved()
     clips = {i: c for i, c in clips.items() if len(c.times) >= 6}
     if not clips:

@@ -1,7 +1,7 @@
 // Everything that opens over the tiles: pages, clubs, history, brightness, settings and one number's last shots.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Face, Flight, Icon } from './art'
-import { allowed, basePages, clubName, clubs, groups, layouts, hasHit, metrics, pagesThere, putting, text, tilesOf, valueOf, word } from './metrics'
+import { allowed, basePages, clubName, clubs, groups, hitText, layouts, metrics, pagesThere, putting, text, tilesOf, valueOf, word } from './metrics'
 import { grid } from './Tiles'
 import { ask, change, currentShot, now, savePages, shotNumber, useUnit, type Pages, type Shot } from './unit'
 
@@ -107,7 +107,7 @@ export function Panels({ panel, go, page, align }: { panel: Panel; go: Go; page:
 function Pick({ old, page, go, back }: { old: string | undefined; page: number; go: Go; back?: boolean }) {
   const u = useUnit()
   // Only what may be shown. A group with nothing in it isn't there.
-  const there = Object.entries(groups).map(([name, g]) => [name, Object.keys(g).filter((k) => allowed(u, k))] as const).filter(([, k]) => k.length)
+  const there = Object.entries(groups).map(([name, g]) => [name, Object.keys(g).filter((k) => allowed(u, k, page))] as const).filter(([, k]) => k.length)
   const [tab, setTab] = useState(there.find(([, k]) => old && k.includes(old))?.[0] ?? there[0]?.[0] ?? '')
   const done = () => go(back ? { is: 'settings', tab: 'tiles' } : null)
   return (
@@ -262,7 +262,7 @@ function ShotTags({ shot, go }: { shot: Shot; go: Go }) {
 function Detail({ metric, shot }: { metric: string; shot: Shot | undefined }) {
   const u = useUnit()
   const { unit, kind } = metrics[metric]!
-  if (kind === 'impact') return <><div className="bigArt"><Face shot={shot} club={u.settings?.club} /></div>{!hasHit(shot) && <p className="sub center">Not measured</p>}</>
+  if (kind === 'impact') return <><div className="bigArt"><Face shot={shot} club={u.settings?.club} /></div>{hitText(shot) && <p className="sub center">{hitText(shot)}</p>}</>
   if (kind === 'flight') return <div className="bigArt"><Flight shot={shot} /></div>
   const shots = u.shots.filter((s) => s.club === shot?.club && !s.practice_swing && valueOf(s, metric) !== null).slice(-12)
   const all = shots.map((s) => valueOf(s, metric)!), lo = Math.min(...all), hi = Math.max(...all)

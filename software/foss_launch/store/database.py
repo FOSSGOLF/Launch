@@ -108,10 +108,12 @@ class Store:
         return _shot(row) if row else None
 
     def knows(self, of_shot: Mapping) -> bool:
-        """Already saved, from before a dropped link or a restart."""
+        """Already saved, from before a dropped link or a restart. Or turned down, because the cameras saw no putt."""
+        which = (of_shot.get("timestamp"), of_shot.get("shot_number"))
         return bool(self.db.execute(
-            "SELECT 1 FROM shots WHERE of_timestamp=? AND shot_number IS ?",
-            (of_shot.get("timestamp"), of_shot.get("shot_number")),
+            "SELECT 1 FROM shots WHERE of_timestamp=? AND shot_number IS ? UNION ALL "
+            "SELECT 1 FROM triggers WHERE state IN ('no_shot','failed') AND json_extract(attempt,'$.of_timestamp')=? "
+            "AND json_extract(attempt,'$.shot_number') IS ?", which * 2,
         ).fetchone())
 
     def knows_capture(self, entry: Mapping) -> bool:

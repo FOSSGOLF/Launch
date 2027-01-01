@@ -116,6 +116,8 @@ class Unit:
             await self._do(self.joiner.failed(now))
             if self.settings.club == PUTTER and self.cameras.recording:
                 return  # the cameras may still have the putt
+        if state == "calculating" and not self.joiner.busy():
+            return  # the cameras already finished this putt, so nothing would say it's over
         if state in ("capturing", "calculating", "failed"):
             await self.send("shot_processing", {"state": state})
 

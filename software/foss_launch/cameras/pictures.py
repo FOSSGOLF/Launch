@@ -167,6 +167,10 @@ class Putt:
     slope_deg: float = 0.0
     """How much the floor rises away from the unit, which the camera math isn't told."""
     hand: str = "right"
+    side_m: float = 0.0
+    """Where on the face the ball is hit: plus toward the toe."""
+    high_m: float = 0.0
+    """The same, up from the middle of the face."""
 
     DOWN_S = 0.30
     """From the top of the backswing to the ball."""
@@ -183,10 +187,12 @@ class Putt:
         along = (self.club_mps if t < 0 else 0.8 * self.club_mps) / rate * math.sin(rate * t)
         side = -1.0 if self.hand == "right" else 1.0
         inside = side * along * along / (2 * 3.0)
-        up = along * math.tan(math.radians(self.attack_deg)) + along * along / (2 * 1.2)
+        rise = along * math.tan(math.radians(self.attack_deg)) + along * along / (2 * 1.2)
         a = math.radians(self.path_deg)
-        at = np.array([along * math.cos(a) - inside * math.sin(a), along * math.sin(a) + inside * math.cos(a), up])
-        return at + (-BALL_R - 0.0005, 0, 0), _about(np.array([0, 0, 1.0]), math.radians(self.face_deg) + side * along / 3.0)
+        at = np.array([along * math.cos(a) - inside * math.sin(a), along * math.sin(a) + inside * math.cos(a), rise])
+        up = np.array([0, 0, 1.0])
+        start = _about(up, math.radians(self.face_deg)) @ np.array([-BALL_R - 0.0005, side * self.side_m, -self.high_m])
+        return at + start, _about(up, math.radians(self.face_deg) + side * along / 3.0)
 
     def ball_at(self, t: float) -> np.ndarray:
         if t <= 0:
@@ -209,7 +215,7 @@ class Putt:
         return {
             "ball_speed_mph": self.ball_mps / 0.44704, "club_speed_mph": float(np.linalg.norm(v)) / 0.44704,
             "launch_angle_horizontal": self.direction_deg, "club_path_deg": math.degrees(math.atan2(v[1], v[0])),
-            "club_angle_deg": math.degrees(math.atan2(v[2], math.hypot(v[0], v[1]))),
+            "club_angle_deg": math.degrees(math.atan2(v[2], math.hypot(v[0], v[1]))), "impact_side_mm": self.side_m * 1000,
         }
 
 

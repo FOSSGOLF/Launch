@@ -2,6 +2,40 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: impact location on putts, and three fixes from Astra's review
+
+The owner asked for impact location on putts, and for Astra's notes on pull request 4 to be checked. All three were right.
+
+**Impact location**
+
+| Changed | Why |
+|---|---|
+| A putt now sends `impact_side_mm`, how far toward the heel or toe it was hit (`toe_side` in `solve/putt.py`). Plus is toe | From behind, both cameras see both ends of the putter, and they know exactly where the ball lay. No dots on the putter are needed |
+| How high on the face is never sent for a putt | From behind, a little higher looks the same as a little farther away. In the first 24 made-up putts it was 4 to 15 mm off, on a face about 25 mm tall |
+| It starts on trial, like the rest of a putt. Its mark is 3 mm (`metrics.py`) | Full swings have 5 mm. On a putt the head is slower and the ball stays put |
+| The screen draws a line down the face, not a dot, and says how far in words. It's on the Putting page in place of smash, which can still be picked | A dot would claim a height nobody measured |
+| The made-up putts are now hit off the middle, and start mostly where the face points (`tools/study_putts.py`, `cameras/pictures.py`) | They were all hit in the middle, and the face had nothing to do with the direction |
+| The math version is now `2027-01-01.1` | No number had passed yet |
+
+Results on 24 made-up putts a row, average error and then the worst. The putts are different ones from December 31, and hitting them off the middle makes the putter's own numbers harder to read:
+
+| Test | Heel to toe, mm | Ball speed, mph | Direction | Club speed, mph | Path | Attack |
+|---|---|---|---|---|---|---|
+| Two cameras | 0.6, 2.8 | 0.08, 0.29 | 0.04°, 0.08° | 0.15, 0.65 (5 dashes) | 0.43°, 2.53° (3 dashes) | 0.22°, 0.98° (8 dashes) |
+| Mat off level by 1° | 0.6, 2.8 | 0.08, 0.39 | 0.04°, 0.07° | 0.15, 0.67 (5 dashes) | 0.42°, 2.35° (3 dashes) | 0.21°, 0.81° (8 dashes) |
+
+With one camera it's a dash. Real putters can be lopsided, which moves every reading the same way. Foot spray or tape on the face shows by how much. What we found of TrackMan's and Foresight's own pages on putting lists no impact location, so those may not be able to check it.
+
+**Astra's three findings**
+
+| Finding | Fix |
+|---|---|
+| A radar shot that came before the cameras' answer made a putt by itself, even if the ball never moved | The radar shot is kept with the swing and nothing goes out until the cameras say the ball went. The same if it comes after they said it didn't, or again after a restart (`server/join.py`, `store/database.py`) |
+| A radar shot that came after a putt could replace the cameras' ball speed, and so the roll distance | Once the cameras have measured a putt, only their numbers count (`server/publish.py`) |
+| After a practice stroke the screen kept saying "Reading shot" | The screen stops when the unit's status is no longer `reading` (`ui/src/unit.ts`). The unit also no longer passes on "calculating" for a putt that's already done (`server/unit.py`) |
+
+The new tests for the first two fail on the code from before. The third is tested by touch on the real screen, for which `simulate_shot` now takes `practice`.
+
 ## January 1, 2027: a page for trying the screen without a unit
 
 The owner asked for the unit's screen in a form they can try. Nothing the unit runs has changed.

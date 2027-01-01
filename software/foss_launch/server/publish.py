@@ -35,7 +35,10 @@ def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) ->
     line = settings.get("target_line_deg", 0.0)
     values, radar = turn(a.values(), line), turn(a.radar_values(), line)
     putt = club == PUTTER
-    if not (a.cameras_on_time or (putt and a.of_shot is None)):
+    if putt and a.camera_values:
+        # The cameras measure a putt. A radar shot that came too changes nothing, whenever it came.
+        values = turn(a.camera_values, line)
+    elif not a.cameras_on_time:
         # Maybe not this hit, or nobody can say. The cameras' numbers can still go out on trial, but none is shown.
         values = {n: v for n, v in values.items() if state[n] is not State.SHOWN}
         values |= {n: v for n, v in radar.items() if state[n] is State.SHOWN}

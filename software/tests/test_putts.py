@@ -23,7 +23,7 @@ from .conftest import of_shot
 HIT = 1000.0
 SEEN = {
     "ball_speed_mph": Value(5.0, error=0.1, source="two cameras"), "club_speed_mph": Value(3.0), "club_path_deg": Value(1.0),
-    "launch_angle_horizontal": Value(0.5),
+    "launch_angle_horizontal": Value(0.5), "impact_side_mm": Value(4.0),
 }
 
 
@@ -137,6 +137,71 @@ async def test_a_putt_hard_enough_for_the_radar_is_still_one_shot(tmp_path):
     assert len(again_up.store.session_shots()) == 1
 
 
+RADAR = of_shot(1, HIT + 0.005, ball_speed_mph=16.5, club_speed_mph=10.0)
+
+
+@pytest.mark.parametrize("got,state", [(Solved(ball_stayed=True), "no_shot"), (Solved(notes=["couldn't follow the ball"]), "failed")])
+@pytest.mark.parametrize("radar_first", [True, False])
+async def test_the_radar_alone_never_makes_a_putt(tmp_path, got, state, radar_first):
+    """It reads a practice stroke too. Only the cameras know whether the ball went."""
+    b = Bench(tmp_path, got)
+    await b.unit.set_club("putter")
+    await b.unit.ball_left()
+    (a,) = b.unit.joiner.attempts
+    if radar_first:
+        await b.unit.from_openflight("shot", {"shot": RADAR})
+        await b.unit.from_openflight("shot_update", {"shot": RADAR | {"launch_angle_horizontal": 1.0}})
+        assert a.state == "open" and b.unit.last_status["state"] == "reading"
+    await b.unit.pictures(a.uid, {})
+    if not radar_first:
+        await b.unit.from_openflight("shot", {"shot": RADAR})
+    assert not b.all("shot") and not b.all("shot_update") and not b.store.session_shots()
+    kept = b.store.attempt(a.uid)
+    assert kept.state == state and kept.of_shot["ball_speed_mph"] == 16.5  # not shown, but not thrown away
+    assert b.unit.last_status["state"] != "reading"
+    # Nor after a restart, when OpenFlight sends all its shots again.
+    b.store.close()
+    again_up = Bench(tmp_path, got)
+    await again_up.unit.set_club("putter")
+    await again_up.unit.from_openflight("session_state", {"shots": [RADAR]})
+    assert not again_up.all("shot") and not again_up.store.session_shots()
+
+
+@pytest.mark.parametrize("radar_first", [True, False])
+async def test_the_cameras_numbers_stand_when_the_radar_saw_the_putt_too(tmp_path, radar_first):
+    passed = Passes(tuple(
+        {"number": n, "club_type": "putter", "math_version": Passes().math_version, "date": "x", "check_shots": 15}
+        for n in ("ball_speed_mph", "club_speed_mph", "putt_distance_ft")
+    ))
+    hard = Solved(SEEN | {"ball_speed_mph": Value(17.0, error=0.1, source="two cameras")}, hit=HIT)
+    (alone_in := tmp_path / "alone").mkdir()
+    alone = Bench(alone_in, hard, passed)
+    await alone.putt()
+    b = Bench(tmp_path, hard, passed)
+    await b.unit.set_club("putter")
+    await b.unit.ball_left()
+    uid = b.unit.joiner.attempts[0].uid
+    for step in ("radar", "cameras") if radar_first else ("cameras", "radar"):
+        if step == "cameras":
+            await b.unit.pictures(uid, {})
+        else:
+            await b.unit.from_openflight("shot", {"shot": RADAR})
+            await b.unit.from_openflight("shot_update", {"shot": RADAR | {"launch_angle_horizontal": 4.0}})
+    (only,), (shot,) = alone.store.session_shots(), b.store.session_shots()
+    assert len(b.all("shot")) == 1 and {d["shot"]["shot_uid"] for d in b.all("shot_update")} <= {uid}
+    for sent in [b.all("shot")[0]["shot"], *(d["shot"] for d in b.all("shot_update")), shot]:
+        assert {k: v for k, v in sent.items() if k not in ("timestamp", "shot_uid")} == {k: v for k, v in only.items() if k not in ("timestamp", "shot_uid")}
+    assert shot["ball_speed_mph"] == 17.0 and shot["ball_speed_mph_source"] == "two cameras"
+
+
+async def test_a_radar_still_working_doesnt_reopen_a_finished_putt(tmp_path):
+    b = Bench(tmp_path, Solved(SEEN, hit=HIT))
+    await b.putt()
+    before = len(b.all("shot_processing"))
+    await b.unit.from_openflight("shot_processing", {"state": "calculating"})
+    assert len(b.all("shot_processing")) == before
+
+
 async def test_green_speed_is_kept_with_each_putt_and_can_be_corrected(tmp_path):
     b = Bench(tmp_path, Solved(SEEN, hit=HIT))
     await b.putt()
@@ -200,15 +265,15 @@ def test_putts_are_scored_against_tighter_marks():
 
 
 @pytest.mark.parametrize("putt", [
-    Putt(club_mps=1.3, ball_mps=2.1, path_deg=1.5, direction_deg=1.0),
-    Putt("mallet", club_mps=0.9, ball_mps=1.45, path_deg=-2.0, direction_deg=-1.0, hand="left", keeps=0.78),
+    Putt(club_mps=1.3, ball_mps=2.1, path_deg=1.5, direction_deg=1.0, face_deg=1.0, side_m=0.012),
+    Putt("mallet", club_mps=0.9, ball_mps=1.45, path_deg=-2.0, direction_deg=-1.0, face_deg=-1.0, hand="left", keeps=0.78, side_m=-0.009),
     Putt("mallet", club_mps=2.1, ball_mps=3.4, path_deg=-1.6, attack_deg=3.8, direction_deg=1.4, hand="left", slides=4.0),  # hides the ball
 ], ids=["blade", "mallet", "hidden"])
 def test_two_cameras_read_a_putt(putt):
     rng = np.random.default_rng(3)
-    got = solve(drawing(), {i: putt_clip(drawing(), i, putt, LOOK, rng, 0.002 + 0.0004 * i, HIT) for i in (0, 1)}, putt=True)
+    got = solve(drawing(), {i: putt_clip(drawing(), i, putt, LOOK, rng, 0.002 + 0.0004 * i, HIT) for i in (0, 1)}, hand=putt.hand, putt=True)
     truth = putt.truth()
-    for name, most in (("ball_speed_mph", 0.3), ("launch_angle_horizontal", 0.3), ("club_speed_mph", 0.4), ("club_path_deg", 1.5)):
+    for name, most in (("ball_speed_mph", 0.3), ("launch_angle_horizontal", 0.3), ("club_speed_mph", 0.4), ("club_path_deg", 1.5), ("impact_side_mm", 3.0)):
         assert got.values[name].value == pytest.approx(truth[name], abs=most), name
     assert got.hit == pytest.approx(HIT, abs=0.006)
 
@@ -217,7 +282,7 @@ def test_one_camera_reads_the_line_but_not_the_putter():
     rng = np.random.default_rng(3)
     got = solve(drawing(), {0: putt_clip(drawing(), 0, Putt(direction_deg=1.0), LOOK, rng, 0.002)}, putt=True)
     assert got.values["launch_angle_horizontal"].value == pytest.approx(1.0, abs=0.6)
-    assert got.values["launch_angle_horizontal"].source == "one camera" and "club_path_deg" not in got.values
+    assert got.values["launch_angle_horizontal"].source == "one camera" and not got.values.keys() & {"club_path_deg", "impact_side_mm"}
 
 
 def test_a_ball_left_alone_stayed():

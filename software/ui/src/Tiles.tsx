@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Face, Flight } from './art'
-import { estimated, hasHit, metrics, text, valueOf, word } from './metrics'
+import { estimated, hitText, metrics, text, valueOf, word } from './metrics'
 import { useUnit, type Shot } from './unit'
 
 export const grid = (n: number) => ({ className: `tiles ${n === 3 ? 'mixed' : ''}`, style: { '--n': n === 3 ? 3 : n <= 2 ? n : Math.ceil(n / 2) } as object })
@@ -12,7 +12,7 @@ function Tile({ metric, shot, index }: { metric: string; shot: Shot | undefined;
   const graph = kind === 'impact' || kind === 'flight', beside = unit === '°' ? '' : unit
   const foot = ['offset', 'height'].includes(kind) ? word(metric, v, hand) : ''
   const guess = shot && estimated(shot, metric) && (graph || v !== null)
-  const shown = text(shot, metric), missing = kind === 'impact' && !hasHit(shot) ? 'Not measured' : ''
+  const shown = text(shot, metric), missing = kind === 'impact' ? hitText(shot) : ''
   return (
     <button className={`tile ${graph ? 'graph' : ''}`} data-index={index} data-metric={metric}
       aria-label={`${name} ${graph ? missing : `${shown} ${unit}`} ${foot}${guess ? ' estimated' : ''}. Hold to change`}>

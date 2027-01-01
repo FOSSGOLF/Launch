@@ -27,7 +27,7 @@ from foss_launch.solve.solver import Solved, solve
 
 from .study import wrong
 
-NAMES = ("ball_speed_mph", "launch_angle_horizontal", "club_speed_mph", "club_path_deg", "club_angle_deg")
+NAMES = ("ball_speed_mph", "launch_angle_horizontal", "club_speed_mph", "club_path_deg", "club_angle_deg", "impact_side_mm")
 CASES = {"two cameras": ((0, 1), 0.3), "two cameras, mat off level by 1°": ((0, 1), 1.0), "one camera": ((0,), 0.3)}
 LOOK = Look(noise=7, blur_px=1.0)
 FPS = 150.0
@@ -43,10 +43,12 @@ def putt_clip(rig: Rig, which: int, putt: Putt, look: Look, rng: np.random.Gener
 
 def random_putt(rng: np.random.Generator, tilt_deg: float) -> Putt:
     ball = rng.uniform(1.0, 4.5)  # from about 2 to 35 ft on a 10 ft green
+    path, face, share = rng.uniform(-4, 4), rng.uniform(-2, 2), rng.uniform(0.8, 0.94)
     return Putt(
-        str(rng.choice(["putter", "mallet"])), ball / rng.uniform(1.5, 1.7), rng.uniform(-4, 4), rng.uniform(-1, 4), rng.uniform(-2, 2),
-        ball, rng.uniform(-3, 3), rng.choice([-1, 1]) * tilt_deg, str(rng.choice(["right", "left"])),
+        str(rng.choice(["putter", "mallet"])), ball / rng.uniform(1.5, 1.7), path, rng.uniform(-1, 4), face,
+        ball, share * face + (1 - share) * path + rng.normal(0, 0.15), rng.choice([-1, 1]) * tilt_deg, str(rng.choice(["right", "left"])),
         slides=rng.uniform(2, 4.5), rolls=rng.uniform(0.4, 0.8), keeps=rng.uniform(5 / 7, 0.8),
+        side_m=rng.uniform(-0.02, 0.02), high_m=rng.uniform(-0.004, 0.004),
     )
 
 
@@ -56,7 +58,7 @@ def run(job: tuple[str, int]) -> tuple[str, Putt, Solved]:
     rng = np.random.default_rng([seed, 7])
     putt, rig, part = random_putt(rng, tilt), drawing(), rng.uniform(0, 1 / FPS)
     clips = {i: putt_clip(rig, i, putt, LOOK, rng, part + i * 0.0004) for i in cameras}
-    return name, putt, replace(solve(wrong(rig, 1, rng), clips, putt=True), ball=None, club=None)
+    return name, putt, replace(solve(wrong(rig, 1, rng), clips, hand=putt.hand, putt=True), ball=None, club=None)
 
 
 def main() -> None:

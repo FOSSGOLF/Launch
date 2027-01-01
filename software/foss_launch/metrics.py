@@ -48,7 +48,7 @@ _ALL = (
     Metric("face_to_path_deg", "deg", 1, has_moment=True, follows=("face_angle_deg", "club_path_deg")),
     Metric("dynamic_loft_deg", "deg", 1, 2.0, has_moment=True),
     Metric("spin_loft_deg", "deg", 1, has_moment=True, follows=("dynamic_loft_deg", "club_angle_deg")),
-    Metric("impact_side_mm", "mm", 1, 5.0),
+    Metric("impact_side_mm", "mm", 1, 5.0, 3.0),
     Metric("impact_height_mm", "mm", 1, 5.0),
     Metric("spin_rpm", "rpm", 0, 0.05, relative=True, needs_reads=False, by_ball=True),
     Metric("spin_axis_deg", "deg", 1, 2.0, needs_reads=False, by_ball=True),

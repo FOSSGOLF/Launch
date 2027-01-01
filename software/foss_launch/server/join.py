@@ -103,7 +103,7 @@ class Loose:
 
 
 Effect = tuple[str, object]
-"""("opened" | "shot" | "update" | "closed", Attempt) or ("loose", Loose)."""
+"""("opened" | "shot" | "update" | "closed" | "kept", Attempt) or ("loose", Loose)."""
 
 
 class Joiner:
@@ -142,11 +142,13 @@ class Joiner:
             known.of_shot = dict(data)
             return self._changed(known)
         impact = impact_time(data)
-        for a in self.attempts:  # a putt hard enough for the radar, after the cameras already sent it
-            if a.putt and a.state == "final" and a.of_shot is None and impact is not None and self._could_be(a, impact):
-                self._add_radar(a, data)
-                return [("update", a)]
         fits = [a for a in self.attempts if a.state == "open" and self._could_be(a, impact)]
+        putt = self._putt_of(impact, now)
+        if putt and all(a.putt for a in fits):
+            # Hard enough for the radar, which also reads practice strokes. Only the cameras can say there
+            # was a putt, so this waits for them, or joins what they said. It's kept either way.
+            self._add_radar(putt, data)
+            return [("update" if putt.state == "final" else "kept", putt)]
         if len(fits) == 1:
             a = fits[0]
         else:
@@ -164,6 +166,16 @@ class Joiner:
             a.capture = early[0]
             out.append(("update", a))
         return out
+
+    def _putt_of(self, impact: float | None, now: float) -> Attempt | None:
+        """The putt closest to this radar shot, if the cameras measure it: still waiting for them, or not."""
+        fits = [
+            a for a in self.attempts
+            if a.putt and a.cameras_wanted and a.of_shot is None and self._could_be(a, impact)
+            and (a.state == "open" or impact is not None)
+        ]
+        at = now if impact is None else impact
+        return min(fits, key=lambda a: abs(at - (a.opened if a.impact is None else a.impact)), default=None)
 
     def _add_radar(self, a: Attempt, data: Mapping) -> None:
         a.of_shot = dict(data)
@@ -226,9 +238,7 @@ class Joiner:
                 "no hit time from both the radar and the cameras to compare" if late is None
                 else f"the cameras saw the hit {1000 * late:+.1f} ms from the radar's time"
             )
-        if a.state not in ("shot", "final"):
-            return []
-        return self._changed(a)
+        return self._changed(a) if a.state in ("shot", "final") else []
 
     def tick(self, now: float) -> list[Effect]:
         out: list[Effect] = []
@@ -295,7 +305,9 @@ class Joiner:
         )
 
     def _changed(self, a: Attempt) -> list[Effect]:
-        """One update, final if that was the last piece."""
+        """One update, final if that was the last piece. None for a swing that hasn't become a shot."""
+        if a.state not in ("shot", "final"):
+            return [("kept", a)]
         return self._finish_if_done(a) or [("update", a)]
 
     def _finish_if_done(self, a: Attempt) -> list[Effect]:

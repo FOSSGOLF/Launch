@@ -238,9 +238,22 @@ const runs = {
     await hit(++number)
     await page.locator('.tile[data-metric=roll] .value:not(.missed)').waitFor()
     await page.locator('.tile[data-metric=roll]', { hasText: 'estimated' }).waitFor()
-    assert.deepEqual(await tiles(), ['roll', 'ball', 'direction', 'path', 'club', 'smash'])
+    assert.deepEqual(await tiles(), ['roll', 'ball', 'direction', 'path', 'impact', 'club'])
+    await page.locator('.tile[data-metric=impact]', { hasText: /mm (heel|toe)|Center/ }).waitFor() // no height on a putt, so a line and not a dot
+    assert.deepEqual([await page.locator('.head .hitLine').count(), await page.locator('.head .hit').count()], [1, 0])
     await status('Ready')
     await fits('putting'); await picture('putting')
+    // A practice stroke is no shot and no failure, and the screen doesn't wait for one
+    const shots = await page.locator('#shotInfo').innerText()
+    const said = page.evaluate(() => new Promise((done) => {
+      const el = document.querySelector('#status'), all = []
+      new MutationObserver(() => all.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true })
+      setTimeout(() => done(all), 1200)
+    }))
+    await ask('simulate_shot', { practice: true })
+    const heard = await said
+    assert(heard.includes('Reading shot') && heard.at(-1) === 'Ready' && !heard.some((t) => t.includes('Couldn')), heard.join())
+    assert.equal(await page.locator('#shotInfo').innerText(), shots)
     await swipe(true); await page.locator('#pages', { hasText: 'Impact' }).waitFor()
     drawings.add(await page.locator('.head .edge').getAttribute('d'))
     assert.equal(drawings.size, 6)

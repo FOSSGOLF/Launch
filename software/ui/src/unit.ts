@@ -121,7 +121,8 @@ socket.on('shot_deleted', (d) => {
 socket.on('shot_restored', () => change({ deleted: null }))
 socket.on('shot_processing', (d) =>
   change(d.state === 'failed' ? { working: false, failed: Date.now() } : { working: true }))
-socket.on('unit_status', (status) => change({ status }))
+// Nothing else says it's over when there was no shot, as after a practice stroke.
+socket.on('unit_status', (status) => change({ status, ...(status.state === 'reading' ? {} : { working: false }) }))
 socket.on('unit_settings', (settings) => change({ settings }))
 socket.on('tags_changed', (t) => unit.settings && change({ settings: { ...unit.settings, ...t } }))
 socket.on('club_changed', (d) => unit.settings && change({ settings: { ...unit.settings, club: d.club }, puttPage: null }))

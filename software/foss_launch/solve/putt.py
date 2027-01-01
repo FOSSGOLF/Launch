@@ -46,6 +46,14 @@ TOP = np.radians(np.arange(-165, -14, 5))
 CALIBRATION = {"ball_speed_mph": 0.015, "club_speed_mph": 0.02}
 """The share of a speed that a good calibration may still be off by."""
 CALIBRATION_DEG = {"launch_angle_horizontal": 0.15, "club_path_deg": 0.2, "club_angle_deg": 0.2}
+FACE_SHARE = 0.87
+"""A putt starts about this much where the face points, and the rest where the putter was going."""
+FACE_DEG = 1.0
+"""How far off the face can be when it's worked out that way."""
+HEAD_MM = 1.5
+"""How far the middle of a putter's outline can be from the middle of its face. The check shows what's true of the owner's."""
+FACE_MM = 65.0
+"""No putter's face reaches farther from its middle."""
 
 
 USUAL = (0.0, SLIDES[0], ROLLS[0], KEEPS[0])
@@ -244,7 +252,22 @@ def putter_numbers(x: np.ndarray) -> dict[str, float]:
     return {"club_speed_mph": x[3] / math.cos(x[5]) * MPH, "club_path_deg": math.degrees(x[4]), "club_angle_deg": math.degrees(x[5])}
 
 
-def solve_putt(rig: Rig, clips: dict[int, Clip]) -> Solved:
+def toe_side(ball: np.ndarray, rest: np.ndarray, putter: Fit, hand: str) -> tuple[float, float] | None:
+    """(where on the face it was hit in mm from the middle, plus toward the toe; its standard deviation).
+
+    The cameras look from behind, so they see both ends of the putter but never its face. The middle of
+    the head can be a good way behind the face, so which way it points matters too. How high the ball was
+    hit isn't worked out: seen from behind, a little higher looks the same as a little farther away.
+    """
+    face = ball[1] + (1 - FACE_SHARE) / FACE_SHARE * (ball[1] - putter.x[4])
+    ahead, right = (rest - putter.x[:3])[:2] * 1000
+    side = (right * math.cos(face) - ahead * math.sin(face)) * (1 if hand == "right" else -1)
+    if abs(side) > FACE_MM:
+        return None
+    return side, math.hypot(1000 * math.sqrt(putter.cov[1, 1]), ahead * math.radians(FACE_DEG), HEAD_MM)
+
+
+def solve_putt(rig: Rig, clips: dict[int, Clip], hand: str = "right") -> Solved:
     """The first picture of each clip is of the resting ball, from before the putter was put down."""
     out = Solved()
     clips = {i: c for i, c in clips.items() if len(c.times) >= 20}
@@ -276,6 +299,8 @@ def solve_putt(rig: Rig, clips: dict[int, Clip]) -> Solved:
         return out
     out.club_pictures = _count(out.club)
     _keep(out, _with_shares(with_errors(putter_numbers, out.club, CALIBRATION_DEG)), one, putt=True)
+    if side := toe_side(out.ball.x, rest, out.club, hand):
+        _keep(out, {"impact_side_mm": side}, one, putt=True)
     return out
 
 

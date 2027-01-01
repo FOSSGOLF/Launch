@@ -243,7 +243,7 @@ All positions use one frame: forward along the target line, right, and up, with 
 | Swing plane, swing direction | The curve's shape near contact | Possible |
 | Low point | Same curve, carried on past contact | Possible, sensitive to small errors |
 | Face angle, face to path, dynamic loft, spin loft | Calculated from launch, path and a collision model | Possible. Both cameras are behind the ball and can't see the face |
-| Impact spot | Head position against ball position at contact | Hard. OpenFlight's version read none of its marked test shots |
+| Impact spot | Head position against ball position at contact | Hard. OpenFlight's version read none of its marked test shots. On a putt, heel to toe is likely, and how high isn't possible from behind |
 | Spin rate | Radar when it reads, best with RCT balls. Cameras by following dots on the ball | Possible with RCT and dots. Hard with a plain ball |
 | Spin axis | Cameras with dots on the ball. Otherwise calculated from face and path | Possible |
 
@@ -289,7 +289,7 @@ A number moves to Shown when its check shots pass. `passes.toml` keeps the sessi
 | Launch angle, launch direction | 1° | Either |
 | Club path, attack angle, swing plane, swing direction | 2° | TrackMan |
 | Face angle, dynamic loft | 2° | GCQuad |
-| Impact spot | 5 mm | GCQuad, and foot spray on the face |
+| Impact spot | 5 mm, or 3 mm heel to toe on a putt | GCQuad, and foot spray on the face. For putts, foot spray |
 | Spin rate | 5%, and never double or half | GCQuad |
 
 **What the smaller count makes less certain:**
@@ -357,7 +357,7 @@ The link is OpenFlight's: Socket.IO on port 8080. Its names, units and shapes st
 | `dynamic_loft_deg`, `spin_loft_deg` | degrees | up |
 | `swing_plane_deg`, `swing_direction_deg` | degrees | right |
 | `low_point_in` | inches | ahead of the ball |
-| `impact_side_mm`, `impact_height_mm` | mm | toe, up |
+| `impact_side_mm`, `impact_height_mm` (never on a putt) | mm | toe, up |
 | `total_yards`, `side_yards`, `peak_height_ft` | yards, yards, feet | right |
 | `<field>_kind` | `measured`, `calculated`, `estimated` | |
 | `<field>_moment` | `first_touch`, `max_compression` | |

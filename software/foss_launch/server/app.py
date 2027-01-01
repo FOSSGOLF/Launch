@@ -210,10 +210,10 @@ class Server:
             case "simulate_shot":
                 if not u.situation.pretend:
                     return {"ok": False, "error": "only with pretend shots"}
-                fail = data.get("fail") is True
+                fail, practice = data.get("fail") is True, data.get("practice") is True
                 if u.settings.club == PUTTER:  # OpenFlight can't pretend one
                     await u.ball_left()
-                    await u.solved(u.joiner.attempts[-1].uid, Solved() if fail else pretend_putt(random.Random(), time.time()))
+                    await u.solved(u.joiner.attempts[-1].uid, Solved(ball_stayed=practice) if fail or practice else pretend_putt(random.Random(), time.time()))
                 else:
                     await self.openflight.send("simulate_shot", {"fail": fail})
         return {"ok": True}

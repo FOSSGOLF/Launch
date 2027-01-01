@@ -2,6 +2,13 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: the app's pattern after a practice putt
+
+| Changed | Why |
+|---|---|
+| `tools/launch_test.py` stops saying a shot is being read once `unit_status` is no longer `reading`. A failed shot is still said | A practice stroke with the putter ends with no shot and no "failed". The pattern had the same bug as the unit's screen |
+| Three new tests in `tests/test_launch_test.py` | Two for that, and one that a putt's impact reaches the app as heel to toe only, never with a height |
+
 ## January 1, 2027: impact location on putts, and three fixes from Astra's review
 
 The owner asked for impact location on putts, and for Astra's notes on pull request 4 to be checked. All three were right.

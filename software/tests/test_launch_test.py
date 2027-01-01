@@ -225,6 +225,45 @@ async def test_the_green_speed_belongs_to_putts(unit):
         assert swing.tags["green_speed_ft"] is None and [e for e, _ in app.refused] == ["set_shot_tags"]
 
 
+async def test_where_a_putt_met_the_face(unit):
+    """Heel to toe only. The cameras can't tell how high on the face."""
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        app.pick("putter")
+        await link.flush()
+        await until(lambda: not app.waiting)
+        await unit.do("shot")
+        await until(lambda: len(app.live) == 1 and app.live[0].final)
+        putt = app.live[0].numbers
+        assert putt["impact_side"][0].unit == "mm" and "impact_height" not in putt
+
+
+async def test_a_practice_stroke_doesnt_leave_the_app_reading(unit):
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        app.pick("putter")
+        await link.flush()
+        await until(lambda: not app.waiting)
+        seen, got = [], app.got
+
+        def watch(event, data):
+            got(event, data)
+            seen.append((event, app.doing))
+
+        app.got = watch
+        await unit.do("practice")
+        await until(lambda: any(e == "shot_processing" and doing for e, doing in seen))
+        await until(lambda: app.doing is None)
+        assert not app.live
+
+
+def test_a_failed_shot_stays_said_when_the_unit_is_ready_again():
+    app = AppSide(pretend=True)
+    app.got("shot_processing", {"state": "failed"})
+    app.got("unit_status", {"state": "ready"})
+    assert app.doing == "failed"
+
+
 async def test_delete_and_restore_from_both_ends(unit):
     app = AppSide(pretend=True)
     async with linked(app, unit.port) as link:

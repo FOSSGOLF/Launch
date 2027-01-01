@@ -222,6 +222,9 @@ class AppSide:
                 self._agree("tags")
             case "unit_status":
                 self.status = dict(data)
+                # After a practice stroke with the putter there's no shot and no "failed". Only this says it's over.
+                if data.get("state") != "reading" and self.doing != "failed":
+                    self.doing = None
 
     def _state(self, data: Mapping) -> None:
         self.ours = _number(data.get("message_version")) is not None

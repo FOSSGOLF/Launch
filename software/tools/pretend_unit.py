@@ -145,7 +145,7 @@ class PretendOpenFlight:
         for name in ("swing_plane_deg", "impact_height_mm"):
             if r.random() < 0.15:
                 values.pop(name, None)  # a dash now and then, as with real shots
-        return shot, Solved(values, ball_stayed=practice)
+        return shot, Solved(values, hit=impact, ball_stayed=practice)
 
 
 class PretendUnit:

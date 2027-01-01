@@ -33,8 +33,8 @@ def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) ->
     state = states(when, passes)
     line = settings.get("target_line_deg", 0.0)
     values, radar = turn(a.values(), line), turn(a.radar_values(), line)
-    if a.cameras_mistimed:
-        # Maybe not this hit. The cameras' numbers can still go out on trial, but none is shown.
+    if not a.cameras_on_time:
+        # Maybe not this hit, or nobody can say. The cameras' numbers can still go out on trial, but none is shown.
         values = {n: v for n, v in values.items() if state[n] is not State.SHOWN}
         values |= {n: v for n, v in radar.items() if state[n] is State.SHOWN}
     if (a.of_shot or {}).get("angle_source") != "mock":

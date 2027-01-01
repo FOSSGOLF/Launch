@@ -46,6 +46,12 @@ A shot that arrives with no trigger, for example one hit while our server was do
 
 **Launch Test 0.1.0's own checks, run on the owner's Mac against the pretend unit:** all 50 number checks passed, and 22 of 23 in the whole-session test. The one that failed, the same way in two runs, looks for a deleted shot's id anywhere in `session_state`, and now finds it in the new `deleted` list. The shot itself was gone from `shots`, as it should be. That check needs to look only in `shots`, which is a change to the app's tests for step 11. This ran the app's code without its window, so the screens weren't tried.
 
+## December 31, 2026: no hit time counts as the wrong time
+
+| Changed | Why |
+|---|---|
+| The cameras' numbers are shown, and their launch angle corrects ball speed, only when the radar and the cameras both have a hit time and the two agree (`server/join.py`) | The first version of this check let a missing time through as if it agreed. Found in review: with a passed camera angle and either time missing, ball speed still moved from 120.0 to 122.1 mph. Not knowing is now a no. The result is kept with a note, and numbers on trial still go out on trial |
+
 ## December 31, 2026: three fixes from the code review
 
 | Changed | Why |

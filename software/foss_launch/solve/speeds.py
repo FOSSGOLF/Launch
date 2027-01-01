@@ -4,6 +4,9 @@ The speed radar reads a ball going up a little slow, by about 2 mph for a driver
 OpenFlight's correction needs the launch angle. If that was read, ball speed counts as measured. If it
 wasn't, the club's typical angle is used and ball speed says estimated: being 4 degrees off then
 costs about half a mile an hour.
+
+Ball speed is shown from the start, so the cameras' angle may only steer it once that angle has passed.
+Until then the radar's own is used.
 """
 
 from __future__ import annotations
@@ -19,14 +22,16 @@ MAX_SMASH = 1.55
 """Above this the club speed was read wrong. A little over the real limit, to allow for both errors."""
 
 
-def correct_speeds(values: Mapping[str, Value], club: str, distances: Mapping[str, float]) -> dict[str, Value]:
+def correct_speeds(
+    values: Mapping[str, Value], up: Value | None, club: str, distances: Mapping[str, float]
+) -> dict[str, Value]:
+    """`up` is the launch angle to trust, which isn't always the one in `values`."""
     from openflight.speed_correction import correct_ball_speed
 
     out = dict(values)
     ball = values.get("ball_speed_mph")
     if ball is None:
         return out
-    up = values.get("launch_angle_vertical")
     true = correct_ball_speed(
         ball.value, up.value if up else typical_launch(club),
         distances["ball_m"] * FEET, -distances["speed_radar_above_ball_m"] * FEET,

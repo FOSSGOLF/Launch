@@ -24,7 +24,7 @@ from foss_launch.server.join import Attempt
 from foss_launch.server.publish import build_shot
 from foss_launch.server.unit import Unit, radar_speeds
 from foss_launch.show.passes import Passes
-from foss_launch.solve.solver import solve
+from foss_launch.solve.solver import Solved, solve
 from foss_launch.store.database import Store
 from foss_launch.store.files import ClipFolder
 
@@ -53,7 +53,7 @@ def again(data: Path, rig: Rig | None = None, passes: Passes | None = None) -> I
                 continue
             if rig and clips and (kept := clips.load(uid)):
                 got = solve(rig, kept[0], hand=kept[1]["hand"], **radar_speeds(a.of_shot))
-                a = replace(a, camera_values=got.values, notes=got.notes)
+                a = replace(a, camera_values=got.values, camera_hit=got.hit, notes=got.notes)
             yield saved["sent"], build_shot(a, saved["timestamp"], saved["settings"], passes), a
         store.close()
 
@@ -63,8 +63,8 @@ def ways(a: Attempt, kept, rig: Rig, settings: dict, passes: Passes) -> dict[str
     out = {}
     for name, use in WAYS.items():
         clips = {i: c for i, c in kept[0].items() if i in use}
-        got = solve(rig, clips, hand=kept[1]["hand"], **radar_speeds(a.of_shot)).values if clips else {}
-        out[name] = build_shot(replace(a, camera_values=got), "", settings, passes)
+        got = solve(rig, clips, hand=kept[1]["hand"], **radar_speeds(a.of_shot)) if clips else Solved()
+        out[name] = build_shot(replace(a, camera_values=got.values, camera_hit=got.hit), "", settings, passes)
     return out
 
 

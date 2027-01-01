@@ -46,6 +46,19 @@ A shot that arrives with no trigger, for example one hit while our server was do
 
 **Launch Test 0.1.0's own checks, run on the owner's Mac against the pretend unit:** all 50 number checks passed, and 22 of 23 in the whole-session test. The one that failed, the same way in two runs, looks for a deleted shot's id anywhere in `session_state`, and now finds it in the new `deleted` list. The shot itself was gone from `shots`, as it should be. That check needs to look only in `shots`, which is a change to the app's tests for step 11. This ran the app's code without its window, so the screens weren't tried.
 
+## December 31, 2026: three fixes from the code review
+
+| Changed | Why |
+|---|---|
+| Ball speed is corrected with the radar's own launch angle until the cameras' angle has passed (`server/publish.py`, `solve/speeds.py`) | A camera angle still on trial was moving the shown ball speed, smash and carry. 30° instead of 12° moved ball speed by 2 mph and carry by 3 yards, and it still said "measured" |
+| If the cameras saw the hit more than one picture (2.2 ms) away from the radar's time, none of their numbers is shown for that swing (`server/join.py`) | They may belong to another moment. The result, its hit time and the gap are kept with the swing, and numbers on trial still go out on trial. **Watch this on the first real shots:** if the radar's time is always off by a few milliseconds, that has to be measured and taken out first |
+| A check set with a reading that isn't a real number, on either side, can't pass, and the score says why. The same goes for a real spin of zero (`show/passes.py`) | 15 blank readings passed as perfect, and a real spin of zero crashed the scoring. A dash is still a dash, and a real angle of zero is still fine |
+| A shot and its swing are saved together, both or neither (`store/database.py`) | This was why the restart test failed now and then. Killed between the two writes, the swing stayed open, and the next pretend shot joined it and was lost |
+| A shot is saved before it's sent, not after (`server/unit.py`) | A tag corrected while an update was going out was put back to the old one |
+| The math version is now `2026-12-31.2` | The shown ball speed can come out different. No number had passed yet, so nothing goes back on trial |
+
+The restart test was run 24 at a time on 4 cores, which used to fail about 4 in 24. It now passes all of them, 48 runs in a row.
+
 ## December 31, 2026: the screen's second look
 
 The owner asked for all of these after seeing the first one. `screen-design/` still has the original.

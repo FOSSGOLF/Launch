@@ -22,8 +22,8 @@ FINAL_S = 15.0
 """Longest wait for late numbers after the shot itself."""
 BEFORE_S, AFTER_S = 1.0, 0.25
 """With no clip, how far before and after `capturing` the hit can have been."""
-
-
+ONE_PICTURE_S = 1 / 450
+"""The radar's hit and the cameras' may be this far apart and still be the same moment."""
 RADAR_ERROR_DEG = 1.0
 """When the radar doesn't say how sure it is."""
 
@@ -49,19 +49,31 @@ class Attempt:
     cameras_wanted: int = 0
     camera_done: bool = False
     camera_values: dict[str, Value] = field(default_factory=dict)
+    camera_hit: float | None = None
+    """When the cameras saw the hit."""
     ball_stayed: bool = False
     notes: list[str] = field(default_factory=list)
 
     def values(self) -> dict[str, Value]:
         """Radar first, then the Pi's slower radar result, then the cameras' own numbers."""
-        out = from_shot(self.of_shot or {})
-        out.update(from_capture(self.capture or {}))
-        out.update(self.camera_values)
-        return out
+        return self.radar_values() | self.camera_values
+
+    def radar_values(self) -> dict[str, Value]:
+        return from_shot(self.of_shot or {}) | from_capture(self.capture or {})
+
+    @property
+    def cameras_late_s(self) -> float | None:
+        """The cameras' hit after the radar's. None if either didn't measure one."""
+        radar = impact_time(self.of_shot or {})
+        return None if radar is None or self.camera_hit is None else self.camera_hit - radar
+
+    @property
+    def cameras_mistimed(self) -> bool:
+        return abs(self.cameras_late_s or 0.0) > ONE_PICTURE_S
 
     def disagreements(self) -> list[str]:
         """Radar and cameras are never averaged. If they're further apart than both allow, it's noted."""
-        radar = from_shot(self.of_shot or {}) | from_capture(self.capture or {})
+        radar = self.radar_values()
         out = []
         for name, c in self.camera_values.items():
             r = radar.get(name)
@@ -174,14 +186,20 @@ class Joiner:
             a.notes.append(f"camera {camera + 1} doesn't have the hit")
         return []
 
-    def solved(self, uid: str, values: Mapping[str, Value], notes: list[str], now: float, ball_stayed: bool = False) -> list[Effect]:
+    def solved(
+        self, uid: str, values: Mapping[str, Value], notes: list[str], now: float, ball_stayed: bool = False,
+        hit: float | None = None,
+    ) -> list[Effect]:
         a = self.find(uid)
         if a is None:
             return [("loose", Loose("camera numbers", "no such swing", {"uid": uid}))]
         a.camera_done = True
         a.camera_values = dict(values)
+        a.camera_hit = hit
         a.ball_stayed = ball_stayed
         a.notes += notes
+        if a.cameras_mistimed:
+            a.notes.append(f"the cameras saw the hit {1000 * a.cameras_late_s:+.1f} ms from the radar's time")
         if a.state not in ("shot", "final"):
             return []
         return self._changed(a)

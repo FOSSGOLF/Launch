@@ -19,7 +19,7 @@ from ..solve.solver import Solved, solve
 from ..store.database import Store
 from ..store.files import ClipFolder
 from .join import FINAL_S, Attempt, Effect, Joiner
-from .openflight_values import from_shot, impact_time
+from .openflight_values import from_shot
 from .publish import build_shot
 from .session_log import SessionLog
 from .settings import DISTANCES, Distances, UnitSettings
@@ -27,7 +27,6 @@ from .status import Situation, unit_status
 
 log = logging.getLogger(__name__)
 Send = Callable[[str, dict], Awaitable[None]]
-ONE_PICTURE_S = 1 / 450
 FULL_RECORDING_S = 10.0
 """Longest the angle radar is blind after a shot. It says itself when it can see again."""
 
@@ -173,10 +172,8 @@ class Unit:
         await self.solved(uid, await self.solver(self.cameras.rig, clips, hand=hand, **radar_speeds(a.of_shot if a else None)))
 
     async def solved(self, uid: str, got: Solved) -> None:
-        a, notes = self.joiner.find(uid), list(got.notes)
-        if a and a.impact and got.hit and impact_time(a.of_shot or {}) and abs(got.hit - a.impact) > ONE_PICTURE_S:
-            notes.append(f"the cameras saw the hit {1000 * (got.hit - a.impact):+.1f} ms from the radar's time")
-        await self._do(self.joiner.solved(uid, got.values, notes, self.clock(), got.ball_stayed))
+        a = self.joiner.find(uid)
+        await self._do(self.joiner.solved(uid, got.values, got.notes, self.clock(), got.ball_stayed, got.hit))
         if a and a.camera_done:
             a.notes += [n for n in a.disagreements() if n not in a.notes]
             self._save_attempt(a)
@@ -328,11 +325,12 @@ class Unit:
                 self.store.save_loose(item)
                 log.warning("Not joined: %s, %s", item.what, item.why)
                 continue
+            if what in ("shot", "update"):
+                await self._publish(what, item)
+                continue
             if what == "opened":
                 item.settings = self._settings_now()
                 self.cameras.keep(item.uid)
-            elif what in ("shot", "update"):
-                await self._publish(what, item)
             self._save_attempt(item)
 
     async def _publish(self, what: str, a: Attempt) -> None:
@@ -343,11 +341,11 @@ class Unit:
             timestamp = self.store.free_timestamp(a.of_timestamp)
             settings = (a.settings or self._settings_now()) | {"pretend": self.situation.pretend}
         sent = build_shot(a, timestamp, settings, self.passes)
-        # Sent before it's saved, because a memory card can take a while. If the power goes in
-        # between, the shot is read back from OpenFlight's log with the same id.
+        # Saved first. Sending lets other work in, such as a tag being corrected, and saving after it
+        # would put the old tag back.
+        self.store.save(a, sent, settings, MATH_VERSION, self.cameras.rig.version if self.cameras.rig else None)
         if not (saved and saved["deleted"]):
             await self.send("shot_update" if saved else "shot", {"shot": sent, "final": a.state == "final"})
-        self.store.save(a, sent, settings, MATH_VERSION, self.cameras.rig.version if self.cameras.rig else None)
 
     def _settings_now(self) -> dict:
         body = self.situation.body or {}

@@ -31,9 +31,16 @@ def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) ->
         club = PUTTER  # OpenFlight has no putter, so it still names the club before it
     when = Conditions(club, settings["ball_type"], settings["ball_dots"], settings["location"])
     state = states(when, passes)
-    values = turn(a.values(), settings.get("target_line_deg", 0.0))
+    line = settings.get("target_line_deg", 0.0)
+    values, radar = turn(a.values(), line), turn(a.radar_values(), line)
+    if a.cameras_mistimed:
+        # Maybe not this hit. The cameras' numbers can still go out on trial, but none is shown.
+        values = {n: v for n, v in values.items() if state[n] is not State.SHOWN}
+        values |= {n: v for n, v in radar.items() if state[n] is State.SHOWN}
     if (a.of_shot or {}).get("angle_source") != "mock":
-        values = correct_speeds(values, club, settings.get("distances") or DISTANCES)
+        passed = state["launch_angle_vertical"] is State.SHOWN
+        up = (values if passed else radar).get("launch_angle_vertical")
+        values = correct_speeds(values, up, club, settings.get("distances") or DISTANCES)
     values |= smash(values)
     flies = club != PUTTER
     shown = add_flight(values, club, lambda n: state[n] is State.SHOWN) if flies else {}

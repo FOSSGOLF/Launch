@@ -1,0 +1,1 @@
+{"name": "QIDI Q1 Pro", "bed": ["245 mm", "245 mm", "240 mm"]}

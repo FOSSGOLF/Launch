@@ -1,0 +1,28 @@
+partdown 3
+part "Servo holder (white ASA)" {
+  material "ASA"
+  made by print(walls: 5, infill: 40)
+  color "#f2f1ec"
+  // Sits on the motor foot tower and holds the servo above the drive cup. It carries no weight, only the turning force. The left one is the mirror image of the right one.
+  // The origin is on the shaft, on top of the tower.
+  // why: Turned 3 degrees, so the servo clears the fan of the power module on the right side.
+  param turn = 3 deg in 0..10 deg "How far the servo is turned"
+  param ear_z = 21.5 mm "Height of the servo's ears above the tower"
+  sketch base_plan on xy { s = polygon([[-22.9 mm, -5.6 mm], [-16.5 mm, -11 mm], [12 mm, -11 mm], [17.2 mm, -9.8 mm], [17.2 mm, 21.4 mm], [3.4 mm, 21.4 mm], [3.4 mm, 14.1 mm], [-16 mm, 14.1 mm], [-22.9 mm, 8 mm]], corner: 1 mm) }
+  base = extrude(base_plan, 4 mm)
+  // Stiffens the strip between the two posts.
+  sketch rib_plan on xy { s = polygon([[-20 mm, 7 mm], [-13 mm, 10.2 mm], [9 mm, 10.2 mm], [9 mm, 14.1 mm], [-16 mm, 14.1 mm], [-20 mm, 10.6 mm]]) }
+  rib = extrude(rib_plan, 7 mm)
+  sketch post_plan on place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(turn), -sin(turn), 0]) { s = rect(5.6 mm, 10.6 mm, center: [9.5 mm, 0.5 mm], corner: 0.8 mm) + rect(6 mm, 12.4 mm, center: [-19.9 mm, 0], corner: 0.8 mm) }
+  posts = extrude(post_plan, ear_z)
+  // Room for the drive cup to turn.
+  sketch cup_plan on xy(-1 mm) { s = circle(d: 19.6 mm) }
+  cup_room = cut(cup_plan, depth: 13 mm, from: -13 mm)
+  holder_holes = hole(place(origin: [0, 0, 4 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [[8.5 mm, 18.2 mm], [14.8 mm, -7.1 mm]], d: 3.4 mm, countersink_d: 6.2 mm)
+  frame servo_seat = place(origin: [0, 0, ear_z], z: [0, 0, 1], x: [cos(turn), -sin(turn), 0])
+  // The two screws from the servo's bag cut their own thread in here.
+  servo_pilots = hole(servo_seat, at: [[8.7 mm, 0], [-19 mm, 0]], d: 1.6 mm, depth: 7 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_heads = axis(holder_holes, at: base.end)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

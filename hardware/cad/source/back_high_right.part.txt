@@ -1,0 +1,28 @@
+partdown 3
+part "Upper back cover, right side (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 20)
+  color "#f2f1ec"
+
+  sketch cover_plan on xz(-51.4 mm) { s = polygon([[111.2 mm, 129.7 mm], [127.4 mm, 129.7 mm], [127.4 mm, 118.5 mm], [141.1 mm, 115.5 mm], [141.1 mm, 91.4 mm], [190 mm, 91.4 mm], [190 mm, 250 mm], [111.2 mm, 250 mm]], corner: [0 mm, 0 mm, 0 mm, 0 mm, 0 mm, 0 mm, 8 mm, 0 mm]) }
+  cover = extrude(cover_plan, 3 mm, down: true)
+  // This edge goes behind the middle cover, which holds it.
+  sketch tongue_plan on xz(-49.5 mm) { s = polygon([[106 mm, 138 mm], [113 mm, 138 mm], [113 mm, 246.4 mm], [106 mm, 246.4 mm]]) }
+  tongue = extrude(tongue_plan, 1.7 mm, down: true)
+  sketch tongue_root_plan on xz(-51.1 mm) { s = polygon([[111.2 mm, 138 mm], [113 mm, 138 mm], [113 mm, 246.4 mm], [111.2 mm, 246.4 mm]]) }
+  tongue_root = extrude(tongue_root_plan, 0.4 mm, down: true)
+  // why: The user wants it cool in Texas sun. The fan here blows the warm air out, after it has passed the battery, the heat sinks, the Raspberry Pi and its power module.
+  sketch vents_plan on xz(-50.4 mm) { s = (circle(d: 54 mm, center: [157 mm, 148.2 mm]) - circle(d: 42 mm, center: [157 mm, 148.2 mm])) + (circle(d: 37 mm, center: [157 mm, 148.2 mm]) - circle(d: 24 mm, center: [157 mm, 148.2 mm])) - polygon([[127 mm, 147 mm], [187 mm, 147 mm], [187 mm, 149.4 mm], [127 mm, 149.4 mm]]) - polygon([[155.8 mm, 116 mm], [158.2 mm, 116 mm], [158.2 mm, 176 mm], [155.8 mm, 176 mm]]) }
+  vents = cut(vents_plan, depth: 5 mm)
+  // why: The heads sit 1.2 mm deep, so that 20 mm screws reach through the nuts and end before the servo.
+  sketch fan_sunk_plan on place(origin: [0, 54.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]) { s = repeat(circle(d: 6.4 mm), at: [[132 mm, -123.2 mm], [132 mm, -173.2 mm], [182 mm, -123.2 mm], [182 mm, -173.2 mm]]) }
+  fan_sunk = cut(fan_sunk_plan, depth: 1.2 mm)
+  fan_holes = hole(place(origin: [0, 53.2 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[132 mm, -123.2 mm], [132 mm, -173.2 mm], [182 mm, -123.2 mm], [182 mm, -173.2 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  frame fan_heads = axis(fan_holes, at: cover.end)
+  frame fan_seat = place(origin: [157 mm, 50.75 mm, 148.2 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame filter_seat = place(origin: [157 mm, 51.4 mm, 148.2 mm], z: [0, -1, 0], x: [1, 0, 0])
+  screw_holes = hole(place(origin: [0, 54.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[122.6 mm, -133.1 mm], [176 mm, -244.5 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_seats = axis(screw_holes, at: cover.end)
+  frame print_bed = place(cover.end, at: [155 mm, 170 mm])
+}

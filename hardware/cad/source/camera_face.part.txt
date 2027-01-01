@@ -1,0 +1,70 @@
+partdown 3
+part "Camera face (black ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 100)
+  color "#1e1f22"
+
+  // Fills the camera opening, level with the front of the case. The lens and the three lights sit in snug holes, so there is no gap to look into from any side.
+  // why: It goes in from behind. Its wide edge presses a soft TPU gasket against the inside of the case front, and the four camera screws squeeze it shut. So it can't pop out, and it needs no clips.
+  // Measure the light board before you print it.
+  param toe = 4.9 deg in 0..10 deg "Camera turned in toward the ball"
+  param nod = 15 deg in 9..23 deg "Camera tipped down, measured from the case"
+  param eye_x = 157 mm "Camera from the middle"
+  param tip_y = 5.4 mm in 4..12 mm "Lens tip behind the front of the case"
+  param light_d = 17 mm in 15..19 mm "Hole for each light. The lights are drawn 16.6 mm wide"
+  param top_x = 0.5 mm in -1..1 mm "Top light from the middle"
+  param sensor_x = -2.2 mm in -5..5 mm "Daylight sensor of the light board, from the middle"
+  param lens_bore_d = 16.3 mm in 15..16.6 mm "Room for the lens. It is drawn 15.7 mm wide"
+  param ring_d = 16 mm "Hole that the filter ring is pressed into"
+  param filter_d = 12.5 mm "Filter width"
+  // The way the camera looks. All distances along it start at the lens tip.
+  let look_x = -sin(toe)
+  let look_y = -cos(toe) * cos(nod)
+  let look_z = -cos(toe) * sin(nod)
+
+  // One solid block round the lights and the lens, and four feet that stand on the edge of the light board.
+  sketch block_plan on place(origin: [eye_x + (-7.2 mm) * look_x, tip_y + (-7.2 mm) * look_y, 207.5 mm + (-7.2 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { block = polygon([[-40.67 mm, -10.30 mm], [40.67 mm, -10.30 mm], [4.60 mm, 27.40 mm], [-4.60 mm, 27.40 mm]], corner: 9.6 mm) }
+  block = extrude(block_plan, 30 mm)
+  sketch feet_plan on place(origin: [eye_x + (-12.2 mm) * look_x, tip_y + (-12.2 mm) * look_y, 207.5 mm + (-12.2 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { feet = repeat(circle(d: 5.4 mm), at: [[16.7 mm, 16.7 mm], [-16.7 mm, 16.7 mm], [16.7 mm, -16.7 mm], [-16.7 mm, -16.7 mm]]) }
+  feet = extrude(feet_plan, 35 mm)
+  // A collar round the lens, almost down to the light board, and a cup over the board's little daylight sensor.
+  // why: White plastic passes infrared light. This black collar keeps stray light from the three lights out of the lens. The cup keeps the sensor dark, so the lights also come on by day.
+  sketch collar_plan on place(origin: [eye_x + (-10.7 mm) * look_x, tip_y + (-10.7 mm) * look_y, 207.5 mm + (-10.7 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { collar = circle(d: 17.9 mm) }
+  collar = extrude(collar_plan, 5 mm)
+  sketch cup_plan on place(origin: [eye_x + (-7.2 mm) * look_x, tip_y + (-7.2 mm) * look_y, 207.5 mm + (-7.2 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { cup = circle(d: 11 mm, center: [sensor_x, -19.7 mm]) }
+  cup = extrude(cup_plan, 30 mm)
+  sketch trim_plan on place(origin: [0, 3.7 mm, 0], z: [0, 1, 0], x: [1, 0, 0]) { all = rect(120 mm, 120 mm, center: [eye_x, -210 mm]) }
+  trim = cut(trim_plan, depth: 60 mm)
+  // The wide edge, behind the case front. The gasket goes on its front.
+  sketch edge_plan on xz(-3.5 mm) { edge = polygon([[137.86 mm, 187.29 mm], [153.06 mm, 180.96 mm], [159.79 mm, 180.96 mm], [175.18 mm, 187.30 mm], [189.13 mm, 204.73 mm], [176.41 mm, 226.52 mm], [162.11 mm, 237.70 mm], [150.58 mm, 237.70 mm], [138.19 mm, 226.53 mm], [122.61 mm, 205.21 mm]], corner: [3.10 mm, 5.80 mm, 5.80 mm, 3.10 mm, 12.05 mm, 3.10 mm, 12.80 mm, 12.80 mm, 3.10 mm, 12.60 mm]) }
+  edge = extrude(edge_plan, 1.3 mm, down: true)
+  // The front, 0.25 mm smaller all round than the opening in the case.
+  sketch front_plan on xz(0 mm) { front = polygon([[116.16 mm, 195.65 mm], [197.04 mm, 195.65 mm], [162.28 mm, 235.05 mm], [150.92 mm, 235.05 mm]], corner: [10.15 mm, 10.15 mm, 10.15 mm, 10.15 mm]) }
+  front = extrude(front_plan, 4.2 mm, down: true)
+
+  sketch lights_plan on place(origin: [eye_x + (16 mm) * look_x, tip_y + (16 mm) * look_y, 207.5 mm + (16 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { lights = repeat(circle(d: light_d), at: [[top_x, 17.8 mm], [18.2 mm, -0.7 mm], [-18.2 mm, -0.7 mm]]) }
+  light_holes = cut(lights_plan, depth: 30 mm)
+  // The ring that holds the filter is pushed in here from behind.
+  sketch lens_plan on place(origin: [eye_x + (1.65 mm) * look_x, tip_y + (1.65 mm) * look_y, 207.5 mm + (1.65 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { bore = circle(d: ring_d) }
+  ring_bore = cut(lens_plan, depth: 14 mm)
+  // The lens goes in here from behind. It can move 1.5 mm forward for focusing before it touches the ring.
+  // why: The seller lists the lens as 15.7 mm wide, and printed holes often come out a little small. So it has 0.3 mm of room all round.
+  sketch lens_room_plan on place(origin: [eye_x + (0.1 mm) * look_x, tip_y + (0.1 mm) * look_y, 207.5 mm + (0.1 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { room = circle(d: lens_bore_d) }
+  lens_bore = cut(lens_room_plan, depth: 12.5 mm)
+  sketch sensor_plan on place(origin: [eye_x + (-3.4 mm) * look_x, tip_y + (-3.4 mm) * look_y, 207.5 mm + (-3.4 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { sensor = circle(d: 8.8 mm, center: [sensor_x, -19.7 mm]) }
+  sensor_room = cut(sensor_plan, depth: 8 mm)
+  // The filter drops into this pocket from behind, like a disc into a CD player, and closes the hole. The TPU ring behind it presses it against the black edge. No glue.
+  // why: The pocket is 0.05 mm shallower than the filter, so the ring presses on the filter and not on the plastic.
+  sketch filter_plan on place(origin: [eye_x + (2.61 mm) * look_x, tip_y + (2.61 mm) * look_y, 207.5 mm + (2.61 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { pocket = circle(d: filter_d + 0.3 mm) }
+  filter_pocket = cut(filter_plan, depth: 2 mm)
+  // why: The camera sees 27 x 17 degrees, so it needs about 10 mm of clear width here.
+  sketch view_plan on place(origin: [eye_x + (3.6 mm) * look_x, tip_y + (3.6 mm) * look_y, 207.5 mm + (3.6 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { view = circle(d: 11.4 mm) }
+  view = cut(view_plan, depth: 2 mm)
+  sketch hood_plan on place(origin: [eye_x + (16 mm) * look_x, tip_y + (16 mm) * look_y, 207.5 mm + (16 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)]) { hood = circle(d: 16 mm) }
+  hood = cut(hood_plan, depth: 12.4 mm)
+  soft_rim = chamfer(edges(front.start, front.sides), 0.3 mm)
+  frame filter_seat = place(origin: [eye_x + (1.5 mm) * look_x, tip_y + (1.5 mm) * look_y, 207.5 mm + (1.5 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  frame ring_seat = place(origin: [eye_x + (0.3 mm) * look_x, tip_y + (0.3 mm) * look_y, 207.5 mm + (0.3 mm) * look_z], z: [look_x, look_y, look_z], x: [cos(toe), -sin(toe) * cos(nod), -sin(toe) * sin(nod)])
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(front.start, at: [eye_x, 207.5 mm])
+}

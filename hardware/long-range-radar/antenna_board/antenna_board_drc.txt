@@ -1,0 +1,99 @@
+** Drc report for antenna_board.kicad_pcb **
+** Created on 2026-12-26 18:48:41 **
+
+** Found 28 DRC violations **
+[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; Severity: error
+    @(33.5000 mm, 33.5000 mm): Rect on B.Mask
+    @(71.9000 mm, 104.6400 mm): PTH pad 1 [GND] of H8
+[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; Severity: error
+    @(33.5000 mm, 33.5000 mm): Rect on B.Mask
+    @(71.9000 mm, 104.6400 mm): PTH pad 1 [GND] of H8
+[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; Severity: error
+    @(33.5000 mm, 33.5000 mm): Rect on B.Mask
+    @(71.9000 mm, 104.6400 mm): PTH pad 1 [GND] of H8
+[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; Severity: error
+    @(33.5000 mm, 33.5000 mm): Rect on B.Mask
+    @(71.9000 mm, 104.6400 mm): PTH pad 1 [GND] of H8
+[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; Severity: error
+    @(33.5000 mm, 33.5000 mm): Rect on B.Mask
+    @(71.9000 mm, 104.6400 mm): PTH pad 1 [GND] of H8
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(71.9000 mm, 104.6400 mm): Footprint H8
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(71.9000 mm, 68.2500 mm): Footprint ANT_RX1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(204.1000 mm, 133.2500 mm): Footprint ANT_TX
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(145.9000 mm, 62.1400 mm): Footprint H10
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(204.1000 mm, 127.1400 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(71.9000 mm, 62.1400 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.6000 mm, 134.5000 mm): Footprint H18
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(145.9000 mm, 74.3600 mm): Footprint H9
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.6000 mm, 157.9600 mm): Footprint H5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(38.0000 mm, 76.5000 mm): Footprint H15
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(204.1000 mm, 139.3600 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(71.9000 mm, 116.8600 mm): Footprint H7
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(71.9000 mm, 110.7500 mm): Footprint ANT_RX3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.6000 mm, 145.7400 mm): Footprint H6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(238.0000 mm, 38.0000 mm): Footprint H12
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(38.0000 mm, 148.0000 mm): Footprint H17
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(145.9000 mm, 68.2500 mm): Footprint ANT_RX4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.6000 mm, 151.8500 mm): Footprint ANT_RX2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(110.0000 mm, 88.4000 mm): Footprint H16
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(52.4000 mm, 38.0000 mm): Footprint H11
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(38.0000 mm, 158.0000 mm): Footprint H13
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(238.0000 mm, 158.0000 mm): Footprint H14
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(71.9000 mm, 74.3600 mm): Footprint H3
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

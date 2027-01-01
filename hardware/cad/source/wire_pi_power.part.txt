@@ -1,0 +1,25 @@
+partdown 3
+part "Pi power cable" {
+  bought
+  designation "USB-C to USB-C cable, 100 W (5 A), 30 cm (1 ft), a T-shaped plug at each end with the cable leaving to the side. Drawn for Conable, 2-pack"
+  material "Cable" (density: 1600 kg/m3)
+  mass 24 g
+  color "#1f2937"
+  // At the Raspberry Pi the cable goes up, at the module it goes to the left, seen from the front.
+  // rough: Plug sizes scaled from the seller's picture, then drawn larger to be safe: a round barrel 9 mm thick that ends 11.5 mm from the socket and reaches 18.5 mm to the cable side and 12 mm the other way, cable 5.5 mm thick. Measure the real plug.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  param plug_d = 9 mm in 6..9 mm "Thickness of the round plug"
+  sketch neck_1_plan on yz(120.6 mm) { s = rect(6.6 mm, 11.8 mm, center: [25.9 mm, 94.8 mm], corner: 1 mm) }
+  neck_1 = extrude(neck_1_plan, 7 mm)
+  sketch plug_1_plan on xy(82.8 mm) { s = circle(d: plug_d, center: [127.6 mm, 25.9 mm]) }
+  plug_1 = extrude(plug_1_plan, 30.5 mm)
+  sketch neck_2_plan on xy(80.05 mm) { s = rect(11.8 mm, 6.6 mm, center: [141.7 mm, 45.65 mm], corner: 1 mm) }
+  neck_2 = extrude(neck_2_plan, 7 mm)
+  sketch plug_2_plan on yz(123.2 mm) { s = circle(d: plug_d, center: [45.65 mm, 87.05 mm]) }
+  plug_2 = extrude(plug_2_plan, 30.5 mm)
+  cable_1 = tube(along: [[124.3 mm, 45.65 mm, 87.05 mm], [118.65 mm, 45.83 mm, 87.4 mm], [116.74 mm, 46 mm, 88.07 mm], [115.03 mm, 46.15 mm, 89.13 mm], [113.58 mm, 46.22 mm, 90.53 mm], [112.45 mm, 46.16 mm, 92.2 mm], [111.69 mm, 45.92 mm, 94.06 mm], [111.33 mm, 45.49 mm, 96 mm], [111.36 mm, 44.85 mm, 97.91 mm], [111.74 mm, 44 mm, 99.71 mm], [112.41 mm, 42.94 mm, 101.29 mm], [113.29 mm, 41.67 mm, 102.61 mm], [114.37 mm, 40.27 mm, 103.6 mm], [115.62 mm, 38.82 mm, 104.25 mm], [117.04 mm, 37.4 mm, 104.57 mm], [118.61 mm, 36.11 mm, 104.57 mm], [120.32 mm, 35.03 mm, 104.34 mm], [122.13 mm, 34.22 mm, 103.92 mm], [124.02 mm, 33.7 mm, 103.36 mm], [127.98 mm, 33.31 mm, 102.56 mm], [129.98 mm, 32.93 mm, 102.59 mm], [131.92 mm, 32.41 mm, 102.92 mm], [133.74 mm, 31.78 mm, 103.56 mm], [135.4 mm, 31.07 mm, 104.51 mm], [136.85 mm, 30.33 mm, 105.73 mm], [138.04 mm, 29.6 mm, 107.2 mm], [138.96 mm, 28.92 mm, 108.89 mm], [139.58 mm, 28.33 mm, 110.73 mm], [139.89 mm, 27.86 mm, 112.69 mm], [139.91 mm, 27.56 mm, 114.7 mm], [139.66 mm, 27.47 mm, 116.72 mm], [139.21 mm, 27.64 mm, 118.7 mm], [138.75 mm, 28.07 mm, 120.64 mm], [137.96 mm, 29.53 mm, 124.36 mm], [137.57 mm, 31.34 mm, 127.99 mm], [137.81 mm, 32.95 mm, 131.72 mm], [138.81 mm, 34.06 mm, 135.51 mm], [139.61 mm, 34.41 mm, 137.36 mm], [141.75 mm, 34.77 mm, 140.8 mm], [143.07 mm, 34.83 mm, 142.35 mm], [146.12 mm, 34.82 mm, 145.06 mm], [149.58 mm, 34.81 mm, 147.2 mm], [153.33 mm, 34.82 mm, 148.82 mm], [157.24 mm, 34.82 mm, 149.98 mm], [161.23 mm, 34.78 mm, 150.82 mm], [167.25 mm, 34.44 mm, 151.85 mm], [171.2 mm, 33.9 mm, 152.71 mm], [174.98 mm, 33.03 mm, 153.96 mm], [178.38 mm, 31.8 mm, 155.83 mm], [181.07 mm, 30.25 mm, 158.46 mm], [182.01 mm, 29.39 mm, 160.05 mm], [182.66 mm, 28.51 mm, 161.77 mm], [182.99 mm, 27.64 mm, 163.58 mm], [183 mm, 26.79 mm, 165.44 mm], [182.68 mm, 26 mm, 167.29 mm], [182.04 mm, 25.29 mm, 169.09 mm], [181.1 mm, 24.67 mm, 170.79 mm], [179.89 mm, 24.16 mm, 172.35 mm], [178.43 mm, 23.77 mm, 173.72 mm], [176.77 mm, 23.52 mm, 174.88 mm], [173.07 mm, 23.34 mm, 176.57 mm], [167.15 mm, 23.55 mm, 178.1 mm], [163.12 mm, 23.73 mm, 178.68 mm], [159.06 mm, 23.97 mm, 178.92 mm], [155.03 mm, 24.52 mm, 178.62 mm], [153.08 mm, 24.97 mm, 178.23 mm], [149.43 mm, 26.29 mm, 177 mm], [147.79 mm, 27.15 mm, 176.15 mm], [144.91 mm, 29.15 mm, 174.07 mm], [141.57 mm, 32.48 mm, 170.19 mm], [138.83 mm, 35.76 mm, 165.81 mm], [137.08 mm, 37.62 mm, 162.64 mm], [135.48 mm, 38.89 mm, 159.11 mm], [134.77 mm, 39.21 mm, 157.23 mm], [133.62 mm, 39.17 mm, 153.32 mm], [133.18 mm, 38.81 mm, 151.36 mm], [132.83 mm, 38.26 mm, 149.43 mm], [132.34 mm, 36.7 mm, 145.7 mm], [131.35 mm, 30.85 mm, 135 mm], [130.86 mm, 29.14 mm, 131.33 mm], [130.15 mm, 27.72 mm, 127.57 mm], [129.1 mm, 26.68 mm, 123.77 mm], [128.02 mm, 26.06 mm, 119.89 mm], [127.69 mm, 25.93 mm, 117.88 mm], [127.6 mm, 25.9 mm, 112.2 mm]], d: 5.5 mm, bend: 7.9 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color cable_1 "#1f2937"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

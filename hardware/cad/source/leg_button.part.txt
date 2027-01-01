@@ -1,0 +1,18 @@
+partdown 3
+part "Leg button (red ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#c8352e"
+
+  // The folded rear leg pushes this button in. Its slope then lifts the lever of the switch above it, so the Raspberry Pi knows that the leg is folded. The lever's own spring pushes the button out again when the leg opens.
+  // Drawn in the axes of the case, sticking out: x to the right seen from the front, y back from the front face, z up.
+  sketch wedge_plan on yz(30.9 mm) { s = polygon([[42.4 mm, 160 mm], [51.4 mm, 160 mm], [51.4 mm, 170.9 mm], [47.2 mm, 170.9 mm], [42.4 mm, 161.3 mm]]) }
+  wedge = extrude(wedge_plan, 7.6 mm)
+  // The end that sticks out of the back, 2.7 mm. The shoulders beside it stop the button from the inside.
+  // why: The folded leg lies 0.8 mm off the cover, and the lever needs about 1.9 mm of push for a sure click. So it can't stick out much less.
+  sketch nub_plan on yz(30.9 mm) { s = polygon([[51 mm, 164.9 mm], [57.1 mm, 164.9 mm], [57.1 mm, 170.1 mm], [51 mm, 170.1 mm]], corner: [0 mm, 1.2 mm, 1.2 mm, 0 mm]) }
+  nub = extrude(nub_plan, 5.2 mm)
+  frame seat = place(origin: [35.4 mm, 51.4 mm, 167.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  // Prints lying on its flat side, no supports.
+  frame print_bed = place(origin: [30.9 mm, 50 mm, 167.5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,20 @@
+partdown 3
+part "Case fan" {
+  bought
+  designation "60 x 60 x 15 mm fan, 12 V, 0.10 A, 2 wires"
+  material "Plastic fan" (density: 1200 kg/m3)
+  mass 55 g
+  color "#6b4a34"
+  sketch plan on xy { body = rect(60 mm, 60 mm, corner: 4 mm) - circle(d: 57 mm) }
+  body = extrude(plan, 15 mm)
+  sketch strut_plan on xy { arms = (rect(58 mm, 3 mm) + rect(3 mm, 58 mm) + circle(d: 24 mm)) }
+  arms = extrude(strut_plan, 3 mm)
+  sketch hub_plan on xy(2 mm) { hub = circle(d: 23 mm) }
+  hub = extrude(hub_plan, 11 mm)
+  sketch blade_plan on xy(6 mm) { blades = repeat(circle(d: 15.4 mm), at: [[18.60 mm, 0.00 mm], [11.60 mm, 14.54 mm], [-4.14 mm, 18.13 mm], [-16.76 mm, 8.07 mm], [-16.76 mm, -8.07 mm], [-4.14 mm, -18.13 mm], [11.60 mm, -14.54 mm]]) }
+  blades = extrude(blade_plan, 2.5 mm)
+  holes = hole(body.end, at: grid(center: [0, 0], count: [2, 2], step: [50 mm, 50 mm]), d: 4.3 mm)
+  color body "#d9cbb4"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame nuts = axis(holes, at: body.end)
+}

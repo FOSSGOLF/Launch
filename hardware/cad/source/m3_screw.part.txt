@@ -1,0 +1,18 @@
+partdown 3
+part "Pan head screw" {
+  bought
+  designation "M{d:mm} x {length:mm} pan head screw, Phillips"
+  material "Carbon steel" (density: 7850 kg/m3)
+  color "#2b2d31"
+  // From the HanTof kit: M2 x 6 to 12, M2.5 x 6 to 16 and M3 x 8 to 20 mm, 25 of each.
+  param length = 12 mm in 5..50 mm "Length"
+  param d = 3 mm in 2..3 mm "Diameter"
+  // Drawn without its thread. The head sits on the origin. rough: The seller gives no head size, so this is the usual size for such screws.
+  sketch plan on xy { shank = circle(d: 0.82 * d) }
+  shank = extrude(plan, length, down: true)
+  sketch head_plan on xy { head = circle(d: 1.9 * d) }
+  head = extrude(head_plan, 0.8 * d)
+  sketch cross_plan on head.end { key = rect(1.1 * d, 0.24 * d) + rect(0.24 * d, 1.1 * d) }
+  key = cut(cross_plan, depth: 0.4 * d)
+  frame under_head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

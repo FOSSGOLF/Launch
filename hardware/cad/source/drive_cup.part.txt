@@ -1,0 +1,24 @@
+partdown 3
+part "Drive cup (black carbon nylon)" {
+  material "PA6-CF" (density: 1170 kg/m3)
+  made by print(walls: 6, infill: 100)
+  color "#1e1f22"
+  // Sits on the neck of the rod coupler above the tower. The arm of the servo drops into its slot, so the servo turns the rod but carries no weight.
+  param arm_wide = 5.6 mm in 4..7 mm "Width of the servo arm near its center. Measure yours"
+  sketch plan on xy { s = circle(d: 18 mm) }
+  body = extrude(plan, 10.2 mm)
+  // Only this narrow ring touches the tower, so it turns easily. A little grease goes under it.
+  sketch relief_plan on xy { s = circle(d: 20 mm) - circle(d: 12 mm) }
+  relief = cut(relief_plan, depth: 0.8 mm, from: -0.8 mm)
+  sketch socket_plan on xy { s = circle(d: 8.1 mm) - rect(12 mm, 4 mm, center: [0, 4.9 mm]) - rect(12 mm, 4 mm, center: [0, -4.9 mm]) }
+  socket = cut(socket_plan, depth: 3.3 mm, from: -3.3 mm)
+  sketch room_plan on xy(10.2 mm) { s = circle(d: 8.6 mm) + rect(arm_wide + 0.4 mm, 20 mm) }
+  room = cut(room_plan, depth: 4.3 mm)
+  // A flat M3 x 10 screw holds the cup on the neck. Its head sits level with this floor.
+  screw_hole = hole(place(origin: [0, 0, 5.9 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [0, 0], d: 3.4 mm, countersink_d: 6.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_head = place(origin: [0, 0, 5.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  // The tip of the servo's gear ends here.
+  frame arm_seat = place(origin: [0, 0, 8.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

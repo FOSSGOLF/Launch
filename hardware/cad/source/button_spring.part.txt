@@ -1,0 +1,10 @@
+partdown 3
+part "Button spring" {
+  bought
+  designation "Soft open-cell foam, 6 mm thick, cut to 9 x 6 mm"
+  material "EVA foam" (density: 60 kg/m3)
+  color "#3b3f46"
+  sketch plan on xy(0.05 mm) { pad = rect(9 mm, 6 mm) }
+  pad = extrude(plan, 6.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

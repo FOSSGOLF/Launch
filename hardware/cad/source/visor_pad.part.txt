@@ -1,0 +1,15 @@
+partdown 3
+part "Visor brake pad (white TPU 95A)" {
+  material "TPU 95A" (density: 1210 kg/m3)
+  made by print(walls: 3, infill: 100)
+  color "#f2f1ec"
+
+  // Presses on the round end of the visor's arm, so the visor stays at any angle. The thin web in the middle is the spring.
+  // Two are the same. They go into the screen frame from behind, before the plate behind the screen is screwed on.
+  // rough: By a hand sum with a guessed friction, two pads hold about 2.5 times the weight of the visor. Too loose: print them with a larger grip. Too stiff: a smaller one.
+  param grip = 0.5 mm in 0..1 mm "How much the pad is squeezed"
+  sketch side on yz(86.9 mm) { s = polygon([[6.754 mm - grip, 223.592 mm], [7.003 mm - grip, 224.000 mm], [7.200 mm - grip, 224.436 mm], [7.342 mm - grip, 224.893 mm], [7.425 mm - grip, 225.364 mm], [7.450 mm - grip, 225.842 mm], [7.415 mm - grip, 226.319 mm], [7.321 mm - grip, 226.788 mm], [7.170 mm - grip, 227.242 mm], [8.3 mm, 228.2 mm], [10.2 mm, 228.2 mm], [10.2 mm, 229.1 mm], [11 mm, 229.1 mm], [11 mm, 226.7 mm], [14.3 mm, 226.7 mm], [14.3 mm, 229.1 mm], [15.15 mm, 229.1 mm], [15.15 mm, 222.1 mm], [14.3 mm, 222.1 mm], [14.3 mm, 224.7 mm], [11 mm, 224.7 mm], [11 mm, 222.1 mm], [10.2 mm, 222.1 mm], [10.2 mm, 222.9 mm], [7.6 mm, 222.9 mm]]) }
+  pad = extrude(side, 5 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [86.9 mm, 11 mm, 225.8 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

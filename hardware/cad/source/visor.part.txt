@@ -1,0 +1,42 @@
+partdown 3
+part "Flip-up visor (white ASA)" {
+  material "ASA"
+  made by print(walls: 6, infill: 100)
+  color "#f2f1ec"
+
+  // Closed, it snaps shut over the screen. Flipped up, it stays at any angle up to 106 degrees, because two soft pads brake the round ends of its arms.
+  // why: The user wants the hinge stiff, so that the visor holds at any angle.
+  // why: The user wants it simple and cheap, and may break one and print another. So nothing is made extra strong, and it comes off without tools.
+  // Drawn closed. It turns on the tips of two M3 x 18 flat screws, which stay in the screen frame.
+  // rough: The force of the snap is a sum on a drawing. Nothing has been printed.
+  let half = 92.2 mm
+
+  sketch side on yz(-half) { s = polygon([[-4.100 mm, 219.899 mm], [-1.100 mm, 220.759 mm], [-1.100 mm, 105.000 mm], [-4.100 mm, 105.000 mm]]) }
+  plate = extrude(side, 2 * half)
+  sketch corners_plan on xz(10 mm) { s = polygon([[-half - 1 mm, 104 mm], [-half + 6 mm, 104 mm], [-half + 6 mm, 105 mm], [-half, 111 mm], [-half - 1 mm, 111 mm]]) + polygon([[half + 1 mm, 104 mm], [half - 6 mm, 104 mm], [half - 6 mm, 105 mm], [half, 111 mm], [half + 1 mm, 111 mm]]) }
+  corners = cut(corners_plan, depth: 20 mm)
+  // To lift it with a fingertip.
+  sketch tab_plan on xz(4.1 mm) { s = polygon([[-13 mm, 100.6 mm], [13 mm, 100.6 mm], [13 mm, 106 mm], [-13 mm, 106 mm]], corner: [3 mm, 3 mm, 0 mm, 0 mm]) }
+  tab = extrude(tab_plan, 1.6 mm, down: true)
+
+  // Two arms at the edges. Squeezed together a little, they come off the screw tips, and the visor is off.
+  sketch arm_slits_plan on xz(10 mm) { s = repeat(rect(2.1 mm, 50 mm, center: [0, 210.8 mm], corner: 1 mm), at: [[-85.55 mm, 0], [85.55 mm, 0]]) }
+  arm_slits = cut(arm_slits_plan, depth: 20 mm)
+  sketch arm_plan on yz(86.6 mm) { s = polygon([[-4.100 mm, 181.800 mm], [-4.100 mm, 223.470 mm], [0.913 mm, 228.487 mm], [1.700 mm, 229.091 mm], [2.616 mm, 229.471 mm], [3.600 mm, 229.600 mm], [4.584 mm, 229.471 mm], [5.500 mm, 229.091 mm], [6.287 mm, 228.487 mm], [6.891 mm, 227.700 mm], [7.271 mm, 226.784 mm], [7.400 mm, 225.800 mm], [7.271 mm, 224.816 mm], [6.891 mm, 223.900 mm], [6.287 mm, 223.113 mm], [1.000 mm, 221.400 mm], [-0.500 mm, 219.900 mm], [-0.500 mm, 181.800 mm]]) }
+  arm = extrude(arm_plan, half - 86.6 mm)
+  arms = repeat(arm, at: [[0, 0, 0], [-half - 86.6 mm, 0, 0]])
+  pin_holes = hole(place(origin: [-100 mm, 3.6 mm, 225.8 mm], z: [-1, 0, 0], x: [0, 1, 0]), at: [[0, 0]], d: 3.3 mm, depth: 200 mm)
+
+  // Low strips keep the plate off the glass.
+  sketch strips_plan on xz(1.2 mm) { s = polygon([[-84.000 mm, 115.600 mm], [84.000 mm, 115.600 mm], [84.000 mm, 117.400 mm], [-84.000 mm, 117.400 mm]]) + polygon([[85.500 mm, 117.400 mm], [87.500 mm, 117.400 mm], [87.500 mm, 180.000 mm], [85.500 mm, 180.000 mm]]) + polygon([[-87.500 mm, 117.400 mm], [-85.500 mm, 117.400 mm], [-85.500 mm, 180.000 mm], [-87.500 mm, 180.000 mm]]) }
+  strips = extrude(strips_plan, 1.2 mm, down: true)
+
+  // The snap. The hook stands on a thin bar between two slits, which bends up as the hook goes in.
+  sketch slits_plan on xz(10 mm) { s = rect(56 mm, 1 mm, center: [0, 110.2 mm], corner: 0.4 mm) + rect(56 mm, 1.3 mm, center: [0, 114.15 mm], corner: 0.4 mm) }
+  slits = cut(slits_plan, depth: 20 mm)
+  sketch hook_plan on yz(-4 mm) { s = polygon([[-1.200 mm, 113.500 mm], [4.300 mm, 113.500 mm], [4.300 mm, 111.200 mm], [3.050 mm, 109.700 mm], [2.750 mm, 109.700 mm], [1.200 mm, 110.750 mm], [-1.200 mm, 110.750 mm]]) }
+  hook = extrude(hook_plan, 8 mm)
+  frame hinge = place(origin: [0, 3.6 mm, 225.8 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, -4.1 mm, 170 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

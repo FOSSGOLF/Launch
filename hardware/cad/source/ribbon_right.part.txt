@@ -1,0 +1,21 @@
+partdown 3
+part "Right camera ribbon" {
+  bought
+  designation "Raspberry Pi 5 camera cable, 22 to 15 pin, 500 mm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 3 g
+  color "#e8e2cf"
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch rise_plan on yz(149.5 mm) { sheet = stroke([[38.55 mm, 200.15 mm], [39.85 mm, 195.1 mm], [46.45 mm, 192.6 mm], [46.45 mm, 185 mm]], width: 0.5 mm) }
+  rise = extrude(rise_plan, 16 mm)
+  sketch band_plan on xz(-46.2 mm) { band = rect(71.9 mm, 16 mm, center: [129.55 mm, 187.2 mm]) + rect(16 mm, 73.3 mm, center: [101.6 mm, 148.65 mm]) }
+  band = extrude(band_plan, 0.5 mm, down: true)
+  sketch drop_plan on yz(93.6 mm) { sheet = stroke([[46.45 mm, 112.2 mm], [46.45 mm, 110 mm], [38.7 mm, 99 mm], [38.7 mm, 93.6 mm]], width: 0.5 mm) }
+  drop = extrude(drop_plan, 16 mm)
+  sketch slant_plan on xz(-38.45 mm) { sheet = polygon([[93.6 mm, 94 mm], [109.6 mm, 94 mm], [118.5 mm, 58.75 mm], [102.5 mm, 58.75 mm]]) }
+  slant = extrude(slant_plan, 0.5 mm, down: true)
+  sketch plug_plan on yz(102.5 mm) { sheet = stroke([[38.95 mm, 59 mm], [27.2 mm, 59 mm]], width: 0.5 mm) }
+  plug = extrude(plug_plan, 16 mm)
+  
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,20 @@
+partdown 3
+part "Air vent cap (white TPU 95A)" {
+  material "TPU 95A" (density: 1210 kg/m3)
+  made by print(walls: 3, infill: 100)
+  color "#f3f2ec"
+
+  // Goes into the vent behind the Raspberry Pi's fan, from the outside, and holds the dust mesh. No glue, no screw. Pry it out at the notch below it to wash the mesh.
+  // If the cap is loose or won't go in, change its width a little and print it again.
+  param width = 41 mm in 40.2..41.6 mm "Width over the ribs. The square hole for it is 40.6 mm"
+  // The bars are thinner than the rim, so the air spreads out over the whole mesh behind them. The solid corners close the screw holes of the filter.
+  // Eight flat ribs on the sides grip the hole. The rest has 0.2 mm of room, so it goes in by hand.
+  sketch cap_plan on xy { s = rect(40.2 mm, 40.2 mm, corner: 2.4 mm) + rect(width, 4 mm, center: [0, 10 mm]) + rect(width, 4 mm, center: [0, -10 mm]) + rect(4 mm, width, center: [10 mm, 0]) + rect(4 mm, width, center: [-10 mm, 0]) - rect(33.6 mm, 33.6 mm, corner: 10 mm) }
+  cap = extrude(cap_plan, 2.4 mm)
+  sketch bar_plan on xy { s = rect(35 mm, 35 mm, corner: 10 mm) - (rect(33.6 mm, 33.6 mm, corner: 10 mm) - rect(1.6 mm, 36 mm, center: [-14.5 mm, 0]) - rect(1.6 mm, 36 mm, center: [-8.7 mm, 0]) - rect(1.6 mm, 36 mm, center: [-2.9 mm, 0]) - rect(1.6 mm, 36 mm, center: [2.9 mm, 0]) - rect(1.6 mm, 36 mm, center: [8.7 mm, 0]) - rect(1.6 mm, 36 mm, center: [14.5 mm, 0]) - rect(36 mm, 1.6 mm, center: [0, 5.8 mm]) - rect(36 mm, 1.6 mm, center: [0, -5.8 mm])) }
+  bars = extrude(bar_plan, 1.4 mm)
+  front_rim = chamfer(edges(cap.start, cap.sides, convex), 0.4 mm)
+  // The origin is on the outside.
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

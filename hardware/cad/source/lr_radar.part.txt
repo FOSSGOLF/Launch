@@ -1,0 +1,13 @@
+partdown 3
+part "Long-range radar" {
+  bought
+  designation "10.5 GHz custom radar, v0.2 small, 210 x 130 mm"
+  material "FR4 and copper" (density: 1420 kg/m3)
+  color "#2f7d4f"
+  // The shape comes straight from radar_v0p2_small.step, with its 12 mm standoffs, plugs and room for the cables.
+  // rough: The weight is a guess from its sizes. Nothing has been built or measured yet.
+  body = import("radar_v0p2_small.step")
+  threads = hole(place(origin: [0, 0, -12.83 mm], z: [0, 0, -1], x: [1, 0, 0]), at: [[-85.6 mm, -60 mm], [100 mm, -60 mm], [-100 mm, 60 mm], [100 mm, 60 mm]], d: 2.15 mm, depth: 7 mm)
+  // 2 mm of cover and 4.2 mm of air are in front of it.
+  frame case = place(origin: [0, -172.5 mm, 23.2 mm], z: [0, 1, 0], x: [0, 0, -1])
+}

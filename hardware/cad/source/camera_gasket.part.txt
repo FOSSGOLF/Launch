@@ -1,0 +1,25 @@
+partdown 3
+part "Camera gasket (white TPU 95A)" {
+  material "TPU 95A" (density: 1210 kg/m3)
+  made by print(walls: 2, infill: 100)
+  color "#f3f2ec"
+
+  // Lies round the front of the camera face, on its wide edge. Its thin slanted lip bends flat against the inside of the case front when the camera screws go in, and keeps dust out.
+  // why: TPU hardly squeezes, so a solid ring would push too hard. The lip only has to bend about 0.5 mm.
+  // One shape fits both cameras. In the unit it is drawn with the lip bent flat. The print file has the lip standing 1.1 mm up.
+  // Black foam with a sticky back, 1.5 mm thick, also fits in its place.
+  param lip_up = 1.1 mm in 0.5..1.6 mm "Height of the lip above its base, as printed"
+  sketch base_plan on xz(-2.9 mm) { outside = polygon([[112.92 mm, 193.85 mm], [200.28 mm, 193.85 mm], [163.50 mm, 237.40 mm], [149.70 mm, 237.40 mm]], corner: [11.95 mm, 11.95 mm, 12.50 mm, 12.50 mm])
+    inside = polygon([[116.05 mm, 195.60 mm], [197.15 mm, 195.60 mm], [162.30 mm, 235.10 mm], [150.90 mm, 235.10 mm]], corner: [10.20 mm, 10.20 mm, 10.20 mm, 10.20 mm])
+    ring = outside - inside }
+  base = extrude(base_plan, 0.6 mm, down: true)
+  sketch lip_low on xz(-3 mm) { outside = polygon([[114.17 mm, 194.75 mm], [199.03 mm, 194.75 mm], [162.69 mm, 235.95 mm], [150.51 mm, 235.95 mm]], corner: [11.05 mm, 11.05 mm, 11.05 mm, 11.05 mm])
+    inside = polygon([[115.50 mm, 195.35 mm], [197.70 mm, 195.35 mm], [162.42 mm, 235.35 mm], [150.78 mm, 235.35 mm]], corner: [10.45 mm, 10.45 mm, 10.45 mm, 10.45 mm])
+    ring = outside - inside }
+  sketch lip_high on xz(lip_up - 2.9 mm) { outside = polygon([[112.17 mm, 193.85 mm], [201.03 mm, 193.85 mm], [163.09 mm, 236.85 mm], [150.11 mm, 236.85 mm]], corner: [11.95 mm, 11.95 mm, 11.95 mm, 11.95 mm])
+    inside = polygon([[113.50 mm, 194.45 mm], [199.70 mm, 194.45 mm], [162.82 mm, 236.25 mm], [150.38 mm, 236.25 mm]], corner: [11.35 mm, 11.35 mm, 11.35 mm, 11.35 mm])
+    ring = outside - inside }
+  lip = loft([lip_low, lip_high])
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(base.end, at: [157 mm, 207.5 mm])
+}

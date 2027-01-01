@@ -1,0 +1,11 @@
+partdown 3
+part "Battery foam" {
+  bought
+  designation "Soft foam tape, 10 mm wide, 3 mm thick, 60 mm piece"
+  material "EVA foam" (density: 120 kg/m3)
+  color "#3b3f46"
+  // On the inside of the cover, drawn pressed to 2.2 mm. It stops rattles, and lifts the cover a little when the latch lets go.
+  sketch plan on xy(-0.05 mm) { strip = rect(10 mm, 60 mm) }
+  strip = extrude(plan, 2.2 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

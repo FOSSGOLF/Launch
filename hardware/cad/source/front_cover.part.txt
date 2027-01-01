@@ -1,0 +1,28 @@
+partdown 3
+part "Front cover (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 100, layer: 0.15 mm)
+  color "#f2f1ec"
+
+  // For later, if the screen comes out. It slides into the same grooves from the top, and the same two screws lock it.
+  // All plastic, because the radar looks through it.
+  sketch face_plan on xz(-0.3 mm) { s = polygon([[-109.5 mm, 97 mm], [109.5 mm, 97 mm], [109.5 mm, 249.6 mm], [-109.5 mm, 249.6 mm]], corner: [0 mm, 0 mm, 3 mm, 3 mm]) }
+  face = extrude(face_plan, 2 mm, down: true)
+  // A rim round the edge, outside the radar, keeps it flat and closes the recess at the top.
+  sketch rim_plan on xz(-2.2 mm) { s = polygon([[-109.5 mm, 97 mm], [109.5 mm, 97 mm], [109.5 mm, 249.6 mm], [-109.5 mm, 249.6 mm]], corner: [0 mm, 0 mm, 3 mm, 3 mm]) - polygon([[-108 mm, 99.4 mm], [108 mm, 99.4 mm], [108 mm, 247 mm], [-108 mm, 247 mm]]) }
+  rim = extrude(rim_plan, 14 mm, down: true)
+  sketch cable_room_plan on xz(-10 mm) { s = polygon([[-92 mm, 96 mm], [-48 mm, 96 mm], [-48 mm, 99.5 mm], [-92 mm, 99.5 mm]]) }
+  cable_room = cut(cable_room_plan, depth: 7.2 mm)
+  sketch runner_right_plan on xz(-3.6 mm) { s = polygon([[109.4 mm, 97 mm], [113.2 mm, 97 mm], [113.2 mm, 249.6 mm], [109.4 mm, 249.6 mm]]) }
+  runner_right = extrude(runner_right_plan, 4.5 mm, down: true)
+  sketch runner_left_plan on xz(-3.6 mm) { s = polygon([[-113.2 mm, 97 mm], [-109.4 mm, 97 mm], [-109.4 mm, 249.6 mm], [-113.2 mm, 249.6 mm]]) }
+  runner_left = extrude(runner_left_plan, 4.5 mm, down: true)
+  sketch lock_holes_plan on xz(-3.3 mm) { s = repeat(circle(d: 3.4 mm), at: [[-112.7 mm, 243 mm], [112.7 mm, 243 mm]]) }
+  lock_holes = cut(lock_holes_plan, depth: 5.2 mm)
+  sketch dent_right_plan on xz(-3.3 mm) { s = polygon([[113.4 mm, 230.3 mm], [112 mm, 232.8 mm], [112 mm, 235.2 mm], [113.4 mm, 237.7 mm]]) }
+  dent_right = cut(dent_right_plan, depth: 5.1 mm)
+  sketch dent_left_plan on xz(-3.3 mm) { s = polygon([[-113.4 mm, 230.3 mm], [-112 mm, 232.8 mm], [-112 mm, 235.2 mm], [-113.4 mm, 237.7 mm]]) }
+  dent_left = cut(dent_left_plan, depth: 5.1 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(face.start, at: [0, 170 mm])
+}

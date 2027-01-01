@@ -1,0 +1,11 @@
+@page{size:letter;margin:12mm 12mm 14mm;@bottom-right{content:counter(page);font:600 9pt Inter}@bottom-left{content:"Foss Launch 1.6 build steps, Dec 31, 2026";font:500 9pt Inter;color:#4c5961}}
+:root{color-scheme:light;--bg:#fff;--line:#10161b;--soft:#33434e}
+body.pr{font-size:9.6pt;line-height:1.38;background:#fff}.pr .band{padding:0;max-width:none;margin:0}
+.pr h1{font-size:34pt}.pr h2{font-size:18pt;margin:0 0 4pt}.pr h3{font-size:12.5pt}.pr p{margin:0 0 5pt}
+.pr header{display:block;margin:0;padding:0 0 4mm}.pr .ht{padding:12mm 12mm 0;max-width:none}.pr .ht p{font-size:12pt}.pr .ht .state{font-size:10.5pt}.pr .go,.pr dialog,.pr #bar,.pr #reset,.pr footer p:last-child{display:none}
+.pr #chapters,.pr #before,.pr #wires,.pr #after{break-before:page}.pr main>section.band{margin-top:7mm}.pr .toc{grid-template-columns:repeat(4,1fr);gap:8pt;margin-top:10pt}.pr .toc b{font-size:10pt}.pr .toc span{font-size:8.5pt}
+.pr section>h2{break-after:avoid}.pr .step{grid-template-columns:92mm minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:7mm;row-gap:3mm;padding:3.2mm 0;border-top:1.2pt solid #10161b;break-inside:avoid}.pr .step figure{grid-row:1/3;margin:0;align-self:start}.pr .step h3{font-size:12.5pt;gap:7pt}.pr .no{font-size:26pt}
+.pr .parts{padding:3pt 8pt;margin-bottom:6pt;font-size:8.8pt;border-width:1pt}.pr .parts li{padding:1.5pt 0}.pr .sc{gap:5pt}.pr .do li{margin-bottom:3pt;padding-left:11pt}.pr .do li::before{width:4.5pt;height:4.5pt}.pr .warn{padding:4pt 8pt;border-width:1pt;background:#fff1c2}.pr .both{padding:1pt 7pt;margin-bottom:5pt}
+.pr .cards{grid-template-columns:1fr 1fr;gap:12pt 18pt;margin-top:10pt}.pr .tools{grid-template-columns:1fr 1fr}.pr .tools li{padding:5pt 0;border-top-width:1pt}.pr .tools span,.pr .kits li{font-size:9pt}.pr .fin{grid-template-columns:1fr 1fr;margin:0;gap:4mm}
+.pr .two{grid-template-columns:105mm 1fr;gap:7mm}.pr .pins{font-size:8pt}.pr .pins td{height:19pt;padding:2pt 5pt}.pr .pins .p{width:22pt;padding:0}.pr .pins caption,.pr .conns .cap{font-size:12.5pt}.pr .key span{font-size:8.5pt;padding:2pt 7pt}.pr .conns div{grid-template-columns:56pt 1fr;gap:6pt;padding:4pt 0;border-top-width:1pt}.pr .conns dd span{font-size:8.6pt}
+.pr footer{border-top:1pt solid #10161b;padding-top:4pt!important;margin-top:8mm!important}

@@ -1,0 +1,22 @@
+partdown 3
+part "Battery to Pi power lead" {
+  bought
+  designation "5.5 x 2.1 mm male to male lead, 18 AWG, a right-angle plug at each end"
+  material "Cable" (density: 1600 kg/m3)
+  mass 34 g
+  color "#d9372c"
+  // About 9 to 12.6 V, straight from the battery. The center pin is plus.
+  // rough: Plugs drawn from the seller's picture: 18 mm high, 31.5 mm long.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  plug_1 = tube(along: [[22.05 mm, 34.8 mm, 75.6 mm], [40 mm, 34.8 mm, 75.6 mm]], d: 10 mm)
+  plug_2 = tube(along: [[36 mm, 34.8 mm, 75.6 mm], [36 mm, 45.8 mm, 99.2 mm]], d: 9 mm)
+  plug_3 = tube(along: [[139.7 mm, 41.4 mm, 22 mm], [139.7 mm, 41.4 mm, 4.2 mm]], d: 10 mm)
+  plug_4 = tube(along: [[139.7 mm, 41.4 mm, 8.6 mm], [133 mm, 16.3 mm, 8.6 mm]], d: 9 mm)
+  cable_1 = tube(along: [[36 mm, 45.37 mm, 98.29 mm], [36.28 mm, 46.55 mm, 101.45 mm], [36.87 mm, 46.89 mm, 103.4 mm], [37.78 mm, 46.98 mm, 105.25 mm], [39.01 mm, 46.92 mm, 106.9 mm], [40.53 mm, 46.88 mm, 108.29 mm], [42.27 mm, 46.86 mm, 109.4 mm], [44.18 mm, 46.9 mm, 110.19 mm], [48.23 mm, 47.25 mm, 110.85 mm], [54.38 mm, 48.06 mm, 111.11 mm], [60.56 mm, 48.57 mm, 111.23 mm], [66.73 mm, 48.74 mm, 110.66 mm], [70.75 mm, 48.69 mm, 109.73 mm], [76.5 mm, 48.42 mm, 107.43 mm], [81.8 mm, 48.01 mm, 104.25 mm], [86.71 mm, 47.56 mm, 100.47 mm], [94.55 mm, 46.88 mm, 93.76 mm], [99.48 mm, 46.56 mm, 90.02 mm], [104.62 mm, 45.96 mm, 86.59 mm], [109.84 mm, 44.66 mm, 83.5 mm], [113.16 mm, 43.09 mm, 81.62 mm], [114.65 mm, 41.93 mm, 80.75 mm], [115.92 mm, 40.52 mm, 79.94 mm], [118.17 mm, 37.26 mm, 78.74 mm], [120.81 mm, 34.14 mm, 78.16 mm], [124.19 mm, 31.76 mm, 77.99 mm], [127.87 mm, 29.91 mm, 77.65 mm], [129.64 mm, 28.98 mm, 77.13 mm], [131.26 mm, 27.99 mm, 76.3 mm], [132.68 mm, 26.97 mm, 75.19 mm], [133.84 mm, 25.94 mm, 73.83 mm], [134.71 mm, 24.9 mm, 72.27 mm], [135.25 mm, 23.9 mm, 70.54 mm], [135.48 mm, 22.96 mm, 68.72 mm], [135.38 mm, 22.1 mm, 66.83 mm], [133.81 mm, 20.05 mm, 61.19 mm], [127.22 mm, 15 mm, 44.5 mm], [125.31 mm, 13.38 mm, 38.82 mm], [124.83 mm, 12.79 mm, 36.89 mm], [124.36 mm, 11.46 mm, 32.99 mm], [124.42 mm, 10.09 mm, 29.09 mm], [124.7 mm, 9.43 mm, 27.14 mm], [125.57 mm, 8.26 mm, 23.26 mm], [126.69 mm, 7.51 mm, 19.35 mm], [127.38 mm, 7.5 mm, 17.39 mm], [128.16 mm, 7.81 mm, 15.5 mm], [128.99 mm, 8.45 mm, 13.72 mm], [129.85 mm, 9.42 mm, 12.12 mm], [130.71 mm, 10.7 mm, 10.74 mm], [131.52 mm, 12.26 mm, 9.67 mm], [132.27 mm, 14.05 mm, 8.96 mm], [133.26 mm, 17.27 mm, 8.6 mm]], d: 4.2 mm, bend: 8.4 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color plug_4 "#23262a"
+  color cable_1 "#d9372c"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

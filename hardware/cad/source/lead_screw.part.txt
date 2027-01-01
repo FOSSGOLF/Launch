@@ -1,0 +1,13 @@
+partdown 3
+part "Lead screw" {
+  bought
+  designation "M8 x 1.25 fully threaded stud, 80 mm long, stainless, used uncut"
+  material "304 stainless"
+  color "#b4b9bf"
+  // One turn moves the foot 1.25 mm.
+  // rough: Drawn without its thread.
+  sketch plan on xy { rod = circle(d: 8 mm) }
+  rod = extrude(plan, 80 mm, down: true)
+  end_edge = chamfer(edges(rod.end), 1 mm)
+  frame top = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

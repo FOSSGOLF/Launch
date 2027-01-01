@@ -1,0 +1,9 @@
+*.step binary
+*.stl binary
+*.3mf binary
+*.pdf binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.kicad_pcb linguist-generated
+*.step.txt linguist-generated -diff

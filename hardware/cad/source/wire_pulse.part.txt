@@ -1,0 +1,26 @@
+partdown 3
+part "Pulse driver cable" {
+  bought
+  designation "JST PH 3-pin cable with female sockets, 20 cm, Adafruit 3894"
+  material "Cable" (density: 1600 kg/m3)
+  mass 3 g
+  color "#7a5230"
+  // 3.3 V, ground (pin 25) and signal (pin 26). Its red wire ends in the 3.3 V connector.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(10 mm) { body = rect(6.8 mm, 5 mm, center: [110.4 mm, 12.5 mm]) }
+  plug_1 = extrude(plug_1_plan, 7.4 mm)
+  sketch plug_2_plan on xy(65.9 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_2 = extrude(plug_2_plan, 2.5 mm)
+  sketch plug_3_plan on xy(65.9 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_3 = extrude(plug_3_plan, 2.5 mm)
+  cable_1 = tube(along: [[110.4 mm, 12.5 mm, 10.1 mm], [110.4 mm, 12.5 mm, 7.4 mm], [101.13 mm, 38.89 mm, 11.43 mm], [103.51 mm, 40.92 mm, 17.52 mm], [98.68 mm, 41.02 mm, 34.5 mm], [96.4 mm, 41.2 mm, 38.6 mm], [94 mm, 42 mm, 41.5 mm]], d: 2.2 mm, bend: 2.2 mm)
+  cable_2 = tube(along: [[94 mm, 42 mm, 41.5 mm], [91 mm, 40.4 mm, 43.2 mm], [87.4 mm, 37.4 mm, 44.3 mm], [84.49 mm, 37.07 mm, 45 mm], [80.16 mm, 37.62 mm, 45.95 mm], [76.29 mm, 40.14 mm, 48.13 mm], [72.94 mm, 40.36 mm, 52.12 mm], [71.97 mm, 40.32 mm, 61.93 mm], [71.13 mm, 41.81 mm, 64.76 mm], [70.18 mm, 43.6 mm, 66.13 mm], [67 mm, 43.9 mm, 67.15 mm], [67 mm, 40.9 mm, 67.15 mm]], d: 2 mm, bend: 1.8 mm)
+  cable_3 = tube(along: [[94 mm, 42 mm, 41.5 mm], [91.4 mm, 43.2 mm, 42.4 mm], [86.4 mm, 44.8 mm, 42.4 mm], [85.8 mm, 44.5 mm, 39.2 mm], [85.8 mm, 44.5 mm, 36.6 mm]], d: 1.4 mm, bend: 1.6 mm)
+  color plug_1 "#eceae2"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color cable_1 "#7a5230"
+  color cable_2 "#7a5230"
+  color cable_3 "#7a5230"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

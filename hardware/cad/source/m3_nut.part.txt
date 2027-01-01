@@ -1,0 +1,13 @@
+partdown 3
+part "Nut" {
+  bought
+  designation "M{d:mm} nut"
+  material "Carbon steel" (density: 7850 kg/m3)
+  color "#2b2d31"
+  param d = 3 mm in 2..3 mm "Thread"
+  let r = (d + 2.5 mm) * 0.5774
+  sketch plan on xy { hex = polygon([[r, 0], [0.5 * r, 0.866 * r], [-0.5 * r, 0.866 * r], [-r, 0], [-0.5 * r, -0.866 * r], [0.5 * r, -0.866 * r]]) }
+  body = extrude(plan, 0.8 * d)
+  bore = hole(body.top, at: [0, 0], d: 0.9 * d)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,30 @@
+partdown 3
+part "Limit switch" {
+  bought
+  designation "Red mechanical endstop, 39 x 16 mm, YFUSET 20-pack, with its 70 cm cable"
+  material "FR4" (density: 1850 kg/m3)
+  mass 5 g
+  color "#a3262a"
+  // The plug is at y = 0. The lever stands out over the long side at x = 0.
+  // rough: 39 x 16 mm is from the seller's size picture. The holes, switch, lever and plug are scaled from the same picture, to about 0.3 mm. How far the lever moves before it clicks is not known. Test it by hand.
+  sketch plan on xy { board = polygon([[0, 0], [16 mm, 0], [16 mm, 39 mm], [0, 39 mm]]) }
+  board = extrude(plan, 1.6 mm)
+  sketch body_plan on board.top { body = polygon([[0, 20.5 mm], [6.5 mm, 20.5 mm], [6.5 mm, 33.7 mm], [0, 33.7 mm]]) }
+  body = extrude(body_plan, 5.8 mm)
+  sketch lever_plan on xy(2.5 mm) { lever = polygon([[0.4 mm, 21.9 mm], [0.4 mm, 23 mm], [-6.05 mm, 35.4 mm], [-5.35 mm, 36.7 mm], [-5.65 mm, 36.9 mm], [-6.45 mm, 35.4 mm], [-0.1 mm, 22 mm]]) }
+  lever = extrude(lever_plan, 4 mm)
+  sketch legs_plan on board.top { legs = repeat(rect(4.4 mm, 1.6 mm), at: [[8.6 mm, 21.6 mm], [8.6 mm, 26.7 mm], [8.6 mm, 31.8 mm]]) }
+  legs = extrude(legs_plan, 1.5 mm)
+  sketch plug_plan on board.top { plug = polygon([[1.4 mm, 3.7 mm], [14.3 mm, 3.7 mm], [14.3 mm, 11.2 mm], [1.4 mm, 11.2 mm]]) }
+  plug = extrude(plug_plan, 6 mm)
+  holes = hole(board.top, at: [[2.5 mm, 17 mm], [2.5 mm, 36.2 mm]], d: 3.4 mm)
+  end_holes = hole(board.top, at: [[2.25 mm, 2 mm], [13 mm, 2 mm]], d: 3.4 mm)
+  color body "#23262a"
+  color lever "#c9ccd1"
+  color legs "#c9ccd1"
+  color plug "#eceae2"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // why: M2.5 screws. The head of an M3 screw would touch the switch.
+  frame screw_heads = axis(holes, at: board.top)
+  frame screw_backs = axis(holes, at: board.bottom)
+}

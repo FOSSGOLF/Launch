@@ -1,0 +1,17 @@
+partdown 3
+part "Thrust bearing" {
+  bought
+  designation "F8-16M thrust ball bearing, 8 x 16 x 5 mm, from the 4-pack"
+  material "1018 steel"
+  mass 4 g
+  color "#c3c7cc"
+  // Two washers with a ring of balls between them. It carries the weight, so the servo only turns.
+  sketch plan on xy { ring = circle(d: 16 mm) - circle(d: 8.1 mm) }
+  low_washer = extrude(plan, 1.7 mm)
+  sketch cage_plan on xy(1.6 mm) { cage = circle(d: 14.6 mm) - circle(d: 9.4 mm) }
+  cage = extrude(cage_plan, 1.8 mm)
+  sketch top_plan on xy(3.3 mm) { ring = circle(d: 16 mm) - circle(d: 8.1 mm) }
+  top_washer = extrude(top_plan, 1.7 mm)
+  color cage "#c9a24a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

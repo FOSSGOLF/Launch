@@ -1,0 +1,45 @@
+partdown 3
+part "Leveling leg (black carbon nylon)" {
+  material "PA6-CF" (density: 1170 kg/m3)
+  made by print(walls: 5, infill: 50)
+  color "#1e1f22"
+
+  // The foot is the end of the leg itself, so nothing is wider than the leg. All the way up it is level with the bottom of the case, and the uncut 80 mm lead screw ends in there.
+  // Heights are measured from the lowest point of the foot, with its sole on.
+  param length = 78 mm "Length, with the sole"
+  param side = 29 mm "Width of the square leg"
+  param lean = 10 deg in 0..15 deg "How far the case leans back"
+  param nut_low = 57.3 mm "Underside of the brass nut above the bottom"
+  param nut_flats = 13 mm in 12..14 mm "Brass nut across its flats. Measure yours"
+  param nut_high = 7 mm in 6..8 mm "Height of the slot for the nut"
+  // Square, so the leg slides instead of turning with the screw.
+  sketch plan on xy { s = rect(side, side, corner: 3 mm) }
+  leg = extrude(plan, length)
+  // The case leans back, so the bottom is cut at the same angle and sits flat on the ground.
+  let rim = 3.12 mm
+  sketch low_plan on yz(20 mm) { s = polygon([[-20 mm, -8 mm], [20 mm, -8 mm], [20 mm, rim + 20 mm * tan(lean)], [-20 mm, rim - 20 mm * tan(lean)]]) }
+  low_cut = cut(low_plan, depth: 40 mm)
+  // The soft sole lies 2 mm deep in the foot and stands 1 mm out, so the black rim hides most of it.
+  sketch pocket_plan on place(origin: [0, 0, rim], z: [0, sin(lean), -cos(lean)], x: [1, 0, 0]) { s = rect(25 mm, 25 mm, corner: 1.6 mm) }
+  sole_pocket = cut(pocket_plan, depth: 2 mm)
+  frame pocket_floor = place(origin: [0, -2 mm * sin(lean), rim + 2 mm * cos(lean)], z: [0, sin(lean), -cos(lean)], x: [1, 0, 0])
+  peg_holes = hole(pocket_floor, at: [[8.6 mm, 8.6 mm], [-8.6 mm, 8.6 mm], [8.6 mm, -8.6 mm], [-8.6 mm, -8.6 mm]], d: 4 mm, depth: 7.5 mm)
+  // Nothing goes in these four holes now. They are for M3 screws, in case a longer shoe is added later, so the leg never has to be printed again for it.
+  shoe_pilots = hole(place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0]), at: [[9.5 mm, 0 mm], [-9.5 mm, 0 mm], [0 mm, 9.5 mm], [0 mm, -9.5 mm]], d: 2.7 mm, depth: 18 mm)
+  // why: The brass nut sits deep inside, so the rod coupler and its lock nut fit in the leg when it is all the way up. That keeps the motor tower low.
+  coupler_room = hole(leg.top, at: [0, 0], d: 22.8 mm, depth: 10.3 mm)
+  screw_room = hole(leg.top, at: [0, 0], d: 9.5 mm)
+  // The hex nut slides into this slot from the back. The screw then runs through it, so it can't come out, and the slot keeps it from turning. No screws hold it.
+  let half = (nut_flats + 0.3 mm) / 2
+  sketch nut_plan on xy(nut_low + nut_high) { slot = polygon([[0, -half * 1.1547], [half, -half * 0.5774], [half, side], [-half, side], [-half, -half * 0.5774]]) }
+  nut_slot = cut(nut_plan, depth: nut_high)
+  // This screw presses the limit switch when the foot is all the way up.
+  // why: Deep enough for an 18 mm screw, so about 7 mm of it sits in the leg. It is also the stop at the bottom of the travel.
+  stop_pilot = hole(place(origin: [-side / 2, -11 mm, 57.4 mm], z: [-1, 0, 0], x: [0, 1, 0]), at: [0, 0], d: 2.7 mm, depth: 8 mm)
+  frame guide = place(origin: [0, 0, 29.4 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame sole_seat = place(origin: [0, -2 mm * sin(lean), rim + 2 mm * cos(lean)], z: [0, -sin(lean), cos(lean)], x: [0, cos(lean), sin(lean)])
+  frame nut_seat = place(origin: [0, 0, nut_low], z: [0, 0, 1], x: [0, 1, 0])
+  frame stop_screw = place(origin: [-side / 2, -11 mm, 57.4 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  // Prints lying on its front, so the layers run along the leg.
+  frame print_bed = place(origin: [0, -side / 2, 39 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

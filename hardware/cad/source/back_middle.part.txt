@@ -1,0 +1,49 @@
+partdown 3
+part "Middle back cover (white ASA)" {
+  material "ASA"
+  made by print(walls: 6, infill: 100)
+  color "#f2f1ec"
+
+  // Closes the back behind the radar, and holds the edges of the two covers beside it.
+  sketch cover_plan on xz(-51.4 mm) { s = polygon([[-111 mm, 129.7 mm], [111 mm, 129.7 mm], [111 mm, 250 mm], [-111 mm, 250 mm]]) }
+  cover = extrude(cover_plan, 3 mm, down: true)
+  // Its lower edge goes behind the leg bar.
+  sketch tongue_right_plan on xz(-50.1 mm) { s = polygon([[46 mm, 126.7 mm], [108 mm, 126.7 mm], [108 mm, 134.5 mm], [46 mm, 134.5 mm]]) }
+  tongue_right = extrude(tongue_right_plan, 1.18 mm, down: true)
+  sketch tongue_root_right_plan on xz(-51.1 mm) { s = polygon([[46 mm, 129.9 mm], [108 mm, 129.9 mm], [108 mm, 134.5 mm], [46 mm, 134.5 mm]]) }
+  tongue_root_right = extrude(tongue_root_right_plan, 0.4 mm, down: true)
+  sketch tongue_left_plan on xz(-50.1 mm) { s = polygon([[-108 mm, 126.7 mm], [-46 mm, 126.7 mm], [-46 mm, 134.5 mm], [-108 mm, 134.5 mm]]) }
+  tongue_left = extrude(tongue_left_plan, 1.18 mm, down: true)
+  sketch tongue_root_left_plan on xz(-51.1 mm) { s = polygon([[-108 mm, 129.9 mm], [-46 mm, 129.9 mm], [-46 mm, 134.5 mm], [-108 mm, 134.5 mm]]) }
+  tongue_root_left = extrude(tongue_root_left_plan, 0.4 mm, down: true)
+  screw_holes = hole(place(origin: [0, 54.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[84 mm, -168 mm], [-95 mm, -232 mm], [91.5 mm, -232 mm], [0 mm, -215.5 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_seats = axis(screw_holes, at: cover.end)
+  // Three magnets drop into these pockets from the inside, in a triangle. They hold the rear leg folded up. A printed cap with two screws closes the pockets.
+  // why: A skin of 0.6 mm stays in front of them, so the outside is smooth, and each magnet can go in with either side out.
+  sketch magnet_boss_plan on xz(-49.5 mm) { s = slot(from: [0 mm, 201 mm], to: [30 mm, 211 mm], width: 17 mm) + slot(from: [0 mm, 201 mm], to: [-30 mm, 211 mm], width: 17 mm) }
+  magnet_boss = extrude(magnet_boss_plan, 2 mm, down: true)
+  magnet_pockets = hole(place(origin: [0, 49.5 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[0 mm, 201 mm], [-30 mm, 211 mm], [30 mm, 211 mm]], d: 13 mm, depth: 4.3 mm)
+  cap_pilots = hole(place(origin: [0, 49.5 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[-15 mm, 205.8 mm], [15 mm, 205.8 mm]], d: 2.6 mm, depth: 4.2 mm)
+  // A recess for the fingers, to pick the unit up over the top. The other hand side is the slot above the screen. The folded leg covers it, and its round corners can be pulled from here.
+  // why: The step at the front of its roof sits under a ledge of the plate behind it. So the pull goes into that plate and not through the four thin screw posts. The cover goes on tilted: lower edge first, then the top swings in under the ledge.
+  sketch recess_box_plan on yz(-54 mm) { s = polygon([[51.5 mm, 220.05 mm], [39.1 mm, 228.4 mm], [39.1 mm, 239.3 mm], [41 mm, 241.51 mm], [43.1 mm, 241.74 mm], [43.1 mm, 246.2 mm], [51.5 mm, 246.2 mm]]) }
+  recess_box = extrude(recess_box_plan, 108 mm)
+  sketch recess_plan on yz(52 mm) { s = polygon([[55.4 mm, 219.823 mm], [41.1 mm, 229.504 mm], [41.1 mm, 237 mm], [46.3 mm, 241.2 mm], [46.3 mm, 243.2 mm], [53.2 mm, 243.2 mm], [54.4 mm, 244.4 mm], [55.4 mm, 244.4 mm]]) }
+  recess = cut(recess_plan, depth: 104 mm)
+  // A small switch sits on these two posts. It tells the Raspberry Pi when the rear leg is folded, so the front feet move by themselves.
+  sketch switch_posts_plan on xz(-47.2 mm) { s = repeat(circle(d: 6.4 mm), at: [[33.8 mm, 174.5 mm], [53 mm, 174.5 mm]]) }
+  switch_posts = extrude(switch_posts_plan, 4.3 mm, down: true)
+  switch_pilots = hole(place(origin: [0, 47.2 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[33.8 mm, 174.5 mm], [53 mm, 174.5 mm]], d: 2.1 mm, depth: 6.6 mm)
+  // The button of the leg slides in here, under the lever of the switch. The deep walls take the push of the lever, so the button does not tilt and stick.
+  sketch slide_plan on xz(-40.4 mm) { s = polygon([[28.2 mm, 157.4 mm], [40.4 mm, 157.4 mm], [40.4 mm, 164.4 mm], [38.8 mm, 164.4 mm], [38.8 mm, 159.7 mm], [30.6 mm, 159.7 mm], [30.6 mm, 170.4 mm], [28.2 mm, 170.4 mm]]) }
+  slide = extrude(slide_plan, 11.1 mm, down: true)
+  sketch button_hole_plan on xz(-51 mm) { s = polygon([[30.6 mm, 164.6 mm], [36.4 mm, 164.6 mm], [36.4 mm, 170.4 mm], [30.6 mm, 170.4 mm]]) }
+  button_hole = cut(button_hole_plan, depth: 4 mm)
+  frame switch_seat = place(origin: [70 mm, 47.2 mm, 172 mm], z: [0, -1, 0], x: [0, 0, 1])
+  frame button_seat = place(origin: [35.4 mm, 51.4 mm, 167.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame magnet_seat_one = place(origin: [0 mm, 54.4 mm, 201 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame magnet_seat_two = place(origin: [-30 mm, 54.4 mm, 211 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame magnet_seat_three = place(origin: [30 mm, 54.4 mm, 211 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(cover.end, at: [0, 190 mm])
+}

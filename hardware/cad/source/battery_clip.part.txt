@@ -1,0 +1,22 @@
+partdown 3
+part "Battery clip (green ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#2f9e58"
+  // Holds the port end of the battery by itself, with the cover off.
+  // Push the battery in and it clicks. To take the battery out, pull the clip's top toward the plugs and lift that end.
+  // It covers the battery's USB-A port, which this unit doesn't use.
+  param arm = 1.8 mm "Thickness of the spring arm"
+  param grab = 2.2 mm in 1..2.4 mm "How far it reaches over the battery"
+  // rough: Fits the listed 162 x 28.6 mm. Measure the real battery first.
+  sketch side_plan on xy(354 mm) {
+    base = polygon([[49.5 mm, 20.2 mm], [59.4 mm, 20.2 mm], [59.4 mm, 28 mm], [53.4 mm, 28 mm], [53.4 mm, 22.2 mm], [49.5 mm, 22.2 mm]])
+    spring_arm = polygon([[49.5 mm, 20.2 mm], [49.5 mm + arm, 20.2 mm], [49.5 mm + arm, 47.6 mm], [53.4 mm, 48.6 mm], [53.4 mm, 51 mm], [49.2 mm, 51 mm], [48 mm - grab, 48 mm], [48 mm - grab, 47.7 mm], [49.5 mm, 47.7 mm]])
+    profile = base + spring_arm
+  }
+  clip = extrude(side_plan, 16 mm)
+  pilots = hole(place(origin: [0, 20.2 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[56 mm, 357.5 mm], [56 mm, 366.5 mm]], d: 2.6 mm, depth: 7 mm)
+  // Same shape as in the bigger case, so its own drawing keeps that place. This frame sets where it goes here.
+  frame case = place(origin: [26 mm, -1.6 mm, 325.4 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(clip.start, at: [52 mm, 34 mm])
+}

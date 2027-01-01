@@ -1,0 +1,55 @@
+partdown 3
+part "Motor foot tower, left (white ASA)" {
+  // Drawn as for the right side and mirrored in the assembly.
+  material "ASA"
+  made by print(walls: 5, infill: 40)
+  color "#f2f1ec"
+
+  // why: The rod coupler turns in the room under the roof. The thrust bearing presses up against the roof from below, so the weight goes straight into the tower and not into the servo.
+  sketch frame_plan on yz(151.5 mm) {
+    outer = polygon([[5.2 mm, 4 mm], [48.8 mm, 4 mm], [48.8 mm, 100.7 mm], [5.2 mm, 100.7 mm]])
+    window = polygon([[11.5 mm, 27 mm], [42.5 mm, 27 mm], [42.5 mm, 80.6 mm], [11.5 mm, 80.6 mm]], corner: 1.5 mm)
+    s = outer - window
+  }
+  tower = extrude(frame_plan, 35.1 mm)
+  corner_relief = chamfer(edges(near: [186.6 mm, 27 mm, 4 mm]), 5 mm)
+  // why: 0.3 mm of play each side lets the printed leg slide without jamming.
+  sketch guide_plan on xy(28 mm) { s = rect(29.6 mm, 29.6 mm, center: [169 mm, 27 mm], corner: 1.5 mm) }
+  guide = cut(guide_plan, depth: 25 mm)
+  // The coupler and the bearing turn in here. The leg is wider than this room, so its lower edge is the hard stop at the top of the travel.
+  sketch room_plan on xy(90.7 mm) { s = rect(21.4 mm, 21.4 mm, center: [169 mm, 27 mm], corner: 3 mm) }
+  room = cut(room_plan, depth: 11 mm)
+  // why: The bearing sits in its own pocket, so the roof round it is 10 mm thick. That is what holds when the servo pushes against a stop.
+  sketch bearing_plan on xy(94.2 mm) { s = circle(d: 16.8 mm, center: [169 mm, 27 mm]) }
+  bearing_pocket = cut(bearing_plan, depth: 4 mm)
+  sketch shaft_plan on xy(101.7 mm) { s = circle(d: 8.8 mm, center: [169 mm, 27 mm]) }
+  shaft_hole = cut(shaft_plan, depth: 9 mm)
+  // why: The rear one is shorter and takes an M3 x 10, so it ends above the hole of the side screw at 92 mm. The front one takes an M3 x 12.
+  motor_hole_rear = hole(tower.top, at: [177.5 mm, 45.2 mm], d: 2.6 mm, depth: 6.5 mm)
+  motor_hole_front = hole(tower.top, at: [183.8 mm, 19.9 mm], d: 2.6 mm, depth: 8.6 mm)
+  // A slot for the screw in the leg that presses the limit switch at the top of the travel.
+  sketch stop_slot_plan on yz(155.5 mm) { s = polygon([[12.4 mm, 3 mm], [19.6 mm, 3 mm], [19.6 mm, 30 mm], [12.4 mm, 30 mm]]) }
+  stop_slot = cut(stop_slot_plan, depth: 4.5 mm)
+  // Two posts for the switch, whose parts face the front on this side. The same switch can not sit mirrored, because its lever only stands out over one long side.
+  // The head of the screw in the leg slides along under the lever and pushes it aside, about 23 mm up. Going further only keeps the lever pushed.
+  // rough: How far the lever moves before it clicks is not known. By the usual numbers it clicks between 26 and 31 mm up. If the click comes too late, turn the screw out a little. The leg meets the room above at 31.9 mm.
+  sketch switch_arm_plan on xz(-5.2 mm) { s = polygon([[135.4 mm, 42 mm], [154 mm, 42 mm], [154 mm, 70 mm], [135.4 mm, 70 mm]], corner: [1.5 mm, 0 mm, 0 mm, 1.5 mm]) }
+  switch_arm = extrude(switch_arm_plan, 3.8 mm, down: true)
+  sketch switch_posts_plan on xz(-8.9 mm) { s = circle(d: 6.4 mm, center: [140.4 mm, 46.3 mm]) - rect(2 mm, 8 mm, center: [143.7 mm, 46.3 mm]) + polygon([[136.4 mm, 63.4 mm], [142.7 mm, 63.4 mm], [142.7 mm, 70 mm], [136.4 mm, 70 mm]], corner: [0 mm, 0 mm, 1.5 mm, 1.5 mm]) }
+  switch_posts = extrude(switch_posts_plan, 7.3 mm, down: true)
+  switch_pilots = hole(place(origin: [0, 16.2 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[140.4 mm, -46.3 mm], [140.4 mm, -65.5 mm]], d: 2.1 mm, depth: 8 mm)
+  floor_pilots = hole(tower.bottom, at: [[157 mm, -7.9 mm], [157 mm, -46.1 mm], [181 mm, -7.9 mm], [181 mm, -46.1 mm]], d: 2.6 mm, depth: 14 mm)
+  // Two screws from the lower case and two from the upper case. The tower joins the halves here, in place of the four lip screws.
+  side_pilots = hole(place(origin: [186.6 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0]), at: [[8.3 mm, 60 mm], [45.7 mm, 60 mm]], d: 2.6 mm, depth: 12 mm)
+  side_pilots_high = hole(place(origin: [186.6 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0]), at: [[8.3 mm, 92 mm], [45.7 mm, 92 mm]], d: 2.6 mm, depth: 7 mm)
+  // For the upper screw of the low back cover.
+  sketch cover_boss_plan on xz(-48.7 mm) { s = polygon([[178 mm, 76.2 mm], [186.6 mm, 76.2 mm], [186.6 mm, 85.2 mm], [178 mm, 85.2 mm]]) }
+  cover_boss = extrude(cover_boss_plan, 2.5 mm, down: true)
+  cover_pilot = hole(place(origin: [0, 51.2 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[182.5 mm, -80.7 mm]], d: 2.6 mm, depth: 7 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame motor_seat = place(origin: [169 mm, 27 mm, 100.7 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame bearing_seat = place(origin: [169 mm, 27 mm, 89.2 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_top = place(origin: [169 mm, 27 mm, 86.7 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame leg_guide = place(origin: [169 mm, 27 mm, 0 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [165 mm, 5.2 mm, 50 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

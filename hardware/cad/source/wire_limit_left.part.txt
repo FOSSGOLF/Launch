@@ -1,0 +1,25 @@
+partdown 3
+part "Left limit switch cable" {
+  bought
+  designation "3-wire cable that comes with the switch, 70 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 9 g
+  color "#e2b714"
+  // 3.3 V, ground and signal. Never 5 V.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(26 mm) { body = rect(13.2 mm, 5 mm, center: [-135 mm, 13.3 mm]) }
+  plug_1 = extrude(plug_1_plan, 6.95 mm)
+  sketch plug_2_plan on xy(78.6 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_2 = extrude(plug_2_plan, 2.5 mm)
+  cable_1 = tube(along: [[-135 mm, 13.3 mm, 26.1 mm], [-135 mm, 13.3 mm, 22.5 mm], [-127.71 mm, 13.69 mm, 21.49 mm], [-123.46 mm, 13.6 mm, 28.41 mm], [-128.32 mm, 12.53 mm, 63.53 mm], [-130.8 mm, 15.35 mm, 89.6 mm], [-130.07 mm, 23.18 mm, 95.45 mm], [-128.33 mm, 25.08 mm, 96.32 mm], [-107.29 mm, 30.65 mm, 96.15 mm], [-103.43 mm, 34.6 mm, 91.94 mm], [-95.95 mm, 39.85 mm, 92.75 mm], [-27.43 mm, 39.89 mm, 92.69 mm], [-21.32 mm, 33.87 mm, 92.85 mm], [-17.34 mm, 34.45 mm, 100.28 mm], [-7.62 mm, 34.67 mm, 100.21 mm], [-2.29 mm, 37.45 mm, 92.44 mm], [11.53 mm, 45.38 mm, 93.87 mm], [31.96 mm, 46.76 mm, 107.02 mm], [38.79 mm, 41.62 mm, 108.75 mm], [54.73 mm, 43.12 mm, 110.37 mm], [57.5 mm, 42 mm, 110 mm], [57.5 mm, 42 mm, 106 mm]], d: 2.6 mm, bend: 2.4 mm)
+  cable_2 = tube(along: [[57.5 mm, 42 mm, 106 mm], [57.5 mm, 41 mm, 103 mm], [58.03 mm, 41 mm, 101.58 mm], [62.68 mm, 48.45 mm, 91.38 mm], [64.6 mm, 48.44 mm, 84.87 mm], [68.05 mm, 45.01 mm, 80.45 mm], [68.27 mm, 42.7 mm, 79.85 mm], [68.27 mm, 40.9 mm, 79.85 mm]], d: 1.4 mm, bend: 1.6 mm)
+  cable_3 = tube(along: [[57.5 mm, 42 mm, 106 mm], [56 mm, 42 mm, 103 mm], [53.92 mm, 35.73 mm, 88.56 mm], [54.75 mm, 40.87 mm, 79.33 mm], [60.98 mm, 45.39 mm, 53.13 mm], [72.97 mm, 46.19 mm, 42.4 mm], [74 mm, 44.5 mm, 39.2 mm], [74 mm, 44.5 mm, 36.6 mm]], d: 1.4 mm, bend: 1.6 mm)
+  cable_4 = tube(along: [[57.5 mm, 42 mm, 106 mm], [57.5 mm, 43.4 mm, 103 mm], [55.47 mm, 48.62 mm, 98.15 mm], [51.99 mm, 48.8 mm, 85.22 mm], [58.34 mm, 36.36 mm, 44.18 mm], [62.68 mm, 28.6 mm, 37.84 mm], [61.9 mm, 24.8 mm, 36.25 mm], [59.6 mm, 24.8 mm, 36.25 mm]], d: 1.4 mm, bend: 1.6 mm)
+  color plug_1 "#eceae2"
+  color plug_2 "#23262a"
+  color cable_1 "#e2b714"
+  color cable_2 "#e2b714"
+  color cable_3 "#e2b714"
+  color cable_4 "#e2b714"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

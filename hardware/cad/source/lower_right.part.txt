@@ -1,0 +1,108 @@
+partdown 3
+part "Lower case, right part (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 15)
+  color "#f2f1ec"
+
+  // Holds one of the two small radars, with a motor foot in the corner. Prints front face down.
+  sketch u_plan on xz { outer = polygon([[3 mm, 0 mm], [190 mm, 0 mm], [190 mm, 84 mm], [3 mm, 84 mm]], corner: [0 mm, 8 mm, 0 mm, 0 mm])
+    inner = polygon([[2 mm, 4 mm], [187 mm, 4 mm], [187 mm, 85 mm], [2 mm, 85 mm]], corner: [0 mm, 5 mm, 0 mm, 0 mm])
+    u = outer - inner }
+  walls = extrude(u_plan, 51.4 mm, down: true)
+  sketch front_plan on xz(0 mm) { s = polygon([[3 mm, 0 mm], [190 mm, 0 mm], [190 mm, 84 mm], [3 mm, 84 mm]], corner: [0 mm, 8 mm, 0 mm, 0 mm]) }
+  front = extrude(front_plan, 5 mm, down: true)
+  // why: The panel in front of this radar slides 10 mm down and comes out, so covers of any thickness up to 3.8 mm can be tried without tools and without moving the unit.
+  sketch angle_ledge_plan on xz(-4.1 mm) { s = polygon([[4 mm, 3 mm], [69.5 mm, 3 mm], [69.5 mm, 75 mm], [4 mm, 75 mm]]) }
+  angle_ledge = extrude(angle_ledge_plan, 2 mm, down: true)
+  sketch angle_opening_plan on xz(0 mm) { s = polygon([[9.7 mm, 21 mm], [60 mm, 21 mm], [60 mm, 69.5 mm], [24 mm, 69.5 mm], [24 mm, 61.8 mm], [9.7 mm, 61.8 mm]]) }
+  angle_opening = cut(angle_opening_plan, depth: 6.3 mm)
+  // Room for the USB plug of the angle radar.
+  sketch usb_room_plan on xz(-3 mm) { s = polygon([[72 mm, 56 mm], [100 mm, 56 mm], [100 mm, 79.6 mm], [72 mm, 79.6 mm]]) }
+  usb_room = cut(usb_room_plan, depth: 3 mm)
+  // Posts for the small radar. Its four screws are nylon, so there is no metal near the antennas. Only 6 mm long ones fit here.
+  // why: The board has eight holes. The one in the lower right corner has chips and resistors 2.6 to 2.9 mm from its middle, too close for a post and a screw head. So the third post is at the next hole, 19 mm to the left.
+  sketch radar_posts_plan on xz(-4.5 mm) { s = repeat(circle(d: 5.2 mm), at: [[19.5 mm, 17 mm], [49 mm, 17 mm], [19.5 mm, 66 mm], [68 mm, 66 mm]]) }
+  radar_posts = extrude(radar_posts_plan, 4.33 mm, down: true)
+  radar_pilots = hole(place(origin: [0, 8.85 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[19.5 mm, -17 mm], [49 mm, -17 mm], [19.5 mm, -66 mm], [68 mm, -66 mm]], d: 2.6 mm, depth: 4.8 mm)
+  // Room for a wire loop, a test point that stands out of the front of the board.
+  sketch loop_room_plan on xz(-4.8 mm) { s = polygon([[51.5 mm, 14.5 mm], [54 mm, 14.5 mm], [54 mm, 17.8 mm], [51.5 mm, 17.8 mm]]) }
+  loop_room = cut(loop_room_plan, depth: 1.4 mm)
+  sketch front_lip_plan on xz(-4 mm) { s = polygon([[3 mm, 79.8 mm], [126 mm, 79.8 mm], [126 mm, 84 mm], [3 mm, 84 mm]]) }
+  front_lip = extrude(front_lip_plan, 9.5 mm, down: true)
+  sketch lip_pads_plan on xz(-4 mm) { s = polygon([[31.5 mm, 76.4 mm], [40.5 mm, 76.4 mm], [40.5 mm, 83 mm], [31.5 mm, 83 mm]]) + polygon([[57.5 mm, 76.4 mm], [66.5 mm, 76.4 mm], [66.5 mm, 83 mm], [57.5 mm, 83 mm]]) }
+  lip_pads = extrude(lip_pads_plan, 9.5 mm, down: true)
+  front_pilots = hole(place(origin: [0, 0, 84 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [[36 mm, 9 mm], [62 mm, 9 mm]], d: 2.6 mm, depth: 6.8 mm)
+  sketch seam_low_plan on xz(-4 mm) { s = polygon([[3 mm, 3 mm], [17.4 mm, 3 mm], [17.4 mm, 12.6 mm], [3 mm, 12.6 mm]]) }
+  seam_low = extrude(seam_low_plan, 14 mm, down: true)
+  sketch seam_high_plan on xz(-4 mm) { s = polygon([[3 mm, 73.4 mm], [17.4 mm, 73.4 mm], [17.4 mm, 83.6 mm], [3 mm, 83.6 mm]]) }
+  seam_high = extrude(seam_high_plan, 14 mm, down: true)
+  // Two tongues that lap over the left half. They print over support.
+  sketch seam_lap_plan on xz(-4 mm) { s = polygon([[3 mm, 12.4 mm], [15 mm, 12.4 mm], [15 mm, 20.8 mm], [9.5 mm, 20.8 mm], [9.5 mm, 22.6 mm], [3 mm, 22.6 mm]]) + polygon([[3 mm, 62.2 mm], [15 mm, 62.2 mm], [15 mm, 73.6 mm], [3 mm, 73.6 mm]]) }
+  seam_lap = extrude(seam_lap_plan, 13.8 mm, down: true)
+  sketch seam_tongue_plan on xz(-11.2 mm) { s = polygon([[-9.2 mm, 12.9 mm], [3.1 mm, 12.9 mm], [3.1 mm, 22.6 mm], [-9.2 mm, 22.6 mm]]) + polygon([[-9.2 mm, 62.2 mm], [3.1 mm, 62.2 mm], [3.1 mm, 73.1 mm], [-9.2 mm, 73.1 mm]]) }
+  seam_tongues = extrude(seam_tongue_plan, 6.6 mm, down: true)
+  seam_bolts = hole(place(origin: [0, 17.8 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-3.5 mm, -17.8 mm], [-3.5 mm, -67.4 mm]], d: 3.4 mm, depth: 6.8 mm, counterbore_d: 6.4 mm, counterbore_depth: 3.3 mm)
+  frame seam_heads = axis(seam_bolts, at: seam_lap.back)
+  sketch posts_plan on xz(-4 mm) { s = polygon([[70.5 mm, 3 mm], [79.5 mm, 3 mm], [79.5 mm, 12.6 mm], [70.5 mm, 12.6 mm]]) + polygon([[121.8 mm, 70 mm], [127.4 mm, 70 mm], [127.4 mm, 80 mm], [121.8 mm, 80 mm]]) }
+  posts = extrude(posts_plan, 14 mm, down: true)
+  plate_pilots = hole(place(origin: [0, 18 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[13 mm, -9.8 mm], [13 mm, -76 mm], [75 mm, -8 mm], [124.6 mm, -74.8 mm]], d: 2.6 mm, depth: 9 mm)
+  // why: If the software ever lets a foot run too far down, the screw in the leg stops on this block. The servo can push with about 300 N there.
+  sketch stop_block_plan on xy(3.5 mm) { s = polygon([[147.4 mm, 10.5 mm], [151.2 mm, 10.5 mm], [151.2 mm, 21.5 mm], [147.4 mm, 21.5 mm]]) }
+  stop_block = extrude(stop_block_plan, 1.5 mm)
+  // Room for the head of that screw, so it lands on the block and not on its head.
+  sketch stop_head_plan on xy(5 mm) { s = polygon([[142.4 mm, 11.8 mm], [147.4 mm, 11.8 mm], [147.4 mm, 20.2 mm], [142.4 mm, 20.2 mm]]) }
+  stop_head_room = cut(stop_head_plan, depth: 2 mm)
+  sketch leg_plan on xy(5 mm) { s = rect(30 mm, 30 mm, center: [169 mm, 27 mm], corner: 2 mm) }
+  leg_hole = cut(leg_plan, depth: 6 mm)
+  tower_screws = hole(walls.bottom, at: [[157 mm, -7.9 mm], [157 mm, -46.1 mm], [181 mm, -7.9 mm], [181 mm, -46.1 mm]], d: 3.4 mm, depth: 5 mm, countersink_d: 6.2 mm)
+  tower_side_screws = hole(place(origin: [190 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0]), at: [[8.3 mm, 60 mm], [45.7 mm, 60 mm]], d: 3.4 mm, depth: 5 mm, countersink_d: 6.2 mm)
+  // The left end of the power module's holder screws on this block, from behind.
+  sketch power_foot_plan on yz(104.2 mm) { s = polygon([[48.6 mm, 3 mm], [48.6 mm, 14 mm], [42.6 mm, 14 mm], [40.2 mm, 3 mm]]) }
+  power_foot = extrude(power_foot_plan, 9 mm)
+  power_foot_pilot = hole(place(origin: [0, 48.6 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[108.7 mm, -9.5 mm]], d: 2.6 mm, depth: 6.4 mm)
+  // Room under the plug of the power module, open to the back, so the module can swing in from behind with its plugs in.
+  sketch power_way_plan on xz(-13 mm) { s = polygon([[116 mm, 2.4 mm], [148 mm, 2.4 mm], [148 mm, 5 mm], [116 mm, 5 mm]]) }
+  power_way = cut(power_way_plan, depth: 39 mm)
+  // Room under the two USB plugs of the Raspberry Pi, open to the back, so the Pi goes in with both plugs on. The floor is 1.5 mm thick here.
+  sketch usb_way_plan on xz(-23 mm) { s = polygon([[81.9 mm, 1.5 mm], [104.2 mm, 1.5 mm], [104.2 mm, 5 mm], [81.9 mm, 5 mm]]) }
+  usb_way = cut(usb_way_plan, depth: 29 mm)
+  // Posts for the driver of the camera pulse, in the free room beside the angle radar. It has holes at one end only, the other end rests on a post.
+  sketch pulse_posts_plan on xz(-4 mm) { s = repeat(circle(d: 5.4 mm), at: [[104.05 mm, 40.36 mm], [116.75 mm, 40.36 mm], [110.4 mm, 21.5 mm]]) }
+  pulse_posts = extrude(pulse_posts_plan, 4 mm, down: true)
+  pulse_pilots = hole(place(origin: [0, 8 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[104.05 mm, -40.36 mm], [116.75 mm, -40.36 mm]], d: 2.1 mm, depth: 5.4 mm)
+  frame pulse_seat = place(origin: [110.4 mm, 8 mm, 30.2 mm], z: [0, 1, 0], x: [0, 0, 1])
+  // A closed pocket for the lower end of the right runner. On its left there is room for the USB cable of the angle radar.
+  sketch runner_pocket_plan on xz(-4 mm) { s = polygon([[102.4 mm, 57.2 mm], [123.1 mm, 57.2 mm], [123.1 mm, 84 mm], [102.4 mm, 84 mm]]) }
+  runner_pocket = extrude(runner_pocket_plan, 14 mm, down: true)
+  sketch runner_way_plan on xz(-2.6 mm) { s = polygon([[103.9 mm, 59 mm], [110 mm, 59 mm], [110 mm, 85 mm], [103.9 mm, 85 mm]]) }
+  runner_way = cut(runner_way_plan, depth: 14.4 mm)
+  sketch rail_groove_plan on xz(-3.3 mm) { s = polygon([[109.9 mm, 59 mm], [113.6 mm, 59 mm], [113.6 mm, 85 mm], [109.9 mm, 85 mm]]) }
+  rail_groove = cut(rail_groove_plan, depth: 5.1 mm)
+  sketch cable_slot_plan on xz(-10.2 mm) { s = polygon([[109.9 mm, 59 mm], [117.1 mm, 59 mm], [117.1 mm, 85 mm], [109.9 mm, 85 mm]]) }
+  cable_slot = cut(cable_slot_plan, depth: 6.8 mm)
+  sketch cable_box_plan on xz(-4.6 mm) { s = polygon([[117 mm, 59 mm], [121.8 mm, 59 mm], [121.8 mm, 85 mm], [117 mm, 85 mm]]) }
+  cable_box = cut(cable_box_plan, depth: 12.4 mm)
+  // The floor slopes under the battery, so that it can tip out below the open rear leg.
+  sketch battery_ramp_plan on yz(24 mm) { s = polygon([[36 mm, 4 mm], [51.5 mm, 1.6 mm], [52 mm, 1.6 mm], [52 mm, 5 mm], [36 mm, 5 mm]]) }
+  battery_ramp = cut(battery_ramp_plan, depth: 22 mm)
+  // Two catches that the panel's tongues click over.
+  sketch angle_catch_plan on xz(-6.5 mm) { s = polygon([[19 mm, 3 mm], [31 mm, 3 mm], [31 mm, 9.2 mm], [19 mm, 9.2 mm]]) + polygon([[48 mm, 3 mm], [60 mm, 3 mm], [60 mm, 9.2 mm], [48 mm, 9.2 mm]]) }
+  angle_catches = extrude(angle_catch_plan, 2 mm, down: true)
+  sketch angle_tongue_plan on xz(-4 mm) { s = polygon([[20.3 mm, 2.2 mm], [29.7 mm, 2.2 mm], [29.7 mm, 12.4 mm], [20.3 mm, 12.4 mm]]) + polygon([[49.3 mm, 2.2 mm], [58.7 mm, 2.2 mm], [58.7 mm, 12.4 mm], [49.3 mm, 12.4 mm]]) }
+  angle_tongue_room = cut(angle_tongue_plan, depth: 2.5 mm)
+  // The recess for the panel. Its top edge slopes, so the panel hooks in there and stays flush.
+  sketch angle_recess_plan on yz(66.5 mm) { s = polygon([[-1 mm, -1 mm], [8 mm, -1 mm], [8 mm, 2.3 mm], [4.1 mm, 2.3 mm], [4.1 mm, 73.2 mm], [2.2 mm, 73.2 mm], [0 mm, 71 mm], [-1 mm, 71 mm]]) }
+  angle_recess = cut(angle_recess_plan, depth: 60 mm)
+  // A notch for a fingernail behind the lower edge of the panel, to pull the panel down and out. Nothing sticks out below the case.
+  sketch pull_plan on yz(48.5 mm) { s = polygon([[7 mm, -1 mm], [16 mm, -1 mm], [12.4 mm, 2.6 mm], [7 mm, 2.6 mm]]) }
+  pull_notch = cut(pull_plan, depth: 18.0 mm)
+  // Room for the tips of the two screws that hold the limit switch.
+  sketch switch_tip_plan on xz(-3 mm) { s = repeat(circle(d: 4 mm), at: [[140.4 mm, 46.3 mm], [140.4 mm, 65.5 mm]]) }
+  switch_tip_room = cut(switch_tip_plan, depth: 2.2 mm)
+  soft_edge = chamfer(edges(near: [190 mm, 0, 40 mm]), 1.2 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame tower_heads = axis(tower_screws, at: walls.bottom)
+  frame tower_side_heads = axis(tower_side_screws, at: walls.right)
+  frame radar_seat = place(origin: [16 mm, 10.35 mm, 14 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(front.start, at: [100 mm, 40 mm])
+}

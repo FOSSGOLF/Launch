@@ -1,0 +1,32 @@
+partdown 3
+part "Battery reader cable" {
+  bought
+  designation "STEMMA QT to 4 female jumper sockets, 15 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 3 g
+  color "#e2b714"
+  // Pins 3, 5, 17 and 20 of the Pi.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(67.5 mm) { body = rect(3 mm, 3.8 mm, center: [62.85 mm, 26.5 mm]) }
+  plug_1 = extrude(plug_1_plan, 6 mm)
+  sketch plug_2_plan on xy(93.84 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_2 = extrude(plug_2_plan, 2.5 mm)
+  sketch plug_3_plan on xy(91.3 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_3 = extrude(plug_3_plan, 2.5 mm)
+  sketch plug_4_plan on xy(76.06 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_4 = extrude(plug_4_plan, 2.5 mm)
+  sketch plug_5_plan on xy(73.52 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_5 = extrude(plug_5_plan, 2.5 mm)
+  cable_1 = tube(along: [[62.6 mm, 28.3 mm, 69 mm], [61.4 mm, 30.4 mm, 69 mm], [59.74 mm, 32.91 mm, 69.97 mm], [61.01 mm, 39.99 mm, 91.73 mm], [62.55 mm, 43.13 mm, 93.44 mm], [66.65 mm, 44.37 mm, 93.74 mm], [68.27 mm, 43.1 mm, 93.82 mm], [68.27 mm, 40.9 mm, 93.82 mm]], d: 1.8 mm, bend: 1.8 mm)
+  cable_2 = tube(along: [[62.6 mm, 28.3 mm, 72.4 mm], [61.4 mm, 30.4 mm, 72.4 mm], [62.27 mm, 41.52 mm, 77.18 mm], [63.43 mm, 42.94 mm, 77.71 mm], [65.83 mm, 43.15 mm, 78.19 mm], [68.27 mm, 42.7 mm, 77.31 mm], [68.27 mm, 40.9 mm, 77.31 mm]], d: 1.4 mm, bend: 1.6 mm)
+  cable_3 = tube(along: [[62.6 mm, 28.3 mm, 70.7 mm], [61.4 mm, 30.4 mm, 70.7 mm], [62.1 mm, 33.08 mm, 71.46 mm], [61.92 mm, 42.85 mm, 72.47 mm], [64.89 mm, 44.67 mm, 74.38 mm], [65.73 mm, 42.7 mm, 74.77 mm], [65.73 mm, 40.9 mm, 74.77 mm]], d: 1.4 mm, bend: 1.6 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color plug_4 "#23262a"
+  color plug_5 "#23262a"
+  color cable_1 "#e2b714"
+  color cable_2 "#e2b714"
+  color cable_3 "#e2b714"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

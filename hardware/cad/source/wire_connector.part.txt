@@ -1,0 +1,17 @@
+partdown 3
+part "Lever wire connector" {
+  bought
+  designation "WAGO 221 lever connector: 2, 3 or 5 wires"
+  material "PC" (density: 1200 kg/m3)
+  color "#c9ced4"
+  // Sizes from the maker: 13.1, 18.7 or 29.9 mm wide, 18.6 mm deep and 8.3 mm high. The wires go in at +y. Double-sided tape under it.
+  // It holds wires from 0.2 mm2 (24 AWG). Check each wire first and never clamp a thinner one.
+  param ways: count = 3 in 2..5 "Wires"
+  param wide = 18.7 mm "Width"
+  sketch plan on xy { body = rect(wide, 18.6 mm, corner: 1 mm) }
+  body = extrude(plan, 8.3 mm)
+  sketch lever_plan on body.end { levers = repeat(rect(4.4 mm, 11 mm), at: grid(center: [0, -2.6 mm], count: [ways, 1], step: [5.6 mm, 1 mm])) }
+  lever_marks = cut(lever_plan, depth: 0.4 mm)
+  color lever_marks "#f28c1e"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

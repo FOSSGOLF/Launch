@@ -1,0 +1,24 @@
+partdown 3
+part "Leveling motor" {
+  bought
+  designation "FEETECH FS90MR continuous turn servo, metal gears, from the 5-pack"
+  material "ABS"
+  mass 13 g
+  color "#2456b8"
+  // Drawn upside down, as it sits in the case, from the maker's size drawing. The origin is on the shaft, at the face of the ears that rests on the holder.
+  sketch body_plan on xy(-4.2 mm) { body = rect(22.5 mm, 12.1 mm, center: [-5.15 mm, 0], corner: 0.6 mm) }
+  body = extrude(body_plan, 22.4 mm)
+  sketch ear_plan on xy { ears = rect(32.3 mm, 12.1 mm, center: [-5.15 mm, 0]) }
+  ears = extrude(ear_plan, 2.5 mm)
+  sketch ear_slot_plan on xy(3 mm) { s = slot(from: [8.7 mm, 0], to: [13 mm, 0], width: 2.2 mm) + slot(from: [-19 mm, 0], to: [-24 mm, 0], width: 2.2 mm) }
+  ear_slots = cut(ear_slot_plan, depth: 4 mm)
+  sketch boss_plan on xy(-8.5 mm) { boss = circle(d: 11.9 mm) + circle(d: 6 mm, center: [-7 mm, 0]) }
+  boss = extrude(boss_plan, 4.4 mm)
+  sketch spline_plan on xy(-12.5 mm) { spline = circle(d: 4.7 mm) }
+  spline = extrude(spline_plan, 4.1 mm)
+  color spline "#c9a24a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame horn_seat = place(origin: [0, 0, -12.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_heads = place(origin: [8.7 mm, 0, 2.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_head_far = place(origin: [-19 mm, 0, 2.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,28 @@
+partdown 3
+part "Speed radar panel (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 100)
+  color "#f2f1ec"
+
+  param t = 3.6 mm in 0.4..3.8 mm "Plastic in front of the radar"
+  // why: 3.6 mm of solid ASA is about half a wavelength at 24 GHz, so reflections from its two faces cancel.
+  // rough: The thickness comes from flat-sheet math for solid ASA. No radar test has been done yet.
+  // Print it solid, front face down. The two small tongues need support.
+  sketch profile on yz(-101.9 mm) { s = polygon([[0 mm, 0 mm], [7.7 mm, 0 mm], [7.7 mm, 2 mm], [3.9 mm, 2 mm], [3.9 mm, 72.9 mm], [2.2 mm, 72.9 mm], [0 mm, 70.7 mm]]) }
+  plate = extrude(profile, 95.4 mm)
+  sketch window_plan on xz(-t) { s = polygon([[-99.6 mm, 13 mm], [-8.8 mm, 13 mm], [-8.8 mm, 60 mm], [-99.6 mm, 60 mm]]) }
+  window = cut(window_plan, depth: 4.1 mm - t)
+  sketch room_plan on xz(-2.2 mm) { s = polygon([[-84 mm, 2 mm], [-74 mm, 2 mm], [-74 mm, 12.2 mm], [-84 mm, 12.2 mm]]) + polygon([[-36 mm, 2 mm], [-26 mm, 2 mm], [-26 mm, 12.2 mm], [-36 mm, 12.2 mm]]) }
+  tongue_room = cut(room_plan, depth: 1.9 mm)
+  sketch tongue_one_plan on yz(-83 mm) { s = polygon([[5 mm, 1.5 mm], [6.2 mm, 1.5 mm], [6.2 mm, 9.35 mm], [6.85 mm, 10 mm], [6.85 mm, 10.6 mm], [6.2 mm, 11.8 mm], [5.3 mm, 11.8 mm], [5 mm, 11.5 mm]]) }
+  tongue_one = extrude(tongue_one_plan, 8 mm)
+  sketch tongue_two_plan on yz(-35 mm) { s = polygon([[5 mm, 1.5 mm], [6.2 mm, 1.5 mm], [6.2 mm, 9.35 mm], [6.85 mm, 10 mm], [6.85 mm, 10.6 mm], [6.2 mm, 11.8 mm], [5.3 mm, 11.8 mm], [5 mm, 11.5 mm]]) }
+  tongue_two = extrude(tongue_two_plan, 8 mm)
+  // Hook a fingernail over this thin edge from the notch in the case, and pull down to slide the panel out.
+  sketch nail_plan on yz(-46 mm) { s = polygon([[5.2 mm, 1 mm], [8 mm, 1 mm], [8 mm, 2.5 mm], [5.2 mm, 2.5 mm]]) }
+  nail_room = cut(nail_plan, depth: 18 mm)
+  sketch label_plan on place(origin: [-54 mm, 3.9 mm, 64.5 mm], z: [0, 1, 0], x: [-1, 0, 0]) { words = text("3.6 mm", height: 5 mm, at: [0, 0], align: center) }
+  label = cut(label_plan, depth: 0.4 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [-54.2 mm, 0, 36 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

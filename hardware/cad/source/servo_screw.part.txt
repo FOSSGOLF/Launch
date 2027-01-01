@@ -1,0 +1,13 @@
+partdown 3
+part "Servo screw" {
+  bought
+  designation "Self-tapping screw from the servo's own bag"
+  material "304 stainless"
+  color "#8f959c"
+  // rough: The seller's picture shows two in the bag but gives no size. Drawn 2 mm thick and 8 mm long.
+  sketch plan on xy { shank = circle(d: 1.5 mm) }
+  shank = extrude(plan, 8 mm, down: true)
+  sketch head_plan on xy { head = circle(d: 4 mm) }
+  head = extrude(head_plan, 1.4 mm)
+  frame under_head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

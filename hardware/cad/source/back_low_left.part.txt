@@ -1,0 +1,18 @@
+partdown 3
+part "Lower back cover, left side (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 20)
+  color "#f2f1ec"
+
+  sketch cover_plan on xz(-51.4 mm) { s = polygon([[-189.8 mm, 0.2 mm], [-143.6 mm, 0.2 mm], [-143.6 mm, 91.2 mm], [-189.8 mm, 91.2 mm]], corner: [8 mm, 0 mm, 0 mm, 0 mm]) }
+  cover = extrude(cover_plan, 3 mm, down: true)
+  // This edge goes behind the leg bar and the cover above.
+  sketch tongue_plan on xz(-49.5 mm) { s = polygon([[-175.5 mm, 88.6 mm], [-143.6 mm, 88.6 mm], [-143.6 mm, 93.6 mm], [-175.5 mm, 93.6 mm]]) }
+  tongue = extrude(tongue_plan, 1.4 mm, down: true)
+  sketch tongue_root_plan on xz(-50.7 mm) { s = polygon([[-175.5 mm, 88.6 mm], [-143.6 mm, 88.6 mm], [-143.6 mm, 91.2 mm], [-175.5 mm, 91.2 mm]]) }
+  tongue_root = extrude(tongue_root_plan, 0.8 mm, down: true)
+  screw_holes = hole(place(origin: [0, 54.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-147.4 mm, -9 mm], [-182.5 mm, -80.7 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_seats = axis(screw_holes, at: cover.end)
+  frame print_bed = place(cover.end, at: [-150 mm, 50 mm])
+}

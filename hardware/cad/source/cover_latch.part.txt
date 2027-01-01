@@ -1,0 +1,30 @@
+partdown 3
+part "Cover latch (green ASA)" {
+  material "ASA"
+  made by print(walls: 4, infill: 100)
+  color "#2f9e58"
+  // Slides 3.6 mm. The tooth clicks behind the back cover by itself, and the grip pulls it free again.
+  // Drawn closed.
+  param tooth = 3 mm in 2..3 mm "How far the tooth reaches behind the cover"
+  param arm_t = 1.8 mm "Thickness of the spring arms"
+  sketch body_plan on xz(-49.8 mm) {
+    block = polygon([[62 mm, 352 mm], [81.4 mm, 352 mm], [81.4 mm, 392 mm], [62 mm, 392 mm]], corner: 1.5 mm) - slot(from: [72 mm, 358 mm], to: [75.8 mm, 358 mm], width: 5.4 mm) - slot(from: [72 mm, 386 mm], to: [75.8 mm, 386 mm], width: 5.4 mm)
+    // why: The arms start in the middle, so they are long and bend only a little, and they push the latch straight.
+    arms = polygon([[57.5 mm, 330.5 mm], [57.5 mm + arm_t, 330.5 mm], [57.5 mm + arm_t, 413.5 mm], [57.5 mm, 413.5 mm]], corner: 0.8 mm)
+    neck = polygon([[57.8 mm, 367 mm], [63 mm, 367 mm], [63 mm, 377 mm], [57.8 mm, 377 mm]])
+    shape_all = block + arms + neck
+  }
+  body = extrude(body_plan, 5.1 mm)
+  // why: Leaves room for the wires on the Raspberry Pi behind this edge.
+  sketch board_room_plan on xz(-44 mm) { s = polygon([[75.9 mm, 351 mm], [82 mm, 351 mm], [82 mm, 393 mm], [75.9 mm, 393 mm]]) }
+  board_room = cut(board_room_plan, depth: 1.4 mm)
+  // Its slope pushes the latch aside when the cover swings shut.
+  sketch tooth_plan on xy(364 mm) { tooth_shape = polygon([[80 mm, 45.2 mm], [81.4 mm, 45.2 mm], [82 mm + tooth, 47.8 mm], [82 mm + tooth, 49.8 mm], [80 mm, 49.8 mm]]) }
+  tooth_piece = extrude(tooth_plan, 16 mm)
+  // The grip leans over, so one finger can push it aside and pull the cover open in the same move.
+  sketch grip_plan on xy(364.3 mm) { grip_shape = polygon([[67 mm, 49.7 mm], [76.8 mm, 49.7 mm], [75.4 mm, 53.4 mm], [77 mm, 57.8 mm], [74 mm, 57.8 mm], [72.2 mm, 53.4 mm], [67 mm, 53 mm]]) }
+  grip = extrude(grip_plan, 15.4 mm)
+  // Same shape as in the bigger case, so its own drawing keeps that place. This frame sets where it goes here.
+  frame case = place(origin: [23.7 mm, -1.4 mm, 325.4 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(body.end, at: [70 mm, 372 mm])
+}

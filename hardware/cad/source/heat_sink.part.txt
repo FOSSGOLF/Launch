@@ -1,0 +1,12 @@
+partdown 3
+part "Heat sink" {
+  bought
+  designation "Aluminum heat sink, 40 x 40 x 10 mm, straight fins"
+  material "6061 aluminum"
+  color "#c3c8ce"
+  sketch base_plan on xy { base = rect(40 mm, 40 mm) }
+  base = extrude(base_plan, 2 mm)
+  sketch fin_plan on base.end { fins = repeat(rect(1.2 mm, 40 mm), at: [[-19.4 mm, 0], [-15.09 mm, 0], [-10.78 mm, 0], [-6.47 mm, 0], [-2.16 mm, 0], [2.16 mm, 0], [6.47 mm, 0], [10.78 mm, 0], [15.09 mm, 0], [19.4 mm, 0]]) }
+  fins = extrude(fin_plan, 9 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

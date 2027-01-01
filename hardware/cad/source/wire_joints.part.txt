@@ -1,0 +1,26 @@
+partdown 3
+part "Short wires from the connectors to the Pi" {
+  bought
+  designation "3 jumper wires, female, 20 cm, with one end stripped"
+  material "Cable" (density: 1600 kg/m3)
+  mass 2 g
+  color "#c2410c"
+  // 3.3 V from pin 1, 5 V from pin 2 and ground from pin 9.
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(96.38 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_1 = extrude(plug_1_plan, 2.5 mm)
+  sketch plug_2_plan on xy(96.38 mm) { body = rect(2.5 mm, 8.05 mm, center: [65.73 mm, 36.875 mm]) }
+  plug_2 = extrude(plug_2_plan, 2.5 mm)
+  sketch plug_3_plan on xy(86.22 mm) { body = rect(2.5 mm, 8.05 mm, center: [68.27 mm, 36.875 mm]) }
+  plug_3 = extrude(plug_3_plan, 2.5 mm)
+  cable_1 = tube(along: [[59.6 mm, 24.8 mm, 44.45 mm], [61.9 mm, 24.8 mm, 44.45 mm], [61.9 mm, 28.95 mm, 48.01 mm], [60.99 mm, 32.62 mm, 58.15 mm], [56.66 mm, 36.78 mm, 73.43 mm], [57.73 mm, 38.3 mm, 93.88 mm], [63.98 mm, 44.42 mm, 97.65 mm], [65.73 mm, 42.7 mm, 97.63 mm], [65.73 mm, 40.9 mm, 97.63 mm]], d: 1.4 mm, bend: 1.6 mm)
+  cable_2 = tube(along: [[59.6 mm, 24.8 mm, 24.45 mm], [61.9 mm, 24.8 mm, 24.45 mm], [62.21 mm, 35.79 mm, 41.42 mm], [59.09 mm, 44.93 mm, 79.06 mm], [64.12 mm, 45.08 mm, 87.07 mm], [68.27 mm, 42.7 mm, 87.47 mm], [68.27 mm, 40.9 mm, 87.47 mm]], d: 1.4 mm, bend: 1.6 mm)
+  cable_3 = tube(along: [[68.1 mm, 44.5 mm, 36.6 mm], [68.1 mm, 44.5 mm, 39.2 mm], [67.03 mm, 49.12 mm, 43.72 mm], [70.87 mm, 46.9 mm, 94.42 mm], [68.27 mm, 42.7 mm, 97.63 mm], [68.27 mm, 40.9 mm, 97.63 mm]], d: 1.4 mm, bend: 1.6 mm)
+  color plug_1 "#23262a"
+  color plug_2 "#23262a"
+  color plug_3 "#23262a"
+  color cable_1 "#c2410c"
+  color cable_2 "#c2410c"
+  color cable_3 "#c2410c"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

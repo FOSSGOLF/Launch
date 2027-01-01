@@ -1,0 +1,19 @@
+partdown 3
+part "Right light lead" {
+  bought
+  designation "JST PH 2-pin lead, 12 V"
+  material "Cable" (density: 1600 kg/m3)
+  mass 6 g
+  color "#b0338a"
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(180.6 mm) { body = rect(5 mm, 5 mm, center: [167.1 mm, 19.2 mm]) }
+  plug_1 = extrude(plug_1_plan, 6 mm)
+  cable_1 = tube(along: [[167 mm, 19.2 mm, 180.7 mm], [167 mm, 19.2 mm, 177.9 mm], [130 mm, 24 mm, 160 mm], [127.5 mm, 22 mm, 157 mm]], d: 2.4 mm, bend: 2.4 mm)
+  cable_2 = tube(along: [[127.5 mm, 22 mm, 157 mm], [127.8 mm, 19.5 mm, 155 mm], [128.4 mm, 13.7 mm, 148 mm], [131.25 mm, 13.7 mm, 148 mm]], d: 1.6 mm, bend: 2 mm)
+  cable_3 = tube(along: [[127.5 mm, 22 mm, 157 mm], [125.9 mm, 19.5 mm, 155 mm], [124.98 mm, 14.27 mm, 147.22 mm], [128.4 mm, 13.7 mm, 142.8 mm], [131.25 mm, 13.7 mm, 142.8 mm]], d: 1.6 mm, bend: 2 mm)
+  color plug_1 "#eceae2"
+  color cable_1 "#b0338a"
+  color cable_2 "#b0338a"
+  color cable_3 "#b0338a"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

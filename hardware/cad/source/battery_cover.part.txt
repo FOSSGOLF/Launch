@@ -1,0 +1,34 @@
+partdown 3
+part "Battery cover (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 100)
+  color "#f2f1ec"
+
+  // Closes the battery bay, like the cover of a TV remote. The battery stays in the unit when it comes off.
+  // Its left edge hooks behind the back cover. The other end swings shut and clicks. No tools.
+  // To take the battery out: swing the rear leg open, take this cover off, unplug the battery, pull the clip back, and tip the battery out at the bottom.
+  sketch outer_plan on xz(-51.4 mm) { s = polygon([[-143.4 mm, 0.4 mm], [58 mm, 0.4 mm], [58 mm, 86.4 mm], [44 mm, 86.4 mm], [44 mm, 90.8 mm], [-44 mm, 90.8 mm], [-44 mm, 86.4 mm], [-66.4 mm, 86.4 mm], [-66.4 mm, 90.8 mm], [-143.4 mm, 90.8 mm]]) }
+  outer = extrude(outer_plan, 3 mm, down: true)
+  // This long lip goes behind the back cover first. It is the hinge.
+  sketch lip_plan on xy(16 mm) { s = polygon([[-148.7 mm, 49.6 mm], [-140.4 mm, 49.6 mm], [-140.4 mm, 51.5 mm], [-143.4 mm, 51.5 mm], [-143.4 mm, 51.2 mm], [-148.7 mm, 51.2 mm]]) }
+  lip = extrude(lip_plan, 68 mm)
+  // A shallow pocket clears the top of the spring clip.
+  sketch clip_pocket_plan on xz(-50.4 mm) { s = polygon([[19 mm, 26.1 mm], [28.4 mm, 26.1 mm], [28.4 mm, 47.1 mm], [19 mm, 47.1 mm]], corner: 1 mm) }
+  clip_pocket = cut(clip_pocket_plan, depth: 2.6 mm)
+  // The latch slides on two posts, and its two spring arms push against the two stops.
+  sketch posts_plan on xz(-45.9 mm) { s = repeat(circle(d: 5 mm), at: [[48.3 mm, 32.6 mm], [48.3 mm, 60.6 mm]]) + repeat(rect(3.2 mm, 6 mm), at: [[32 mm, 7.6 mm], [32 mm, 85.6 mm]]) }
+  posts = extrude(posts_plan, 5.6 mm, down: true)
+  pilots = hole(place(origin: [0, 45.9 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[48.3 mm, 32.6 mm], [48.3 mm, 60.6 mm]], d: 2.7 mm, depth: 8 mm)
+  sketch grip_slot_plan on xz(-50.4 mm) { s = polygon([[39.4 mm, 38.3 mm], [53.6 mm, 38.3 mm], [53.6 mm, 54.9 mm], [39.4 mm, 54.9 mm]], corner: 1 mm) }
+  grip_slot = cut(grip_slot_plan, depth: 5 mm)
+  // The battery's percentage display shows through this open hole. No clear disc, no glue. The rim on the inside ends 0.7 mm in front of the battery, so little dust gets past it.
+  // rough: Where the display sits on the battery is scaled from the seller's picture. Check it on the real one.
+  sketch window_rim_plan on xz(-49.8 mm) { s = circle(d: 25.6 mm, center: [-12 mm, 46.6 mm]) }
+  window_rim = extrude(window_rim_plan, 1.8 mm, down: true)
+  window = hole(place(origin: [0, 54.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-12 mm, -46.6 mm]], d: 22 mm, countersink_d: 24 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame pad_one = place(origin: [-98 mm, 51.4 mm, 46.6 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame pad_two = place(origin: [-46 mm, 51.4 mm, 46.6 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame post_tops = axis(pilots, at: posts.start)
+  frame print_bed = place(outer.end, at: [-27 mm, 46 mm])
+}

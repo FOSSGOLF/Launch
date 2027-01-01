@@ -1,0 +1,18 @@
+partdown 3
+part "Tilt sensor cable" {
+  bought
+  designation "Qwiic or STEMMA QT cable with a plug at both ends, 30 cm"
+  material "Cable" (density: 1600 kg/m3)
+  mass 3 g
+  color "#e2b714"
+  // Drawn where it runs in the case: x to the right seen from the front, y back from the front face, z up.
+  sketch plug_1_plan on xy(171.9 mm) { body = rect(3.5 mm, 6.2 mm, center: [-129 mm, 15.8 mm]) }
+  plug_1 = extrude(plug_1_plan, 4 mm)
+  sketch plug_3_plan on xy(67.5 mm) { body = rect(3.3 mm, 3.8 mm, center: [34 mm, 26.5 mm]) }
+  plug_3 = extrude(plug_3_plan, 6 mm)
+  color plug_3 "#23262a"
+  cable_2 = tube(along: [[-127.4 mm, 16 mm, 173.9 mm], [-123.8 mm, 16 mm, 173.9 mm], [-119.24 mm, 40.44 mm, 165.64 mm], [-100.99 mm, 45.97 mm, 157.26 mm], [-49.92 mm, 47.07 mm, 135.26 mm], [-9.51 mm, 41 mm, 113.2 mm], [-1.56 mm, 41.45 mm, 109.04 mm], [6.49 mm, 49.14 mm, 96.08 mm], [11.7 mm, 49.4 mm, 90.7 mm], [19 mm, 49.43 mm, 90.6 mm], [21.34 mm, 48.45 mm, 89.48 mm], [23.92 mm, 45.48 mm, 88.39 mm], [27.59 mm, 26.88 mm, 82.05 mm], [29.5 mm, 26.3 mm, 70.5 mm], [32.4 mm, 26.3 mm, 70.5 mm]], d: 2.2 mm, bend: 2 mm)
+  color plug_1 "#23262a"
+  color cable_2 "#e2b714"
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

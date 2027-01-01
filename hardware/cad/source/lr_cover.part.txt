@@ -1,0 +1,17 @@
+partdown 3
+part "Long-range radar cover (white ASA)" {
+  material "ASA"
+  made by print(walls: 3, infill: 100, layer: 0.15 mm)
+  color "#f2f1ec"
+
+  // For later. It closes the bay when the radar goes in. The screws are above and below the radar, so there is no metal in front of it.
+  sketch outer_plan on xz(-17 mm) { s = polygon([[-109.7 mm, 97.7 mm], [109.7 mm, 97.7 mm], [109.7 mm, 246.7 mm], [-109.7 mm, 246.7 mm]]) }
+  outer = extrude(outer_plan, 2 mm, down: true)
+  screw_holes = hole(outer.start, at: [[-104 mm, 100.5 mm], [-104 mm, 243.9 mm], [-42 mm, 100.5 mm], [-42 mm, 243.9 mm], [-10 mm, 100.5 mm], [-10 mm, 243.9 mm], [53 mm, 100.5 mm], [53 mm, 243.9 mm], [104 mm, 243.9 mm]], d: 3.4 mm, countersink_d: 6.2 mm)
+  // Clears the tip of a Raspberry Pi screw.
+  sketch tip_room_plan on xz(-18.1 mm) { s = circle(d: 4 mm, center: [67 mm, 102.5 mm]) }
+  tip_room = cut(tip_room_plan, depth: 1.9 mm)
+  frame case = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_seats = axis(screw_holes, at: outer.start)
+  frame print_bed = place(outer.start, at: [0, 165 mm])
+}

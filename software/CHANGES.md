@@ -2,6 +2,12 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: no hit time counts as the wrong time
+
+| Changed | Why |
+|---|---|
+| The cameras' numbers are shown, and their launch angle corrects ball speed, only when the radar and the cameras both have a hit time and the two agree (`server/join.py`) | The first version of this check let a missing time through as if it agreed. Found in review: with a passed camera angle and either time missing, ball speed still moved from 120.0 to 122.1 mph. Not knowing is now a no. The result is kept with a note, and numbers on trial still go out on trial |
+
 ## December 31, 2026: three fixes from the code review
 
 | Changed | Why |

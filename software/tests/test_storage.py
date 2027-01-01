@@ -246,7 +246,7 @@ async def test_a_mistimed_camera_result_is_kept_but_not_shown(tmp_path):
     await b.unit.pictures(uid, small())
     assert b.last() == before and before["launch_angle_vertical"] == 9.0
     kept = b.store.attempt(uid)
-    assert kept.camera_values == camera and kept.cameras_mistimed
+    assert kept.camera_values == camera and not kept.cameras_on_time
     assert "the cameras saw the hit +12.0 ms from the radar's time" in kept.notes
 
 

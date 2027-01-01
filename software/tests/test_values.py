@@ -86,6 +86,28 @@ def test_a_passed_camera_angle_corrects_ball_speed_only_when_its_hit_is_the_rada
     assert late == radar
 
 
+NAN, INF = float("nan"), float("inf")
+
+
+@pytest.mark.parametrize("radar_hit,camera_hit,on_time", [
+    (1000.0, 1000.0, True), (0.0, 0.0, True),
+    (1000.0, 1000.0022, True), (1000.0, 999.9978, True), (1000.0, 1000.0023, False), (1000.0, 999.9977, False),
+    (None, 1000.0, False), (1000.0, None, False), (None, None, False),
+    (NAN, 1000.0, False), (1000.0, NAN, False), (NAN, NAN, False),
+    (INF, 1000.0, False), (1000.0, -INF, False), (INF, INF, False),
+])
+def test_camera_numbers_are_shown_only_when_both_hit_times_are_known_and_agree(radar_hit, camera_hit, on_time):
+    passes = Passes((entry("launch_angle_vertical"),))
+    radar = sent(passes, line=capture(up=12.0), impact_timestamp=radar_hit)
+    both = sent(passes, camera=up(30.0), line=capture(up=12.0), camera_hit=camera_hit, impact_timestamp=radar_hit)
+    if on_time:
+        assert both["launch_angle_vertical"] == 30.0
+        assert all(both[n] > radar[n] for n in ("ball_speed_mph", "smash_factor"))
+        assert both["carry_spin_adjusted"] != radar["carry_spin_adjusted"]
+    else:
+        assert both == radar  # speed, smash and carry included
+
+
 def test_a_mistimed_swing_shows_no_camera_number_but_keeps_trying_the_rest():
     passes = Passes((entry("club_path_deg"),))
     camera = {"club_path_deg": Value(3.0, "measured"), "club_angle_deg": Value(-4.0, "measured")}
@@ -146,7 +168,7 @@ def test_a_better_result_replaces_the_radars_own_quick_one():
 
 def test_the_target_line_comes_off_every_direction_and_nothing_else():
     camera = {n: Value(3.0) for n in ("club_path_deg", "face_angle_deg", "face_to_path_deg", "club_angle_deg", "swing_direction_deg", "launch_angle_horizontal")}
-    out = sent(ALL, NOW | {"target_line_deg": 1.0}, camera=camera)
+    out = sent(ALL, NOW | {"target_line_deg": 1.0}, camera=camera, camera_hit=SAME_PICTURE)
     assert [out[n] for n in camera] == [2.0, 2.0, 3.0, 3.0, 2.0, 2.0]
 
 
@@ -192,9 +214,6 @@ def test_spin_may_miss_shots_but_never_read_double_or_half():
     good = [(6000 + 100 * (-1) ** i, 6000.0) for i in range(15)]
     assert score("spin_rpm", good + [(None, 6000.0)] * 20).passed
     assert "double or half" in " ".join(score("spin_rpm", good + [(3010.0, 6000.0)]).why_not)
-
-
-NAN, INF = float("nan"), float("inf")
 
 
 @pytest.mark.parametrize("number,real", [("ball_speed_mph", 100.0), ("launch_angle_vertical", 20.0), ("spin_rpm", 6000.0)])

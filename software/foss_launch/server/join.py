@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from ..metrics import Value
-from .openflight_values import from_capture, from_shot, impact_time, shot_time
+from .openflight_values import from_capture, from_shot, impact_time, number, shot_time
 
 SAME_SWING_S = 0.5
 """A second trigger this soon after the first is the same swing."""
@@ -61,13 +61,15 @@ class Attempt:
 
     @property
     def cameras_late_s(self) -> float | None:
-        """The cameras' hit after the radar's. None if either didn't measure one."""
-        radar = impact_time(self.of_shot or {})
-        return None if radar is None or self.camera_hit is None else self.camera_hit - radar
+        """The cameras' hit after the radar's. None if either has no real time for it."""
+        radar, cameras = impact_time(self.of_shot or {}), number(self.camera_hit)
+        return None if radar is None or cameras is None else cameras - radar
 
     @property
-    def cameras_mistimed(self) -> bool:
-        return abs(self.cameras_late_s or 0.0) > ONE_PICTURE_S
+    def cameras_on_time(self) -> bool:
+        """Both saw the same hit. Not knowing is a no."""
+        late = self.cameras_late_s
+        return late is not None and abs(late) <= ONE_PICTURE_S
 
     def disagreements(self) -> list[str]:
         """Radar and cameras are never averaged. If they're further apart than both allow, it's noted."""
@@ -196,8 +198,12 @@ class Joiner:
         a.camera_hit = hit
         a.ball_stayed = ball_stayed
         a.notes += notes
-        if a.cameras_mistimed:
-            a.notes.append(f"the cameras saw the hit {1000 * a.cameras_late_s:+.1f} ms from the radar's time")
+        if values and not a.cameras_on_time:
+            late = a.cameras_late_s
+            a.notes.append(
+                "no hit time from both the radar and the cameras to compare" if late is None
+                else f"the cameras saw the hit {1000 * late:+.1f} ms from the radar's time"
+            )
         if a.state not in ("shot", "final"):
             return []
         return self._changed(a)

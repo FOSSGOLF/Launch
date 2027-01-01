@@ -20,7 +20,7 @@ export const Icon = ({ name }: { name: string }) => (
   </svg>
 )
 
-/** The face seen from the front, with the hit on it. No dot if the spot wasn't read. */
+/** The face seen from the front, with the hit on it. A line if how high it was wasn't read, and nothing if neither was. */
 export function Face({ shot, club }: { shot: Shot | undefined; club?: string }) {
   const id = useId().replace(/\W/g, '')
   const side = valueOf(shot, 'offset'), up = valueOf(shot, 'height')
@@ -43,9 +43,13 @@ export function Face({ shot, club }: { shot: Shot | undefined; club?: string }) 
       <path className="edge" d={h.edge} mask={`url(#${id}m)`} />
       <path className="fine" d={h.face + h.lines} />
       <path className="cross" d={`M${left} ${cy}H${right}M${cx} ${top}V${bottom}${ticks}`} />
-      {hasHit(shot) && <>
+      {hasHit(shot) && up !== null && <>
         {error > 0 && <circle className="unsure" cx={x} cy={y} r={dot + error * h.mm} />}
         <circle className="hit" cx={x} cy={y} r={dot} />
+      </>}
+      {hasHit(shot) && up === null && <>
+        {error > 0 && <rect className="unsure" x={x - error * h.mm} y={top} width={2 * error * h.mm} height={bottom - top} />}
+        <path className="hitLine" d={`M${x} ${top}V${bottom}`} />
       </>}
     </svg>
   )

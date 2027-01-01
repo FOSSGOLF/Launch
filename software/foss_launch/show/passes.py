@@ -90,20 +90,22 @@ class Score:
     bad: int = 0
     passed: bool = False
     why_not: tuple[str, ...] = field(default=())
+    mark: float = math.inf
 
 
 # Student's t for a two-sided 95% range, by degrees of freedom.
 _T95 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23, 11: 2.20, 12: 2.18, 13: 2.16, 14: 2.14, 19: 2.09, 29: 2.05}
 
 
-def score(number: str, pairs: Iterable[tuple[float | None, float]]) -> Score:
+def score(number: str, pairs: Iterable[tuple[float | None, float]], *, putts: bool = False) -> Score:
     """Score (ours, theirs) for the check shots only. Ours is None where it showed a dash.
 
     A reading that isn't a real number, on either side, can't be scored, and the set can't pass with
     it in. It's a mistake to look into and not a dash.
     """
     metric = METRICS[number]
-    if metric.pass_mark is None:
+    mark = metric.putt_mark if putts else metric.pass_mark
+    if mark is None:
         raise ValueError(f"{number} has no pass mark of its own")
     pairs = list(pairs)
     broken = [(a, b) for a, b in pairs if not _usable(a, b, metric.relative)]
@@ -112,7 +114,7 @@ def score(number: str, pairs: Iterable[tuple[float | None, float]]) -> Score:
     why = [f"{len(broken)} of {len(pairs)} pairs can't be compared, like {broken[0]}"] if broken else []
     if not errors:
         return Score(number, len(pairs), 0, why_not=(*why, "nothing was read"))
-    n, mark = len(errors), metric.pass_mark
+    n = len(errors)
     average = sum(map(abs, errors)) / n
     bias = sum(errors) / n
     spread = math.sqrt(sum((e - bias) ** 2 for e in errors) / (n - 1)) if n > 1 else 0.0
@@ -134,14 +136,13 @@ def score(number: str, pairs: Iterable[tuple[float | None, float]]) -> Score:
         why.append("a reading was double or half the real spin")
     return Score(
         number, len(pairs), n, average, bias, spread, (bias - half, bias + half),
-        tuple(sorted(errors, key=abs, reverse=True)[:3]), bad, not why, tuple(why),
+        tuple(sorted(errors, key=abs, reverse=True)[:3]), bad, not why, tuple(why), mark,
     )
 
 
 def is_close_call(result: Score) -> bool:
     """Passed, but near enough to its mark that about 10 more shots come first."""
-    mark = METRICS[result.number].pass_mark
-    return result.passed and result.average_error is not None and result.average_error > 0.8 * mark
+    return result.passed and result.average_error is not None and result.average_error > 0.8 * result.mark
 
 
 def _usable(ours: float | None, theirs: float | None, relative: bool) -> bool:

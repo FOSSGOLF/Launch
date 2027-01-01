@@ -20,6 +20,8 @@ from .flight import typical_launch
 FEET = 1 / 0.3048
 MAX_SMASH = 1.55
 """Above this the club speed was read wrong. A little over the real limit, to allow for both errors."""
+MAX_PUTT_SMASH = 1.9
+"""A putter has hardly any loft, so the ball leaves faster for its speed."""
 
 
 def correct_speeds(
@@ -40,10 +42,10 @@ def correct_speeds(
     return out
 
 
-def smash(values: Mapping[str, Value]) -> dict[str, Value]:
+def smash(values: Mapping[str, Value], most: float = MAX_SMASH) -> dict[str, Value]:
     ball, club = values.get("ball_speed_mph"), values.get("club_speed_mph")
     if ball is None or club is None or club.value <= 0:
         return {}
     ratio = ball.value / club.value
     kind = "estimated" if ball.kind == "estimated" else "calculated"
-    return {"smash_factor": Value(ratio, kind)} if ratio <= MAX_SMASH else {}
+    return {"smash_factor": Value(ratio, kind)} if ratio <= most else {}

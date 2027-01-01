@@ -54,6 +54,7 @@ FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "side": (("side_yards", "yd"),),
     "peak_height": (("peak_height_ft", "ft"),),
     "landing_angle": (("landing_angle_deg", "deg"),),
+    "putt_distance": (("putt_distance_ft", "ft"),),  # the roll on a flat green, always estimated
     # The app has no place for these four yet.
     "face_to_path": (("face_to_path_deg", "deg"),),
     "spin_loft": (("spin_loft_deg", "deg"),),
@@ -139,7 +140,8 @@ def read_0_1_0(shot: Mapping) -> dict[str, list[Number]]:
 
 # A session
 
-TAGS = ("location", "ball_type", "ball_dots")
+TAGS = ("location", "ball_type", "ball_dots", "green_speed_ft")
+"""The green speed is None on a shot that isn't a putt."""
 
 
 @dataclass
@@ -220,6 +222,9 @@ class AppSide:
                 self._agree("tags")
             case "unit_status":
                 self.status = dict(data)
+                # After a practice stroke with the putter there's no shot and no "failed". Only this says it's over.
+                if data.get("state") != "reading" and self.doing != "failed":
+                    self.doing = None
 
     def _state(self, data: Mapping) -> None:
         self.ours = _number(data.get("message_version")) is not None

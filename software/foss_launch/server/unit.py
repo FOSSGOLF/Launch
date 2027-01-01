@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections import deque
 from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from ..solve.solver import Solved, solve
 from ..store.database import Store
 from ..store.files import ClipFolder
 from .join import FINAL_S, Attempt, Effect, Joiner
-from .openflight_values import from_shot
+from .openflight_values import from_shot, impact_time
 from .publish import build_shot
 from .session_log import SessionLog
 from .settings import DISTANCES, Distances, UnitSettings
@@ -49,6 +50,8 @@ class Unit:
         self.recordings = recordings
         self.clips = clips
         self.solver = solver or _solve_here
+        self._told: deque[str] = deque(maxlen=20)
+        """Clubs OpenFlight was told and hasn't confirmed yet."""
         self.joiner = Joiner()
         self.joiner.restore(store.unfinished())
         self.settings = UnitSettings.model_validate(store.setting("unit") or {})
@@ -68,6 +71,7 @@ class Unit:
         now, s = self.clock(), self.situation
         if event == "connected":
             s.openflight, s.ball = True, None
+            self._told.clear()
             if self.to_openflight:
                 await self._tell_openflight_the_club()
                 await self.to_openflight("get_iwr_setup", None)
@@ -78,7 +82,13 @@ class Unit:
         elif event == "radar_ready":
             s.radar_busy_until = 0.0
         elif event == "club_changed":
-            if data.get("selected") and data.get("club") != self.settings.club:
+            if not data.get("selected"):
+                pass
+            elif data.get("club") in self._told:
+                # Its answer to us, which can come after another club was picked here.
+                while self._told.popleft() != data["club"]:
+                    pass
+            elif data.get("club") != self.settings.club:
                 await self.set_club(str(data.get("club")), tell_openflight=False)
         elif event == "session_state":
             if "mock_mode" in data:
@@ -114,6 +124,10 @@ class Unit:
                 self.situation.radar_busy_until = now + FULL_RECORDING_S
         elif state == "failed":
             await self._do(self.joiner.failed(now))
+            if self.settings.club == PUTTER and self.cameras.recording:
+                return  # the cameras may still have the putt
+        if state == "calculating" and not self.joiner.busy():
+            return  # the cameras already finished this putt, so nothing would say it's over
         if state in ("capturing", "calculating", "failed"):
             await self.send("shot_processing", {"state": state})
 
@@ -124,7 +138,19 @@ class Unit:
         if not live and self.store.knows(shot):
             return
         self.joiner.log_file = self.log.name
-        await self._do(self.joiner.shot(shot, now))
+        await self._radar_shot(shot, now)
+
+    async def _radar_shot(self, shot: Mapping, now: float) -> None:
+        impact = impact_time(shot)
+        self._recall_putts(impact)
+        since = self.store.setting("putter_since") or 0.0
+        putting = self.settings.club == PUTTER and (impact is None or impact >= since)
+        await self._do(self.joiner.shot(shot, now, putting))
+
+    def _recall_putts(self, hit: float | None) -> None:
+        """Finished ones too. What belongs to a putt can come long after it, when this program stopped in between."""
+        if hit is not None:
+            self.joiner.restore([a for a in self.store.swings_near(hit) if a.putt and self.joiner.find(a.uid) is None])
 
     async def read_log(self) -> None:
         if not self.mode_known:
@@ -137,7 +163,7 @@ class Unit:
             else:
                 if self.joiner.live(entry) is None and not self.store.knows(entry):
                     self.joiner.log_file = file
-                    await self._do(self.joiner.shot(_as_sent(entry), now))
+                    await self._radar_shot(_as_sent(entry), now)
                 await self._do(self.joiner.radar_finished(entry, file, now))
 
     # Cameras and the solver
@@ -165,6 +191,9 @@ class Unit:
             await self.solved(uid, Solved(notes=["the cameras aren't calibrated"]))
             return
         a = self.joiner.find(uid)
+        if a and a.putt:
+            await self.solved(uid, await self.solver(self.cameras.rig, clips, hand=hand, putt=True))
+            return
         # Nothing can be sent before the radar's own shot, and one camera needs its speeds.
         until = self.clock() + FINAL_S
         while a and a.state == "open" and self.clock() < until:
@@ -173,10 +202,15 @@ class Unit:
 
     async def solved(self, uid: str, got: Solved) -> None:
         a = self.joiner.find(uid)
+        if a and a.putt:
+            self._recall_putts(got.hit)
         await self._do(self.joiner.solved(uid, got.values, got.notes, self.clock(), got.ball_stayed, got.hit))
         if a and a.camera_done:
             a.notes += [n for n in a.disagreements() if n not in a.notes]
             self._save_attempt(a)
+        if a and a.putt and a.state == "failed":
+            await self.send("shot_processing", {"state": "failed"})
+        await self.tick()
 
     async def resume(self) -> None:
         """Pictures that were kept but not worked out when this program stopped."""
@@ -185,22 +219,30 @@ class Unit:
                 await self._work_out(a.uid, kept[0], kept[1]["hand"])
 
     async def ball_left(self) -> None:
-        """The backup trigger: a camera saw the ball go."""
-        await self._do(self.joiner.capturing(self.clock(), self.cameras.recording, "camera"))
+        """A camera saw the ball go: the backup trigger, and the only one for a putt."""
+        new = self.joiner.capturing(self.clock(), self.cameras.recording, "camera")
+        await self._do(new)
+        if new:
+            await self.send("shot_processing", {"state": "capturing"})
+        await self.tick()
 
     # From the screen and the Mac
 
     async def set_club(self, club: str, *, tell_openflight: bool = True) -> None:
         if club not in CLUBS:
             return
+        if club == PUTTER != self.settings.club:
+            self.store.set_setting("putter_since", self.clock())
         self._change(club=club)
         if tell_openflight:
             await self._tell_openflight_the_club()
         await self.send("club_changed", {"club": club, "selected": True})
         await self._send_number_states()
+        await self.tick()  # a putt needs other things to be ready than a full swing
 
     async def _tell_openflight_the_club(self) -> None:
         if self.to_openflight and self.settings.club != PUTTER:  # it would turn a putter down
+            self._told.append(self.settings.club)
             await self.to_openflight("set_club", {"club": self.settings.club})
 
     async def set_tags(self, **tags) -> None:
@@ -214,6 +256,8 @@ class Unit:
         if saved is None:
             return False
         tags = {k: v for k, v in tags.items() if v is not None}
+        if saved["sent"]["club"] != PUTTER and tags.pop("green_speed_ft", None) and not tags:
+            return False
         attempt = self.store.attempt(saved["uid"])
         settings = saved["settings"] | tags
         # Spin passes for one kind of ball only, so what may be shown is worked out again.
@@ -269,7 +313,7 @@ class Unit:
     # What's sent on connecting
 
     def tags(self) -> dict:
-        return self.settings.model_dump(include={"location", "ball_type", "ball_dots"})
+        return self.settings.model_dump(include={"location", "ball_type", "ball_dots", "green_speed_ft"})
 
     def session_state(self) -> dict:
         return {
@@ -290,7 +334,7 @@ class Unit:
         now, s = self.clock(), self.situation
         await self._do(self.joiner.tick(now))
         s.cameras, s.reading, s.aligned = self.cameras.count, self.joiner.busy(), self.settings.aligned
-        s.light_ok = self.cameras.light_ok
+        s.light_ok, s.putting = self.cameras.light_ok, self.settings.club == PUTTER
         s.ball_seen = not self.cameras.count or self.cameras.ball() is not None
         status = unit_status(s, now)
         if status.can_shoot or status.state == "reading":
@@ -340,6 +384,8 @@ class Unit:
         else:
             timestamp = self.store.free_timestamp(a.of_timestamp)
             settings = (a.settings or self._settings_now()) | {"pretend": self.situation.pretend}
+            if a.settings is None and settings["club"] == PUTTER:
+                settings["club"] = (a.of_shot or {}).get("club")  # a full swing from before the putter was picked
         sent = build_shot(a, timestamp, settings, self.passes)
         # Saved first. Sending lets other work in, such as a tag being corrected, and saving after it
         # would put the old tag back.
@@ -350,7 +396,7 @@ class Unit:
     def _settings_now(self) -> dict:
         body = self.situation.body or {}
         return self.settings.model_dump(
-            include={"club", "location", "ball_type", "ball_dots", "hand", "target_line_deg"}
+            include={"club", "location", "ball_type", "ball_dots", "hand", "target_line_deg", "green_speed_ft"}
         ) | {
             "distances": self.distances, "tilt_deg": body.get("tilt_deg"),
             "not_level": bool(body.get("not_level")), "pretend": self.situation.pretend,

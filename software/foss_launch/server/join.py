@@ -12,6 +12,7 @@ import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
+from ..clubs import PUTTER
 from ..metrics import Value
 from .openflight_values import from_capture, from_shot, impact_time, number, shot_time
 
@@ -22,6 +23,8 @@ FINAL_S = 15.0
 """Longest wait for late numbers after the shot itself."""
 BEFORE_S, AFTER_S = 1.0, 0.25
 """With no clip, how far before and after `capturing` the hit can have been."""
+LATE_S = 1.5
+"""The radar's trigger for a putt comes at most this long after the hit. Any later, and it's for something else."""
 ONE_PICTURE_S = 1 / 450
 """The radar's hit and the cameras' may be this far apart and still be the same moment."""
 RADAR_ERROR_DEG = 1.0
@@ -52,7 +55,14 @@ class Attempt:
     camera_hit: float | None = None
     """When the cameras saw the hit."""
     ball_stayed: bool = False
+    late_for: str | None = None
+    """Probably only the radar's late trigger for this earlier putt. Nobody waits for it, but the cameras still decide."""
     notes: list[str] = field(default_factory=list)
+
+    @property
+    def putt(self) -> bool:
+        """Putting mode was on. Then the cameras are enough, and a radar shot hardly ever comes."""
+        return (self.settings or {}).get("club") == PUTTER
 
     def values(self) -> dict[str, Value]:
         """Radar first, then the Pi's slower radar result, then the cameras' own numbers."""
@@ -97,7 +107,7 @@ class Loose:
 
 
 Effect = tuple[str, object]
-"""("opened" | "shot" | "update" | "closed", Attempt) or ("loose", Loose)."""
+"""("opened" | "shot" | "update" | "closed" | "kept", Attempt) or ("loose", Loose)."""
 
 
 class Joiner:
@@ -115,19 +125,22 @@ class Joiner:
             if 0 <= now - a.opened < SAME_SWING_S and a.state in ("open", "shot"):
                 if trigger not in a.trigger.split("+"):
                     a.trigger += "+" + trigger
+                    a.late_for = None
                 return []
         return [("opened", self._open(now, trigger, cameras))]
 
     def failed(self, now: float) -> list[Effect]:
-        waiting = [a for a in self.attempts if a.state == "open"]
+        # The radar always fails on a putt, which says nothing about the cameras.
+        waiting = [a for a in self.attempts if a.state == "open" and not (a.putt and a.cameras_wanted)]
         if not waiting:
             return []
         a = waiting[0]  # OpenFlight works through its captures in order
         a.state = "failed"
         return [("closed", a)]
 
-    def shot(self, data: Mapping, now: float) -> list[Effect]:
-        """`shot`, `shot_update`, a shot in `session_state` or `shot_detected` in the log."""
+    def shot(self, data: Mapping, now: float, putting: bool = False) -> list[Effect]:
+        """`shot`, `shot_update`, a shot in `session_state` or `shot_detected` in the log. `putting`: the
+        putter was picked when it was hit, which only counts if it fits no swing."""
         known = self.live(data)
         if known:
             if known.of_shot == dict(data):
@@ -136,6 +149,23 @@ class Joiner:
             return self._changed(known)
         impact = impact_time(data)
         fits = [a for a in self.attempts if a.state == "open" and self._could_be(a, impact)]
+        putt = self._putt_of(impact, now)
+        if putt and all(a.putt for a in fits):
+            # Hard enough for the radar, which also reads practice strokes. Only the cameras can say there
+            # was a putt, so this waits for them, or joins what they said. It's kept either way.
+            self._add_radar(putt, data)
+            out: list[Effect] = [("update" if putt.state == "final" else "kept", putt)]
+            extra = self._late_trigger_of(putt, impact)
+            if extra:
+                extra.late_for = putt.uid
+                extra.notes.append("probably the radar's late trigger for the putt before it")
+                out.append(("kept", extra))
+            if putt.state == "open" and not putt.cameras_wanted:
+                putt.state = "no_shot"  # there's nobody to ask
+                putt.notes.append("no camera to say whether it was a putt")
+            return out
+        if putting and not fits:
+            return [("loose", Loose("radar shot", "the putter was picked, and no camera saw a putt then", data))]
         if len(fits) == 1:
             a = fits[0]
         else:
@@ -144,10 +174,7 @@ class Joiner:
             if len(fits) > 1:
                 a.notes.append(f"fits {len(fits)} triggers, so no pictures were joined")
         a.state = "shot"
-        a.of_shot = dict(data)
-        a.log_file = self.log_file
-        a.shot_number = data.get("shot_number")
-        a.of_timestamp = data.get("timestamp")
+        self._add_radar(a, data)
         a.impact = impact if impact is not None else shot_time(data)
         a.shot_at = now
         out: list[Effect] = [("shot", a)]
@@ -156,6 +183,32 @@ class Joiner:
             a.capture = early[0]
             out.append(("update", a))
         return out
+
+    def _putt_of(self, impact: float | None, now: float) -> Attempt | None:
+        """The putt closest to this radar shot, still waiting for the cameras or not."""
+        fits = [
+            a for a in self.attempts
+            if a.putt and a.of_shot is None and self._could_be(a, impact)
+            and (a.state == "open" or impact is not None)
+        ]
+        at = now if impact is None else impact
+        return min(fits, key=lambda a: abs(at - (a.opened if a.impact is None else a.impact)), default=None)
+
+    def _late_trigger_of(self, putt: Attempt, impact: float | None) -> Attempt | None:
+        """The radar can notice a putt so long after the cameras that it looked like another one."""
+        if impact is None or "radar" in putt.trigger.split("+"):
+            return None
+        return next((
+            a for a in self.attempts
+            if a.putt and a.state == "open" and a.trigger == "radar" and a.of_shot is None
+            and putt.opened < a.opened <= impact + LATE_S
+        ), None)
+
+    def _add_radar(self, a: Attempt, data: Mapping) -> None:
+        a.of_shot = dict(data)
+        a.log_file = self.log_file
+        a.shot_number = data.get("shot_number")
+        a.of_timestamp = data.get("timestamp")
 
     def capture_line(self, entry: Mapping, log_file: str, now: float) -> list[Effect]:
         fits = [a for a in self.attempts if self._is_capture_of(entry, log_file, a)]
@@ -200,15 +253,25 @@ class Joiner:
         a.camera_hit = hit
         a.ball_stayed = ball_stayed
         a.notes += notes
+        if a.putt and a.state == "open":
+            same = hit is not None and any(
+                b.putt and b is not a and b.state == "final" and b.impact is not None and abs(b.impact - hit) <= AFTER_S
+                for b in self.attempts
+            )
+            if same:
+                a.notes.append("the same putt as the one before it")
+            if same or not values:
+                a.state = "no_shot" if same or ball_stayed or a.late_for else "failed"
+                return [("closed", a)]
+            a.state, a.impact, a.shot_at = "final", hit, now
+            return [("shot", a)]
         if values and not a.cameras_on_time:
             late = a.cameras_late_s
             a.notes.append(
                 "no hit time from both the radar and the cameras to compare" if late is None
                 else f"the cameras saw the hit {1000 * late:+.1f} ms from the radar's time"
             )
-        if a.state not in ("shot", "final"):
-            return []
-        return self._changed(a)
+        return self._changed(a) if a.state in ("shot", "final") else []
 
     def tick(self, now: float) -> list[Effect]:
         out: list[Effect] = []
@@ -230,7 +293,7 @@ class Joiner:
     # Helpers
 
     def busy(self) -> bool:
-        return any(a.state in ("open", "shot") for a in self.attempts)
+        return any(a.state in ("open", "shot") and not a.late_for for a in self.attempts)
 
     def find(self, uid: str) -> Attempt | None:
         return next((a for a in self.attempts if a.uid == uid), None)
@@ -262,6 +325,8 @@ class Joiner:
     def _could_be(a: Attempt, impact: float | None) -> bool:
         if impact is None:
             return True  # the pretend radar gives no hit time
+        if a.putt:  # its pictures go back to the resting ball, seconds before
+            return abs(impact - a.impact) <= AFTER_S if a.impact is not None else a.opened - BEFORE_S <= impact <= a.opened + AFTER_S
         if a.clips:
             return all(first <= impact <= last for first, last in a.clips.values())
         return a.opened - BEFORE_S <= impact <= a.opened + AFTER_S
@@ -275,7 +340,9 @@ class Joiner:
         )
 
     def _changed(self, a: Attempt) -> list[Effect]:
-        """One update, final if that was the last piece."""
+        """One update, final if that was the last piece. None for a swing that hasn't become a shot."""
+        if a.state not in ("shot", "final"):
+            return [("kept", a)]
         return self._finish_if_done(a) or [("update", a)]
 
     def _finish_if_done(self, a: Attempt) -> list[Effect]:

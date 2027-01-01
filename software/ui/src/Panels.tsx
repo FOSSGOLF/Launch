@@ -1,7 +1,7 @@
 // Everything that opens over the tiles: pages, clubs, history, brightness, settings and one number's last shots.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Face, Flight, Icon } from './art'
-import { allowed, basePages, clubName, clubs, groups, layouts, hasHit, metrics, pagesThere, text, tilesOf, valueOf, word } from './metrics'
+import { allowed, basePages, clubName, clubs, groups, hitText, layouts, metrics, pagesThere, putting, text, tilesOf, valueOf, word } from './metrics'
 import { grid } from './Tiles'
 import { ask, change, currentShot, now, savePages, shotNumber, useUnit, type Pages, type Shot } from './unit'
 
@@ -41,9 +41,11 @@ const Opt = ({ on, children, ...rest }: { on?: boolean; children: ReactNode } & 
 export function editPages(edit: (p: Pages) => void) {
   const saved = now().pages
   const p: Pages = structuredClone(saved ?? { page: 0, pages: basePages.map(({ count, tiles }) => ({ count, tiles })) })
+  for (const { count, tiles } of basePages.slice(p.pages.length)) p.pages.push({ count, tiles }) // saved before there was this page
   edit(p)
   savePages(p)
 }
+export const showPage = (page: number) => (putting(now()) ? change({ puttPage: page }) : editPages((p) => (p.page = page)))
 
 export function Panels({ panel, go, page, align }: { panel: Panel; go: Go; page: number; align: () => void }) {
   const u = useUnit()
@@ -55,7 +57,7 @@ export function Panels({ panel, go, page, align }: { panel: Panel; go: Go; page:
     case 'displays':
       return (
         <Dialog title="Displays" small close={close}><div className="list">
-          {pagesThere(u).map((i) => <Opt key={i} on={i === page} onClick={() => { editPages((p) => (p.page = i)); close() }}>{basePages[i]!.name}{i === page && <Icon name="check" />}</Opt>)}
+          {pagesThere(u).map((i) => <Opt key={i} on={i === page} onClick={() => { showPage(i); close() }}>{basePages[i]!.name}{i === page && <Icon name="check" />}</Opt>)}
           <button className="soft" onClick={() => go({ is: 'settings', tab: 'tiles' })}><Icon name="gear" />Display settings</button>
         </div></Dialog>
       )
@@ -105,7 +107,7 @@ export function Panels({ panel, go, page, align }: { panel: Panel; go: Go; page:
 function Pick({ old, page, go, back }: { old: string | undefined; page: number; go: Go; back?: boolean }) {
   const u = useUnit()
   // Only what may be shown. A group with nothing in it isn't there.
-  const there = Object.entries(groups).map(([name, g]) => [name, Object.keys(g).filter((k) => allowed(u, k))] as const).filter(([, k]) => k.length)
+  const there = Object.entries(groups).map(([name, g]) => [name, Object.keys(g).filter((k) => allowed(u, k, page))] as const).filter(([, k]) => k.length)
   const [tab, setTab] = useState(there.find(([, k]) => old && k.includes(old))?.[0] ?? there[0]?.[0] ?? '')
   const done = () => go(back ? { is: 'settings', tab: 'tiles' } : null)
   return (
@@ -134,7 +136,7 @@ function TileSettings({ go, page }: { go: Go; page: number }) {
   const showing = tilesOf(u, page), count = u.pages?.pages[page]?.count ?? basePages[page]!.count
   return <>
     <h3>Page</h3>
-    <Tabs of={pagesThere(u).map((i) => [String(i), basePages[i]!.name])} on={String(page)} pick={(i) => editPages((p) => (p.page = Number(i)))} />
+    <Tabs of={pagesThere(u).map((i) => [String(i), basePages[i]!.name])} on={String(page)} pick={(i) => showPage(Number(i))} />
     <h3>Tiles on this page</h3>
     <div className="layouts">{layouts.map((n) => <Opt key={n} on={n === count} aria-label={`${n} tiles`} onClick={() => editPages((p) => (p.pages[page]!.count = n))}>{n}</Opt>)}</div>
     <h3>Tap a tile to change it</h3>
@@ -165,6 +167,7 @@ function UnitSettings({ go, align }: { go: Go; align: () => void }) {
       <Line name="Place"><Opt on={s.location === 'indoor'} onClick={() => tag({ location: 'indoor' })}>Indoor</Opt><Opt on={s.location === 'outdoor'} onClick={() => tag({ location: 'outdoor' })}>Outdoor</Opt></Line>
       <Line name="Ball"><Opt on={s.ball_type === 'rct'} onClick={() => tag({ ball_type: 'rct' })}>RCT</Opt><Opt on={s.ball_type === 'normal'} onClick={() => tag({ ball_type: 'normal' })}>Normal</Opt></Line>
       <Line name="Dots on the ball"><Opt on={s.ball_dots} onClick={() => tag({ ball_dots: true })}>Yes</Opt><Opt on={!s.ball_dots} onClick={() => tag({ ball_dots: false })}>No</Opt></Line>
+      <Line name="Green speed"><GreenSpeed value={s.green_speed_ft} set={(green_speed_ft) => tag({ green_speed_ft })} /></Line>
       <Line name="Golfer"><Opt on={s.hand === 'right'} onClick={() => set({ hand: 'right' })}>Right-handed</Opt><Opt on={s.hand === 'left'} onClick={() => set({ hand: 'left' })}>Left-handed</Opt></Line>
       <Line name="Target line"><span>{s.target_line_deg === 0 ? 'Straight ahead' : `${Math.abs(s.target_line_deg).toFixed(1)}° ${s.target_line_deg > 0 ? 'right' : 'left'}`}</span><button className="soft" onClick={() => { go(null); align() }}><Icon name="aim" />Align</button></Line>
       <Line name="Leveling wait"><Step value={`${s.level_wait_s} s`} less={() => set({ level_wait_s: s.level_wait_s - 1 })} more={() => set({ level_wait_s: s.level_wait_s + 1 })} atLeast={s.level_wait_s <= 5} atMost={s.level_wait_s >= 10} name="Leveling wait" /></Line>
@@ -179,6 +182,10 @@ const Line = ({ name, children }: { name: string; children: ReactNode }) => <div
 const Step = ({ value, less, more, name, atLeast, atMost }: { value: string; less: () => void; more: () => void; name: string; atLeast?: boolean; atMost?: boolean }) => <>
   <button className="soft" aria-label={`${name}, less`} disabled={atLeast} onClick={less}>−</button><strong className="step">{value}</strong><button className="soft" aria-label={`${name}, more`} disabled={atMost} onClick={more}>+</button>
 </>
+
+/** A stimpmeter's number. It only decides how far a putt would roll. */
+const GreenSpeed = ({ value, set }: { value: number; set: (v: number) => void }) =>
+  <Step value={`${value.toFixed(1)} ft`} less={() => set(Math.max(6, value - 0.5))} more={() => set(Math.min(14, value + 0.5))} atLeast={value <= 6} atMost={value >= 14} name="Green speed" />
 
 function Brightness({ close }: { close: () => void }) {
   const u = useUnit(), level = u.settings?.brightness ?? 100
@@ -209,7 +216,7 @@ function History({ go }: { go: Go }) {
   }
   useEffect(() => void load(), [u.shots])
   const rows = old?.[tab] ?? []
-  const columns = ['carry', 'ball', allowed(u, 'spin') ? 'spin' : 'club']
+  const columns = putting(u) ? ['roll', 'ball', 'direction'] : ['carry', 'ball', allowed(u, 'spin') ? 'spin' : 'club']
   return (
     <Dialog title="Shot history" close={() => go(null)}>
       <Tabs of={[['shots', 'Shots'], ['deleted', `Deleted${old?.deleted.length ? ` (${old.deleted.length})` : ''}`]]} on={tab} pick={setTab} />
@@ -245,6 +252,7 @@ function ShotTags({ shot, go }: { shot: Shot; go: Go }) {
     <Dialog title="Fix its tags" small close={() => go(null)} back={() => go({ is: 'history' })}><div className="lines">
       <Line name="Place"><Opt on={s.location === 'indoor'} onClick={() => fix({ location: 'indoor' })}>Indoor</Opt><Opt on={s.location === 'outdoor'} onClick={() => fix({ location: 'outdoor' })}>Outdoor</Opt></Line>
       <Line name="Ball"><Opt on={s.ball_type === 'rct'} onClick={() => fix({ ball_type: 'rct' })}>RCT</Opt><Opt on={s.ball_type === 'normal'} onClick={() => fix({ ball_type: 'normal' })}>Normal</Opt></Line>
+      {s.club === 'putter' && <Line name="Green speed"><GreenSpeed value={s.green_speed_ft ?? 10} set={(green_speed_ft) => fix({ green_speed_ft })} /></Line>}
       <Line name="Dots"><Opt on={s.ball_dots} onClick={() => fix({ ball_dots: true })}>Yes</Opt><Opt on={!s.ball_dots} onClick={() => fix({ ball_dots: false })}>No</Opt></Line>
     </div></Dialog>
   )
@@ -254,7 +262,7 @@ function ShotTags({ shot, go }: { shot: Shot; go: Go }) {
 function Detail({ metric, shot }: { metric: string; shot: Shot | undefined }) {
   const u = useUnit()
   const { unit, kind } = metrics[metric]!
-  if (kind === 'impact') return <><div className="bigArt"><Face shot={shot} club={u.settings?.club} /></div>{!hasHit(shot) && <p className="sub center">Not measured</p>}</>
+  if (kind === 'impact') return <><div className="bigArt"><Face shot={shot} club={u.settings?.club} /></div>{hitText(shot) && <p className="sub center">{hitText(shot)}</p>}</>
   if (kind === 'flight') return <div className="bigArt"><Flight shot={shot} /></div>
   const shots = u.shots.filter((s) => s.club === shot?.club && !s.practice_swing && valueOf(s, metric) !== null).slice(-12)
   const all = shots.map((s) => valueOf(s, metric)!), lo = Math.min(...all), hi = Math.max(...all)

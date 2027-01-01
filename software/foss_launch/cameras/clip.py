@@ -10,7 +10,8 @@ import numpy as np
 @dataclass(frozen=True)
 class Clip:
     pictures: np.ndarray
-    """(n, height, width), 8-bit gray."""
+    """(n, height, width), 8-bit gray. For a putt the first one is from earlier: the resting ball, before
+    the putter was put down behind it. The rest go from 0.3 s before the ball left to 0.6 s after."""
     times: np.ndarray
     """Middle of each exposure, in seconds since 1970, on the one clock both cameras share. A known
     offset between the cameras is already in here, so nothing later has to know about it."""

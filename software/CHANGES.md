@@ -2,6 +2,130 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: Astra's third look at putting
+
+Astra checked 7b705a1. The fixes hold, but one of them went too far: an old radar shot that OpenFlight sent again could throw away a new putt while the cameras were still working on it. It happened here too.
+
+| Changed | Why |
+|---|---|
+| A radar trigger counts as late for a putt only within 1.5 s of the hit (`server/join.py`) | It was any later trigger, also 30 s later |
+| Such a trigger isn't closed anymore. The unit goes back to Ready and nobody waits for it, but the cameras still decide. If they see another putt, it's a shot. If they see nothing, nothing is said | Within 1.5 s nobody can be sure it isn't the next stroke |
+| Two triggers whose putts the cameras saw at the same moment (within 0.25 s) are one putt, also after a restart | Otherwise the late trigger could save the same putt twice |
+
+## January 1, 2027: Astra's second look at putting, and a club pick that could be undone
+
+Astra checked faf6d4d and found three more. All three happened here too.
+
+| Finding | Fix |
+|---|---|
+| If our server stopped after the cameras' answer and before the radar's shot, the same putt was saved twice after the restart, or a practice stroke became a putt | A radar shot is first compared with the swings stored around its time, also finished ones (`server/unit.py`, `store/database.py`). One that fits none is a putt only if a camera saw it. With the putter picked at that time it's kept aside with the reason. One from before the putter was picked is still a full swing, under the club OpenFlight names |
+| The radar could mark a measured putt as a practice swing, which left it out of the trends | For a putt the cameras' word counts (`server/publish.py`). The radar's stays with the stored swing |
+| A radar trigger that came late, after the putt was done, put the unit back on "Reading shot" for up to 15 s | When the radar's shot turns out to belong to the putt before, its extra trigger is closed (`server/join.py`). A stroke that comes next still counts |
+
+Also changed:
+
+- **With no cameras, the radar makes no putt.** It used to, which didn't fit the rule above. The status already says putting needs the cameras, and the radar's shot is kept.
+- **Putts are matched by time only.** Their pictures go back to the resting ball, seconds earlier, so the length of the clip said too much fitted.
+- **A new club pick could be undone.** OpenFlight confirms each club we tell it. If its answer came after a newer pick, the unit went back to the older club, and could leave putting. Now an answer to us changes nothing, and a club picked on OpenFlight's own side still counts. This is older than putting mode. A test that failed now and then showed it: 4 of 16 runs with the computer busy before, and 0 of 32 after.
+
+## January 1, 2027: switching to putting clears the screen
+
+| Changed | Why |
+|---|---|
+| Picking the putter takes the last full swing off the unit's screen until the first putt, and picking another club takes the last putt off (`ui/src/unit.ts`) | The owner asked for it. Old numbers under a new mode look like they belong to it |
+| The shots stay saved and in the history, and tapping one there still shows it. After a restart, a putt and a full swing don't stand in for each other either | Only the display clears |
+| With no shot on the screen, the face has no "Not measured" under it (`ui/src/metrics.ts`) | Nothing was hit yet |
+
+## January 1, 2027: the app's pattern after a practice putt
+
+| Changed | Why |
+|---|---|
+| `tools/launch_test.py` stops saying a shot is being read once `unit_status` is no longer `reading`. A failed shot is still said | A practice stroke with the putter ends with no shot and no "failed". The pattern had the same bug as the unit's screen |
+| Three new tests in `tests/test_launch_test.py` | Two for that, and one that a putt's impact reaches the app as heel to toe only, never with a height |
+
+## January 1, 2027: impact location on putts, and three fixes from Astra's review
+
+The owner asked for impact location on putts, and for Astra's notes on pull request 4 to be checked. All three were right.
+
+**Impact location**
+
+| Changed | Why |
+|---|---|
+| A putt now sends `impact_side_mm`, how far toward the heel or toe it was hit (`toe_side` in `solve/putt.py`). Plus is toe | From behind, both cameras see both ends of the putter, and they know exactly where the ball lay. No dots on the putter are needed |
+| How high on the face is never sent for a putt | From behind, a little higher looks the same as a little farther away. In the first 24 made-up putts it was 4 to 15 mm off, on a face about 25 mm tall |
+| It starts on trial, like the rest of a putt. Its mark is 3 mm (`metrics.py`) | Full swings have 5 mm. On a putt the head is slower and the ball stays put |
+| The screen draws a line down the face, not a dot, and says how far in words. It's on the Putting page in place of smash, which can still be picked | A dot would claim a height nobody measured |
+| The made-up putts are now hit off the middle, and start mostly where the face points (`tools/study_putts.py`, `cameras/pictures.py`) | They were all hit in the middle, and the face had nothing to do with the direction |
+| The math version is now `2027-01-01.1` | No number had passed yet |
+
+Results on 24 made-up putts a row, average error and then the worst. The putts are different ones from December 31, and hitting them off the middle makes the putter's own numbers harder to read:
+
+| Test | Heel to toe, mm | Ball speed, mph | Direction | Club speed, mph | Path | Attack |
+|---|---|---|---|---|---|---|
+| Two cameras | 0.6, 2.8 | 0.08, 0.29 | 0.04°, 0.08° | 0.15, 0.65 (5 dashes) | 0.43°, 2.53° (3 dashes) | 0.22°, 0.98° (8 dashes) |
+| Mat off level by 1° | 0.6, 2.8 | 0.08, 0.39 | 0.04°, 0.07° | 0.15, 0.67 (5 dashes) | 0.42°, 2.35° (3 dashes) | 0.21°, 0.81° (8 dashes) |
+
+With one camera it's a dash. Real putters can be lopsided, which moves every reading the same way. Foot spray or tape on the face shows by how much. What we found of TrackMan's and Foresight's own pages on putting lists no impact location, so those may not be able to check it.
+
+**Astra's three findings**
+
+| Finding | Fix |
+|---|---|
+| A radar shot that came before the cameras' answer made a putt by itself, even if the ball never moved | The radar shot is kept with the swing and nothing goes out until the cameras say the ball went. The same if it comes after they said it didn't, or again after a restart (`server/join.py`, `store/database.py`) |
+| A radar shot that came after a putt could replace the cameras' ball speed, and so the roll distance | Once the cameras have measured a putt, only their numbers count (`server/publish.py`) |
+| After a practice stroke the screen kept saying "Reading shot" | The screen stops when the unit's status is no longer `reading` (`ui/src/unit.ts`). The unit also no longer passes on "calculating" for a putt that's already done (`server/unit.py`) |
+
+The new tests for the first two fail on the code from before. The third is tested by touch on the real screen, for which `simulate_shot` now takes `practice`.
+
+## January 1, 2027: a page for trying the screen without a unit
+
+The owner asked for the unit's screen in a form they can try. Nothing the unit runs has changed.
+
+| Changed | Why |
+|---|---|
+| `tools/try_page.py` is new. It writes one HTML file, `ui/try/dist/unit-screen.html`, that opens in any browser | It works on a phone, with nothing to install |
+| `ui/try/` is new: the page around the screen, and `pretend-link.ts`, which answers in place of the unit | It builds the real `ui/src`, so it can't drift from the unit's screen. Only the link to the unit and the two camera pictures are swapped |
+| Its shots are made ahead of time by our real server, 10 for each club. After that they come round again | So the page needs no second version of the math. The one exception is a putt's roll distance, which is worked out again so that green speed does something |
+| Buttons beside the screen hit a shot, hit one it can't read, switch to putting, and turn it on again | There's no radar to start a shot. These aren't on the unit, and the page says so |
+
+Tried by touch in Chromium at phone sizes. Not yet tried in Safari on an iPhone.
+
+## December 31, 2026: putting mode
+
+The owner asked for it. Picking the putter is putting mode: there's no separate switch, so the Mac app and the unit always agree.
+
+| Changed | Why |
+|---|---|
+| The cameras measure a putt alone: they see the ball go, and no radar shot is needed (`server/join.py`, `server/unit.py`) | OpenFlight drops everything under 15 mph, in its trigger and in its speed math. A putt leaves at about 2 to 10 mph. OpenFlight giving up on one no longer closes it |
+| `solve/putt.py` is new | A putted ball slides, then rolls, and the putter hides most of it at first. So the ball is followed for 0.55 s, by the top of its edge once it's known where to look |
+| A putt sends ball speed, club speed, smash, start direction, path, attack angle and roll distance. Every other number is off | Those are what the cameras can see. Launch angle on a putt moves the ball by less than a picture can show |
+| Ball speed, club speed and smash start on trial for putts, with tighter marks (`metrics.py`) | The radar isn't behind them here, and 1 mph is a fifth of a putt. The marks: ball speed 0.2 mph, club speed 0.3, direction 0.5°, path and attack 1°, distance 10% |
+| Roll distance is worked out from ball speed and a green speed, 6 to 14 ft, kept with each putt (`solve/putt_distance.py`) | The net stops the ball, so distance can't be measured. It always says "estimated". How much a ball loses while it slides is a usual value, to be checked against the TrackMan |
+| With the putter picked, Ready depends on the cameras and not the radars | The unit said Ready only when the radar saw the ball, which says nothing about a putt |
+| The screen has a Putting page, and a green speed setting. Until a number passes, the page says why it's empty | The pages for full swings have nothing to show for a putt |
+| Both cameras may now place the resting ball 10 mm apart, not 4 (`solve/solver.py`) | Found on the way, and it also affects full swings: a careful calibration can be off by more than 4 mm, and then one camera was left out for no reason |
+| The math version is now `2026-12-31.3` | No number had passed yet, so nothing goes back on trial |
+
+**Results on computer-made putts**, each with its own speed (2 to 10 mph), line, putter, slide and mat, and a careful calibration's errors. 24 putts a row. Average error, then the worst:
+
+| Test | Ball speed, mph | Direction | Club speed, mph | Path | Attack |
+|---|---|---|---|---|---|
+| Two cameras | 0.09, 0.17 | 0.04°, 0.12° | 0.10, 0.29 (1 dash) | 0.44°, 1.21° | 0.21°, 0.60° (5 dashes) |
+| Mat off level by 1° | 0.09, 0.18 | 0.04°, 0.11° | 0.10, 0.31 (1 dash) | 0.44°, 1.35° | 0.20°, 0.55° (4 dashes) |
+| One camera | dash | 0.19°, 0.53° | dash | dash | dash |
+
+These are simple shapes on a plain mat. They show the math works, not how real putts will read.
+
+**Only real parts can settle:** whether the cameras notice a slow ball leaving, whether the light is good enough over the longer clip, how a shiny or dark putter reads, shadows and feet in the picture, and the roll distance. Putts need the camera trigger from step 8.
+
+## December 31, 2026: the app's pattern for putts
+
+**What:** `tools/launch_test.py` reads `putt_distance_ft`, and keeps the green speed in step like the other tags. It's empty on anything but a putt, and the unit turns it down there.
+
+**Why:** the owner asked for a putting mode in the unit and in Launch Test. This is the pattern the app's own change follows.
+
+**Checked:** one new test, with pretend putts.
+
 ## December 31, 2026: two fixes from the review of step 6
 
 The review is in [pull request 3](https://github.com/FOSSGOLF/Launch/pull/3#issuecomment-8270434798). Both findings were right, and both were seen happening before they were fixed.

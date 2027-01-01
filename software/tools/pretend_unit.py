@@ -28,6 +28,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from foss_launch.cameras.pretend_putt import pretend_putt
 from foss_launch.clubs import PUTTER
 from foss_launch.metrics import Value
 from foss_launch.server.app import PORT, Server
@@ -54,7 +55,8 @@ class PretendOpenFlight:
         self._club, self._number, self._one = "7-iron", 0, asyncio.Lock()
         self._shots: set[asyncio.Task] = set()
         self.putting: Callable[[], bool] = lambda: False
-        """OpenFlight has no putter, so it isn't told of one, but a pretend putt should still be slow."""
+        """OpenFlight has no putter and can't read a putt, so a pretend one comes from the cameras alone."""
+        self.putt: Callable[[float, bool, bool], Awaitable[None]]
         self.solved: Callable[[dict, Solved], Awaitable[None]]
 
     async def run(self) -> None:
@@ -82,6 +84,9 @@ class PretendOpenFlight:
         """Speeds first, then the radar's angles, then what the cameras saw. One shot at a time."""
         async with self._one:
             impact = time.time()
+            if self.putting():
+                await self.putt(impact, miss, practice)
+                return
             await self._on_event("shot_processing", {"state": "capturing"})
             await self._wait(0.2)
             await self._on_event("shot_processing", {"state": "calculating"})
@@ -110,15 +115,13 @@ class PretendOpenFlight:
         self._number += 1
         ball = r.gauss(club.average_ball_speed_mph, 3)
         up, side = r.gauss(club.optimal_launch_deg, 1.5), r.gauss(0, 2)
-        if self.putting():
-            ball, up = r.gauss(8, 1), r.gauss(2, 0.5)
         spin, attack, path = r.gauss(club.typical_spin_rpm, 300), r.gauss(-3, 1), r.gauss(0, 2)
         shot = {
             "shot_number": self._number, "timestamp": datetime.fromtimestamp(impact).isoformat(), "impact_timestamp": impact,
-            "club": self._club, "ball_speed_mph": 0.0 if practice else ball, "club_speed_mph": ball / (1.6 if self.putting() else club.optimal_smash),
+            "club": self._club, "ball_speed_mph": 0.0 if practice else ball, "club_speed_mph": ball / club.optimal_smash,
             "launch_angle_vertical": up, "launch_angle_vertical_source": "mock",
             "launch_angle_horizontal": side, "launch_angle_horizontal_source": "mock", "angle_source": "mock",
-            "spin_rpm": spin if r.random() < 0.7 and not self.putting() else None, "spin_source": "measured", "practice_swing": practice,
+            "spin_rpm": spin if r.random() < 0.7 else None, "spin_source": "measured", "practice_swing": practice,
         }
         if practice:
             shot |= dict.fromkeys(("launch_angle_vertical", "launch_angle_horizontal", "spin_rpm"))
@@ -156,7 +159,7 @@ class PretendUnit:
         self.server = s = Server(data, "", data / "body.sock", recordings=False)
         self.unit = s.unit
         s.openflight = self.openflight = PretendOpenFlight(s._from_openflight, data / "openflight", pace, seed)
-        self.openflight.solved = self._solved
+        self.openflight.solved, self.openflight.putt = self._solved, self._putt
         self.openflight.putting = lambda: self.unit.settings.club == PUTTER
         self.unit.to_openflight = self.openflight.send
         if today:
@@ -196,6 +199,14 @@ class PretendUnit:
         a = self.unit.joiner.live(shot)
         if a:
             await self.unit.solved(a.uid, seen)
+
+    async def _putt(self, impact: float, miss: bool, practice: bool) -> None:
+        """As the real cameras will: they see the ball go, and a little later know how."""
+        await self.unit.ball_left()
+        uid = self.unit.joiner.attempts[-1].uid
+        await self.openflight._wait(1.2)
+        got = Solved(ball_stayed=practice) if miss or practice else pretend_putt(self.openflight._random, impact)
+        await self.unit.solved(uid, got)
 
     def newest(self, deleted: bool = False) -> str | None:
         shots = self.server.store.session_shots(deleted)

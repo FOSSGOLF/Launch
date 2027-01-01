@@ -101,6 +101,7 @@ body{background:#060708}
 .head .fine{stroke:#aab4bb;stroke-width:1;opacity:.55}
 .head .cross{stroke:#dfe6ea;stroke-width:1.1;opacity:.9}
 .head .hit{fill:var(--hit)}
+.head .hitLine{stroke:var(--hit);stroke-width:5}
 .head .unsure{fill:#ffffff14;stroke:#ffffff66;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .noHit{position:absolute;bottom:4%;left:0;width:100%;text-align:center;font-size:clamp(13px,5cqh,18px);color:var(--muted);font-weight:600}
 .center{text-align:center}
@@ -183,3 +184,5 @@ dd{margin:0;font-weight:650}
 .tile .unit{top:82%;height:13%;width:100%;font-size:min(7cqw,8cqh,36px)}
 .guess{bottom:4%;font-size:15px}
 .graph .guess{bottom:auto;top:23%}
+#nothing{position:absolute;inset:0;margin:auto;width:60%;height:max-content;text-align:center;color:var(--muted);font-weight:600;line-height:1.5}
+#stage{position:relative}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from './art'
-import { basePages, clubName, pagesThere, statusText, tilesOf } from './metrics'
-import { editPages, Panels, type Panel } from './Panels'
+import { basePages, clubName, pageNow, pagesThere, putting, statusText, tilesOf } from './metrics'
+import { Panels, showPage, type Panel } from './Panels'
 import { Align, Leveling, Starting } from './Setup'
 import { Tiles } from './Tiles'
 import { ask, change, currentShot, shotNumber, useUnit } from './unit'
@@ -29,8 +29,8 @@ export function App() {
   }, [u.deleted, u.failed])
 
   const there = pagesThere(u)
-  const page = there.includes(u.pages?.page ?? 0) ? (u.pages?.page ?? 0) : 0
-  const turn = (d: number) => editPages((p) => (p.page = there[(there.indexOf(page) + d + there.length) % there.length]!))
+  const page = pageNow(u)
+  const turn = (d: number) => showPage(there[(there.indexOf(page) + d + there.length) % there.length]!)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]
@@ -77,11 +77,12 @@ export function App() {
               <button id="bin" aria-label="Delete this shot" disabled={!shot} onClick={() => shot && void ask('delete_shot', { timestamp: shot.timestamp })}><Icon name="bin" /></button>
             </header>
             <div id="stage">
+              {putting(u) && !tiles.length && <p id="nothing">No putting numbers yet. Each one shows here once it’s been checked against the TrackMan.</p>}
               <Tiles tiles={tiles} shot={shot} page={page} onSwipe={turn} onTap={(index) => setPanel({ is: 'detail', index })} onHold={(index) => setPanel({ is: 'pick', index })} />
               <nav id="dots" aria-label="Change page">
                 {there.length > 1 && <>
                   <button aria-label="Previous page" onClick={() => turn(-1)}><Icon name="up" /></button>
-                  {there.map((i) => <button key={i} aria-label={basePages[i]!.name} aria-current={i === page ? 'page' : undefined} onClick={() => editPages((p) => (p.page = i))}><span /></button>)}
+                  {there.map((i) => <button key={i} aria-label={basePages[i]!.name} aria-current={i === page ? 'page' : undefined} onClick={() => showPage(i)}><span /></button>)}
                   <button aria-label="Next page" onClick={() => turn(1)}><Icon name="down" /></button>
                 </>}
               </nav>

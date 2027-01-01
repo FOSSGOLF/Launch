@@ -50,11 +50,18 @@ def _blade(length, heel_high, toe_high, sole, loft_deg):
     return np.array(pts)
 
 
+def _box(deep, wide, high):
+    """A mallet: square at the face, narrower at the back."""
+    return np.array([(x, y * s, z - 0.021) for x, s in ((0.0, 1.0), (-deep, 0.7)) for y in (-wide / 2, wide / 2) for z in (0.0, high)])
+
+
 HEADS = {
     "driver": Head(_ellipsoid(0.105, 0.118, 0.060) + (-0.0525, 0, 0.012), (-0.02, -0.048, 0.035), 58, 150),
     "woods": Head(_ellipsoid(0.075, 0.095, 0.040) + (-0.0375, 0, 0.0), (-0.012, -0.040, 0.022), 58, 150),
     "irons": Head(_blade(0.078, 0.032, 0.055, 0.020, 33), (-0.006, -0.040, 0.014), 62, 185),
     "wedges": Head(_blade(0.080, 0.034, 0.062, 0.024, 54), (-0.008, -0.041, 0.014), 64, 185),
+    "putter": Head(_blade(0.110, 0.025, 0.027, 0.020, 3), (-0.008, -0.045, 0.006), 70, 170),
+    "mallet": Head(_box(0.085, 0.095, 0.027), (-0.030, -0.030, 0.006), 70, 120),
 }
 
 
@@ -147,6 +154,72 @@ class Swing:
 
 
 @dataclass(frozen=True)
+class Putt:
+    """One putt, flat on the ground. The moment of first touch is zero."""
+
+    club: str = "putter"
+    club_mps: float = 1.3
+    path_deg: float = 0.0
+    attack_deg: float = 1.0
+    face_deg: float = 0.0
+    ball_mps: float = 2.1
+    direction_deg: float = 0.0
+    slope_deg: float = 0.0
+    """How much the floor rises away from the unit, which the camera math isn't told."""
+    hand: str = "right"
+    side_m: float = 0.0
+    """Where on the face the ball is hit: plus toward the toe."""
+    high_m: float = 0.0
+    """The same, up from the middle of the face."""
+
+    DOWN_S = 0.30
+    """From the top of the backswing to the ball."""
+    slides: float = 3.0
+    rolls: float = 0.55
+    """m/s² lost while the ball slides, and once it rolls."""
+    keeps: float = 5 / 7
+    """The share of its speed it has left when it starts to roll."""
+
+    def head_at(self, t: float) -> tuple[np.ndarray, np.ndarray]:
+        """(middle of the face, rotation). It swings like a pendulum, slows when it hits the ball, and holds the finish."""
+        rate = math.pi / 2 / self.DOWN_S
+        t = max(-self.DOWN_S, min(self.DOWN_S, t))
+        along = (self.club_mps if t < 0 else 0.8 * self.club_mps) / rate * math.sin(rate * t)
+        side = -1.0 if self.hand == "right" else 1.0
+        inside = side * along * along / (2 * 3.0)
+        rise = along * math.tan(math.radians(self.attack_deg)) + along * along / (2 * 1.2)
+        a = math.radians(self.path_deg)
+        at = np.array([along * math.cos(a) - inside * math.sin(a), along * math.sin(a) + inside * math.cos(a), rise])
+        up = np.array([0, 0, 1.0])
+        start = _about(up, math.radians(self.face_deg)) @ np.array([-BALL_R - 0.0005, side * self.side_m, -self.high_m])
+        return at + start, _about(up, math.radians(self.face_deg) + side * along / 3.0)
+
+    def ball_at(self, t: float) -> np.ndarray:
+        if t <= 0:
+            return np.zeros(3)
+        until = self.ball_mps * (1 - self.keeps) / self.slides
+        s = min(t, until)
+        gone = self.ball_mps * s - self.slides * s * s / 2
+        if t > until:
+            v = self.ball_mps * self.keeps
+            s = min(t - until, v / self.rolls)
+            gone += v * s - self.rolls * s * s / 2
+        a = math.radians(self.direction_deg)
+        return gone * np.array([math.cos(a), math.sin(a), math.tan(math.radians(self.slope_deg))])
+
+    def truth(self) -> dict[str, float]:
+        """Club numbers follow the middle of the head, as for a full swing."""
+        h, mid = 5e-4, HEADS[self.club].corners.mean(axis=0) * (1, 1 if self.hand == "right" else -1, 1)
+        a, b = (at + r @ mid for at, r in (self.head_at(-h), self.head_at(-1e-9)))
+        v = (b - a) / h
+        return {
+            "ball_speed_mph": self.ball_mps / 0.44704, "club_speed_mph": float(np.linalg.norm(v)) / 0.44704,
+            "launch_angle_horizontal": self.direction_deg, "club_path_deg": math.degrees(math.atan2(v[1], v[0])),
+            "club_angle_deg": math.degrees(math.atan2(v[2], math.hypot(v[0], v[1]))), "impact_side_mm": self.side_m * 1000,
+        }
+
+
+@dataclass(frozen=True)
 class Look:
     """How good the pictures are."""
 
@@ -171,7 +244,8 @@ def picture(camera: Camera, t: float, swing: Swing | None, look: Look, rng: np.r
         a = math.radians(look.stick_deg)
         d = np.array([math.cos(a), math.sin(a), 0])
         _shape(out, _tube(camera, np.array([0.15, 0, -0.017]), np.array([0.15, 0, -0.017]) + d * 1.1, 0.004, strip), 200.0)
-    moments = np.linspace(-0.5, 0.5, 5) * look.exposure_s + t if swing else [t]
+    # Nothing blurs at putting speed, or with nothing moving.
+    moments = np.linspace(-0.5, 0.5, 5) * look.exposure_s + t if isinstance(swing, Swing) else [t]
     layers = np.zeros((h, w))
     for m in moments:
         one = out.copy()

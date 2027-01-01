@@ -27,6 +27,8 @@ class Situation:
     aligned: bool = False
     ball_seen: bool = True
     """By the cameras. The radar's own answer counts first."""
+    putting: bool = False
+    """The putter is picked, so the cameras measure and the radars don't matter."""
     reading: bool = False
     storage: str = "fine"
     """For pictures. "low" under 10 GB, and "full" under 5, when only numbers are kept."""
@@ -53,6 +55,12 @@ def _state(s: Situation, now: float) -> tuple[str, str | None]:
         return "reading", None
     if s.body and s.body["state"] != "level":
         return s.body["state"], s.body.get("reason")
+    if s.putting and not s.pretend:
+        if not s.cameras or not s.light_ok:
+            return "not_ready", "low_light" if s.cameras else "putting_needs_cameras"
+        if not s.aligned:
+            return "aligning", None
+        return ("ready", None) if s.ball_seen else ("place_ball", None)
     if not s.openflight:
         return ("starting", "radar") if now - s.started < STARTING_S else ("not_ready", "radar_lost")
     if not s.aligned:

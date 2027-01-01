@@ -202,6 +202,68 @@ async def test_a_putt(unit):
     assert not putt.numbers.keys() & {"carry", "total", "side", "peak_height", "landing_angle"}
 
 
+async def test_the_green_speed_belongs_to_putts(unit):
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        await unit.do("shot")
+        await asyncio.sleep(0.6)  # two triggers within half a second are the same swing
+        app.pick("putter")
+        app.tag_next(green_speed_ft=8.0)
+        await link.flush()
+        await until(lambda: not app.waiting)
+        await unit.do("shot")
+        await until(lambda: len(app.live) == 2 and all(s.final for s in app.live))
+        swing, putt = app.live
+        assert (swing.tags["green_speed_ft"], putt.tags["green_speed_ft"]) == (None, 8.0)
+        assert putt.numbers["putt_distance"][0].kind == "estimated" and "putt_distance" not in swing.numbers
+        slow = putt.numbers["putt_distance"][0].value
+        app.tag_shot(putt.id, green_speed_ft=12.0)
+        app.tag_shot(swing.id, green_speed_ft=12.0)  # the unit turns this down
+        await link.flush()
+        await until(lambda: not app.waiting and same(app, unit))
+        assert putt.numbers["putt_distance"][0].value > slow
+        assert swing.tags["green_speed_ft"] is None and [e for e, _ in app.refused] == ["set_shot_tags"]
+
+
+async def test_where_a_putt_met_the_face(unit):
+    """Heel to toe only. The cameras can't tell how high on the face."""
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        app.pick("putter")
+        await link.flush()
+        await until(lambda: not app.waiting)
+        await unit.do("shot")
+        await until(lambda: len(app.live) == 1 and app.live[0].final)
+        putt = app.live[0].numbers
+        assert putt["impact_side"][0].unit == "mm" and "impact_height" not in putt
+
+
+async def test_a_practice_stroke_doesnt_leave_the_app_reading(unit):
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        app.pick("putter")
+        await link.flush()
+        await until(lambda: not app.waiting)
+        seen, got = [], app.got
+
+        def watch(event, data):
+            got(event, data)
+            seen.append((event, app.doing))
+
+        app.got = watch
+        await unit.do("practice")
+        await until(lambda: any(e == "shot_processing" and doing for e, doing in seen))
+        await until(lambda: app.doing is None)
+        assert not app.live
+
+
+def test_a_failed_shot_stays_said_when_the_unit_is_ready_again():
+    app = AppSide(pretend=True)
+    app.got("shot_processing", {"state": "failed"})
+    app.got("unit_status", {"state": "ready"})
+    assert app.doing == "failed"
+
+
 async def test_delete_and_restore_from_both_ends(unit):
     app = AppSide(pretend=True)
     async with linked(app, unit.port) as link:
@@ -244,7 +306,7 @@ async def test_what_changed_while_the_link_was_down(unit):
         await away
         await until(lambda: app.in_step and not app.waiting and same(app, unit))
         assert {i for i, s in app.shots.items() if s.deleted} == {a, c}
-        assert app.shots[b].tags == {"location": "outdoor", "ball_type": "rct", "ball_dots": True}
+        assert app.shots[b].tags == {"location": "outdoor", "ball_type": "rct", "ball_dots": True, "green_speed_ft": None}
         assert [s.recovered for s in app.shots.values()] == [False] * 4 + [True]
         await until(lambda: unit.unit.settings.location == "outdoor" == app.tags["location"])
 

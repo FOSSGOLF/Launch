@@ -386,6 +386,30 @@
        ],
        "default": null,
        "title": "Landing Angle Deg"
+      },
+      "putt_distance_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Putt Distance Ft"
+      },
+      "green_speed_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Green Speed Ft"
       }
      },
      "required": [
@@ -787,6 +811,30 @@
        ],
        "default": null,
        "title": "Landing Angle Deg"
+      },
+      "putt_distance_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Putt Distance Ft"
+      },
+      "green_speed_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Green Speed Ft"
       }
      },
      "required": [
@@ -1206,6 +1254,30 @@
        ],
        "default": null,
        "title": "Landing Angle Deg"
+      },
+      "putt_distance_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Putt Distance Ft"
+      },
+      "green_speed_ft": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Green Speed Ft"
       }
      },
      "required": [
@@ -1384,7 +1456,7 @@
    "type": "object"
   },
   "tags_changed": {
-   "description": "`tags_changed` and `set_tags`: for the next shots.",
+   "description": "`tags_changed` and `set_tags`: for the next shots. Green speed only counts for putts.",
    "properties": {
     "location": {
      "anyOf": [
@@ -1429,6 +1501,20 @@
      ],
      "default": null,
      "title": "Ball Dots"
+    },
+    "green_speed_ft": {
+     "anyOf": [
+      {
+       "maximum": 14,
+       "minimum": 6,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Green Speed Ft"
     }
    },
    "title": "Tags",
@@ -1483,7 +1569,7 @@
    "type": "object"
   },
   "set_tags": {
-   "description": "`tags_changed` and `set_tags`: for the next shots.",
+   "description": "`tags_changed` and `set_tags`: for the next shots. Green speed only counts for putts.",
    "properties": {
     "location": {
      "anyOf": [
@@ -1528,6 +1614,20 @@
      ],
      "default": null,
      "title": "Ball Dots"
+    },
+    "green_speed_ft": {
+     "anyOf": [
+      {
+       "maximum": 14,
+       "minimum": 6,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Green Speed Ft"
     }
    },
    "title": "Tags",
@@ -1578,6 +1678,20 @@
      ],
      "default": null,
      "title": "Ball Dots"
+    },
+    "green_speed_ft": {
+     "anyOf": [
+      {
+       "maximum": 14,
+       "minimum": 6,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Green Speed Ft"
     },
     "timestamp": {
      "maxLength": 64,

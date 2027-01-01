@@ -49,8 +49,13 @@ class Solved:
 
 def solve(
     rig: Rig, clips: dict[int, Clip], *, hand: str = "right", ball_mps: float | None = None, club_mps: float | None = None,
+    putt: bool = False,
 ) -> Solved:
     """`clips` by camera, 0 or 1. The radar's speeds are only used when one camera has to do."""
+    if putt:
+        from .putt import solve_putt
+
+        return solve_putt(rig, clips, hand)
     out = Solved()
     clips = {i: c for i, c in clips.items() if len(c.times) >= 6}
     if not clips:
@@ -100,13 +105,13 @@ def _count(fit: Fit) -> tuple[int, int]:
     return tuple(sum(s.camera == i for s in fit.used) for i in (0, 1))
 
 
-def _keep(out: Solved, numbers: dict[str, tuple[float, float]], one: bool) -> None:
+def _keep(out: Solved, numbers: dict[str, tuple[float, float]], one: bool, putt: bool = False) -> None:
     for name, (value, error) in numbers.items():
-        if not math.isfinite(value + error) or error > METRICS[name].pass_mark:
+        if not math.isfinite(value + error) or error > (METRICS[name].putt_mark if putt else METRICS[name].pass_mark):
             out.notes.append(f"{name} was too unsure (±{error:.1f})")
             continue
         moment = "first_touch" if METRICS[name].has_moment else None
-        out.values[name] = Value(value, "measured", ONE_CAMERA if one else "two cameras", error, moment)
+        out.values[name] = Value(value, "measured", ("one camera" if putt else ONE_CAMERA) if one else "two cameras", error, moment)
 
 
 def _size(rig: Rig, i: int, at: np.ndarray) -> float:
@@ -128,7 +133,7 @@ def _resting(rig: Rig, calm: dict[int, np.ndarray]) -> tuple[np.ndarray | None, 
         for a in seen[0]:
             for b in seen[1]:
                 at, gap = rig.triangulate((a.at, b.at))
-                if gap < 0.004 and abs(at[2]) < 0.05 and (best is None or gap + a.off + b.off < best[0]):
+                if gap < 0.010 and abs(at[2]) < 0.05 and (best is None or gap + a.off + b.off < best[0]):
                     best = (gap + a.off + b.off, at, {0: a, 1: b})
         if best:
             return best[1], best[2]

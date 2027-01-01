@@ -34,6 +34,8 @@ class UnitSettings(BaseModel):
     location: Location = "indoor"
     ball_type: BallType = "normal"
     ball_dots: bool = False
+    green_speed_ft: float = Field(10.0, ge=6, le=14)
+    """How far a ball rolls off a stimpmeter. Only for working out a putt's distance."""
     hand: Hand = "right"
     target_line_deg: float = Field(0.0, ge=-10, le=10)
     level_wait_s: int = Field(5, ge=5, le=10)

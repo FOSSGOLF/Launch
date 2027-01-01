@@ -3,7 +3,7 @@
 DRIVER, WOODS, IRONS, WEDGES = "driver", "woods", "irons", "wedges"
 CLUB_TYPES = (DRIVER, WOODS, IRONS, WEDGES)
 PUTTER = "putter"
-"""OpenFlight doesn't have one. No number has a pass for it, and a putt has no carry or flight."""
+"""OpenFlight doesn't have one. Picking it is putting mode: the cameras measure the putt alone."""
 
 CLUBS: dict[str, str] = {
     "driver": DRIVER,

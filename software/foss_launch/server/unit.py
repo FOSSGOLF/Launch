@@ -114,6 +114,8 @@ class Unit:
                 self.situation.radar_busy_until = now + FULL_RECORDING_S
         elif state == "failed":
             await self._do(self.joiner.failed(now))
+            if self.settings.club == PUTTER and self.cameras.recording:
+                return  # the cameras may still have the putt
         if state in ("capturing", "calculating", "failed"):
             await self.send("shot_processing", {"state": state})
 
@@ -165,6 +167,9 @@ class Unit:
             await self.solved(uid, Solved(notes=["the cameras aren't calibrated"]))
             return
         a = self.joiner.find(uid)
+        if a and a.putt:
+            await self.solved(uid, await self.solver(self.cameras.rig, clips, hand=hand, putt=True))
+            return
         # Nothing can be sent before the radar's own shot, and one camera needs its speeds.
         until = self.clock() + FINAL_S
         while a and a.state == "open" and self.clock() < until:
@@ -177,6 +182,9 @@ class Unit:
         if a and a.camera_done:
             a.notes += [n for n in a.disagreements() if n not in a.notes]
             self._save_attempt(a)
+        if a and a.putt and a.state == "failed":
+            await self.send("shot_processing", {"state": "failed"})
+        await self.tick()
 
     async def resume(self) -> None:
         """Pictures that were kept but not worked out when this program stopped."""
@@ -185,8 +193,12 @@ class Unit:
                 await self._work_out(a.uid, kept[0], kept[1]["hand"])
 
     async def ball_left(self) -> None:
-        """The backup trigger: a camera saw the ball go."""
-        await self._do(self.joiner.capturing(self.clock(), self.cameras.recording, "camera"))
+        """A camera saw the ball go: the backup trigger, and the only one for a putt."""
+        new = self.joiner.capturing(self.clock(), self.cameras.recording, "camera")
+        await self._do(new)
+        if new:
+            await self.send("shot_processing", {"state": "capturing"})
+        await self.tick()
 
     # From the screen and the Mac
 
@@ -198,6 +210,7 @@ class Unit:
             await self._tell_openflight_the_club()
         await self.send("club_changed", {"club": club, "selected": True})
         await self._send_number_states()
+        await self.tick()  # a putt needs other things to be ready than a full swing
 
     async def _tell_openflight_the_club(self) -> None:
         if self.to_openflight and self.settings.club != PUTTER:  # it would turn a putter down
@@ -214,6 +227,8 @@ class Unit:
         if saved is None:
             return False
         tags = {k: v for k, v in tags.items() if v is not None}
+        if saved["sent"]["club"] != PUTTER and tags.pop("green_speed_ft", None) and not tags:
+            return False
         attempt = self.store.attempt(saved["uid"])
         settings = saved["settings"] | tags
         # Spin passes for one kind of ball only, so what may be shown is worked out again.
@@ -269,7 +284,7 @@ class Unit:
     # What's sent on connecting
 
     def tags(self) -> dict:
-        return self.settings.model_dump(include={"location", "ball_type", "ball_dots"})
+        return self.settings.model_dump(include={"location", "ball_type", "ball_dots", "green_speed_ft"})
 
     def session_state(self) -> dict:
         return {
@@ -290,7 +305,7 @@ class Unit:
         now, s = self.clock(), self.situation
         await self._do(self.joiner.tick(now))
         s.cameras, s.reading, s.aligned = self.cameras.count, self.joiner.busy(), self.settings.aligned
-        s.light_ok = self.cameras.light_ok
+        s.light_ok, s.putting = self.cameras.light_ok, self.settings.club == PUTTER
         s.ball_seen = not self.cameras.count or self.cameras.ball() is not None
         status = unit_status(s, now)
         if status.can_shoot or status.state == "reading":
@@ -350,7 +365,7 @@ class Unit:
     def _settings_now(self) -> dict:
         body = self.situation.body or {}
         return self.settings.model_dump(
-            include={"club", "location", "ball_type", "ball_dots", "hand", "target_line_deg"}
+            include={"club", "location", "ball_type", "ball_dots", "hand", "target_line_deg", "green_speed_ft"}
         ) | {
             "distances": self.distances, "tilt_deg": body.get("tilt_deg"),
             "not_level": bool(body.get("not_level")), "pretend": self.situation.pretend,

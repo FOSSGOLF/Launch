@@ -1,11 +1,11 @@
 # Which numbers have passed their check against the TrackMan or GCQuad.
 #
 # Nothing has been checked yet, so nothing is listed. Ball speed, club speed, smash factor and carry
-# show from the first session. Everything else stays on trial until it has an entry like this:
+# show from the first session, except for putts, which the radar can't read. Everything else stays on trial until it has an entry like this:
 #
 # [[pass]]
 # number = "launch_angle_vertical"
-# club_type = "irons"              # driver, woods, irons or wedges
+# club_type = "irons"              # driver, woods, irons, wedges or putter
 # date = 2027-01-15
 # sessions = ["2027-01-15 garage"]
 # check_shots = 15

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from ..clubs import CLUBS
 
@@ -69,6 +69,10 @@ class Shot(BaseModel):
     side_yards: float | None = None
     peak_height_ft: float | None = None
     landing_angle_deg: float | None = None
+    putt_distance_ft: float | None = None
+    """How far it would roll on a flat green."""
+    green_speed_ft: float | None = None
+    """The green speed that distance is for. None: not a putt."""
 
 
 class ShotMessage(Message):
@@ -115,12 +119,13 @@ class ShotGone(Message):
 
 
 class Tags(Message):
-    """`tags_changed` and `set_tags`: for the next shots."""
+    """`tags_changed` and `set_tags`: for the next shots. Green speed only counts for putts."""
 
     model_config = ConfigDict(extra="ignore", strict=True)
     location: Location | None = None
     ball_type: BallType | None = None
     ball_dots: bool | None = None
+    green_speed_ft: float | None = Field(None, ge=6, le=14)
 
 
 class SetShotTags(Tags):

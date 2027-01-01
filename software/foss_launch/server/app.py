@@ -171,7 +171,7 @@ class Server:
                 await u.set_tags(**said.model_dump())
             case "set_shot_tags":
                 if not await u.set_shot_tags(**said.model_dump()):
-                    return {"ok": False, "error": "no such shot"}
+                    return {"ok": False, "error": "no such shot, or nothing to change on it"}
             case "delete_shot" | "restore_shot":
                 if not await u.set_deleted(said.timestamp, event == "delete_shot"):
                     return {"ok": False, "error": "no such shot, or already done"}

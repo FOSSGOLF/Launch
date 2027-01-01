@@ -81,7 +81,8 @@ class Store:
                  sent,settings,final,math_version,calibration_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(uid) DO UPDATE SET sent=excluded.sent, settings=excluded.settings,
                  final=excluded.final, math_version=excluded.math_version,
-                 calibration_version=excluded.calibration_version""",
+                 calibration_version=excluded.calibration_version,
+                 of_timestamp=excluded.of_timestamp, shot_number=excluded.shot_number""",
             (
                 attempt.uid, sent["timestamp"], self.session, self._clock(), attempt.of_timestamp,
                 attempt.shot_number, attempt.impact, json.dumps(sent), json.dumps(settings),

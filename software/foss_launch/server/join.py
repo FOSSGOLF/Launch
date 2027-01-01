@@ -12,6 +12,7 @@ import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
+from ..clubs import PUTTER
 from ..metrics import Value
 from .openflight_values import from_capture, from_shot, impact_time, number, shot_time
 
@@ -53,6 +54,11 @@ class Attempt:
     """When the cameras saw the hit."""
     ball_stayed: bool = False
     notes: list[str] = field(default_factory=list)
+
+    @property
+    def putt(self) -> bool:
+        """Putting mode was on. Then the cameras are enough, and a radar shot hardly ever comes."""
+        return (self.settings or {}).get("club") == PUTTER
 
     def values(self) -> dict[str, Value]:
         """Radar first, then the Pi's slower radar result, then the cameras' own numbers."""
@@ -119,7 +125,8 @@ class Joiner:
         return [("opened", self._open(now, trigger, cameras))]
 
     def failed(self, now: float) -> list[Effect]:
-        waiting = [a for a in self.attempts if a.state == "open"]
+        # The radar always fails on a putt, which says nothing about the cameras.
+        waiting = [a for a in self.attempts if a.state == "open" and not (a.putt and a.cameras_wanted)]
         if not waiting:
             return []
         a = waiting[0]  # OpenFlight works through its captures in order
@@ -135,6 +142,10 @@ class Joiner:
             known.of_shot = dict(data)
             return self._changed(known)
         impact = impact_time(data)
+        for a in self.attempts:  # a putt hard enough for the radar, after the cameras already sent it
+            if a.putt and a.state == "final" and a.of_shot is None and impact is not None and self._could_be(a, impact):
+                self._add_radar(a, data)
+                return [("update", a)]
         fits = [a for a in self.attempts if a.state == "open" and self._could_be(a, impact)]
         if len(fits) == 1:
             a = fits[0]
@@ -144,10 +155,7 @@ class Joiner:
             if len(fits) > 1:
                 a.notes.append(f"fits {len(fits)} triggers, so no pictures were joined")
         a.state = "shot"
-        a.of_shot = dict(data)
-        a.log_file = self.log_file
-        a.shot_number = data.get("shot_number")
-        a.of_timestamp = data.get("timestamp")
+        self._add_radar(a, data)
         a.impact = impact if impact is not None else shot_time(data)
         a.shot_at = now
         out: list[Effect] = [("shot", a)]
@@ -156,6 +164,12 @@ class Joiner:
             a.capture = early[0]
             out.append(("update", a))
         return out
+
+    def _add_radar(self, a: Attempt, data: Mapping) -> None:
+        a.of_shot = dict(data)
+        a.log_file = self.log_file
+        a.shot_number = data.get("shot_number")
+        a.of_timestamp = data.get("timestamp")
 
     def capture_line(self, entry: Mapping, log_file: str, now: float) -> list[Effect]:
         fits = [a for a in self.attempts if self._is_capture_of(entry, log_file, a)]
@@ -200,6 +214,12 @@ class Joiner:
         a.camera_hit = hit
         a.ball_stayed = ball_stayed
         a.notes += notes
+        if a.putt and a.state == "open":
+            if not values:
+                a.state = "no_shot" if ball_stayed else "failed"
+                return [("closed", a)]
+            a.state, a.impact, a.shot_at = "final", hit, now
+            return [("shot", a)]
         if values and not a.cameras_on_time:
             late = a.cameras_late_s
             a.notes.append(

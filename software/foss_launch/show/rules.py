@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from ..clubs import PUTTER, club_type
-from ..metrics import FLIGHT, METRICS, Metric, Value
+from ..metrics import METRICS, PUTT, PUTT_ONLY, Metric, Value
 from .passes import Passes
 
 
@@ -29,9 +29,10 @@ class Conditions:
 
 def state_of(metric: Metric, when: Conditions, passes: Passes) -> State:
     kind = club_type(when.club)
-    if passes.is_off(metric.name) or (kind == PUTTER and metric.name in FLIGHT):
+    putt = kind == PUTTER
+    if passes.is_off(metric.name) or (metric.name not in PUTT if putt else metric.name in PUTT_ONLY):
         return State.OFF
-    if metric.from_start:
+    if metric.from_start and not putt:
         return State.SHOWN
     if kind is None:
         return State.TRIAL

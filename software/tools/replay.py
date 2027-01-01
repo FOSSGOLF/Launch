@@ -52,7 +52,7 @@ def again(data: Path, rig: Rig | None = None, passes: Passes | None = None) -> I
             if a is None:
                 continue
             if rig and clips and (kept := clips.load(uid)):
-                got = solve(rig, kept[0], hand=kept[1]["hand"], **radar_speeds(a.of_shot))
+                got = solve(rig, kept[0], hand=kept[1]["hand"], putt=a.putt, **radar_speeds(a.of_shot))
                 a = replace(a, camera_values=got.values, camera_hit=got.hit, notes=got.notes)
             yield saved["sent"], build_shot(a, saved["timestamp"], saved["settings"], passes), a
         store.close()
@@ -63,7 +63,7 @@ def ways(a: Attempt, kept, rig: Rig, settings: dict, passes: Passes) -> dict[str
     out = {}
     for name, use in WAYS.items():
         clips = {i: c for i, c in kept[0].items() if i in use}
-        got = solve(rig, clips, hand=kept[1]["hand"], **radar_speeds(a.of_shot)) if clips else Solved()
+        got = solve(rig, clips, hand=kept[1]["hand"], putt=a.putt, **radar_speeds(a.of_shot)) if clips else Solved()
         out[name] = build_shot(replace(a, camera_values=got.values, camera_hit=got.hit), "", settings, passes)
     return out
 

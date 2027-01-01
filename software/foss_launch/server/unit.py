@@ -141,13 +141,16 @@ class Unit:
         await self._radar_shot(shot, now)
 
     async def _radar_shot(self, shot: Mapping, now: float) -> None:
-        """A radar shot can come long after the cameras were done with its putt, when this program stopped in between."""
         impact = impact_time(shot)
-        if impact is not None:
-            self.joiner.restore([a for a in self.store.swings_near(impact) if a.putt and self.joiner.find(a.uid) is None])
+        self._recall_putts(impact)
         since = self.store.setting("putter_since") or 0.0
         putting = self.settings.club == PUTTER and (impact is None or impact >= since)
         await self._do(self.joiner.shot(shot, now, putting))
+
+    def _recall_putts(self, hit: float | None) -> None:
+        """Finished ones too. What belongs to a putt can come long after it, when this program stopped in between."""
+        if hit is not None:
+            self.joiner.restore([a for a in self.store.swings_near(hit) if a.putt and self.joiner.find(a.uid) is None])
 
     async def read_log(self) -> None:
         if not self.mode_known:
@@ -199,6 +202,8 @@ class Unit:
 
     async def solved(self, uid: str, got: Solved) -> None:
         a = self.joiner.find(uid)
+        if a and a.putt:
+            self._recall_putts(got.hit)
         await self._do(self.joiner.solved(uid, got.values, got.notes, self.clock(), got.ball_stayed, got.hit))
         if a and a.camera_done:
             a.notes += [n for n in a.disagreements() if n not in a.notes]

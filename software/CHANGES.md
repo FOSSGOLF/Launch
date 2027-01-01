@@ -2,6 +2,16 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: Astra's third look at putting
+
+Astra checked 7b705a1. The fixes hold, but one of them went too far: an old radar shot that OpenFlight sent again could throw away a new putt while the cameras were still working on it. It happened here too.
+
+| Changed | Why |
+|---|---|
+| A radar trigger counts as late for a putt only within 1.5 s of the hit (`server/join.py`) | It was any later trigger, also 30 s later |
+| Such a trigger isn't closed anymore. The unit goes back to Ready and nobody waits for it, but the cameras still decide. If they see another putt, it's a shot. If they see nothing, nothing is said | Within 1.5 s nobody can be sure it isn't the next stroke |
+| Two triggers whose putts the cameras saw at the same moment (within 0.25 s) are one putt, also after a restart | Otherwise the late trigger could save the same putt twice |
+
 ## January 1, 2027: Astra's second look at putting, and a club pick that could be undone
 
 Astra checked faf6d4d and found three more. All three happened here too.

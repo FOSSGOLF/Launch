@@ -23,6 +23,8 @@ FINAL_S = 15.0
 """Longest wait for late numbers after the shot itself."""
 BEFORE_S, AFTER_S = 1.0, 0.25
 """With no clip, how far before and after `capturing` the hit can have been."""
+LATE_S = 1.5
+"""The radar's trigger for a putt comes at most this long after the hit. Any later, and it's for something else."""
 ONE_PICTURE_S = 1 / 450
 """The radar's hit and the cameras' may be this far apart and still be the same moment."""
 RADAR_ERROR_DEG = 1.0
@@ -53,6 +55,8 @@ class Attempt:
     camera_hit: float | None = None
     """When the cameras saw the hit."""
     ball_stayed: bool = False
+    late_for: str | None = None
+    """Probably only the radar's late trigger for this earlier putt. Nobody waits for it, but the cameras still decide."""
     notes: list[str] = field(default_factory=list)
 
     @property
@@ -121,6 +125,7 @@ class Joiner:
             if 0 <= now - a.opened < SAME_SWING_S and a.state in ("open", "shot"):
                 if trigger not in a.trigger.split("+"):
                     a.trigger += "+" + trigger
+                    a.late_for = None
                 return []
         return [("opened", self._open(now, trigger, cameras))]
 
@@ -150,11 +155,11 @@ class Joiner:
             # was a putt, so this waits for them, or joins what they said. It's kept either way.
             self._add_radar(putt, data)
             out: list[Effect] = [("update" if putt.state == "final" else "kept", putt)]
-            extra = self._late_trigger_of(putt)
+            extra = self._late_trigger_of(putt, impact)
             if extra:
-                extra.state = "no_shot"
-                extra.notes.append("the radar's late trigger for the putt before it")
-                out.append(("closed", extra))
+                extra.late_for = putt.uid
+                extra.notes.append("probably the radar's late trigger for the putt before it")
+                out.append(("kept", extra))
             if putt.state == "open" and not putt.cameras_wanted:
                 putt.state = "no_shot"  # there's nobody to ask
                 putt.notes.append("no camera to say whether it was a putt")
@@ -189,13 +194,14 @@ class Joiner:
         at = now if impact is None else impact
         return min(fits, key=lambda a: abs(at - (a.opened if a.impact is None else a.impact)), default=None)
 
-    def _late_trigger_of(self, putt: Attempt) -> Attempt | None:
+    def _late_trigger_of(self, putt: Attempt, impact: float | None) -> Attempt | None:
         """The radar can notice a putt so long after the cameras that it looked like another one."""
-        if "radar" in putt.trigger.split("+"):
+        if impact is None or "radar" in putt.trigger.split("+"):
             return None
         return next((
             a for a in self.attempts
-            if a.putt and a.state == "open" and a.trigger == "radar" and a.of_shot is None and a.opened > putt.opened
+            if a.putt and a.state == "open" and a.trigger == "radar" and a.of_shot is None
+            and putt.opened < a.opened <= impact + LATE_S
         ), None)
 
     def _add_radar(self, a: Attempt, data: Mapping) -> None:
@@ -248,8 +254,14 @@ class Joiner:
         a.ball_stayed = ball_stayed
         a.notes += notes
         if a.putt and a.state == "open":
-            if not values:
-                a.state = "no_shot" if ball_stayed else "failed"
+            same = hit is not None and any(
+                b.putt and b is not a and b.state == "final" and b.impact is not None and abs(b.impact - hit) <= AFTER_S
+                for b in self.attempts
+            )
+            if same:
+                a.notes.append("the same putt as the one before it")
+            if same or not values:
+                a.state = "no_shot" if same or ball_stayed or a.late_for else "failed"
                 return [("closed", a)]
             a.state, a.impact, a.shot_at = "final", hit, now
             return [("shot", a)]
@@ -281,7 +293,7 @@ class Joiner:
     # Helpers
 
     def busy(self) -> bool:
-        return any(a.state in ("open", "shot") for a in self.attempts)
+        return any(a.state in ("open", "shot") and not a.late_for for a in self.attempts)
 
     def find(self, uid: str) -> Attempt | None:
         return next((a for a in self.attempts if a.uid == uid), None)

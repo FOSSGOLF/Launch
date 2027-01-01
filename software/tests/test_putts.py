@@ -272,6 +272,42 @@ async def test_a_late_radar_trigger_is_part_of_the_same_putt(tmp_path, answer):
     assert len(b.all("shot")) == putts + 1 and b.all("shot")[-1]["shot"]["shot_uid"] == uid
 
 
+async def test_an_old_radar_shot_sent_again_leaves_a_new_putt_alone(tmp_path):
+    b = Bench(tmp_path, ANSWERS["putt"])
+    await b.putt()
+    b.now = HIT + 30
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    second = b.unit.joiner.attempts[-1]
+    await b.unit.from_openflight("session_state", {"shots": [RADAR]})
+    assert b.unit.last_status["state"] == "reading"
+    await b.unit.solved(second.uid, Solved(SEEN, hit=b.now))
+    assert len(b.store.session_shots()) == 2
+
+
+@pytest.mark.parametrize("restart", [False, True])
+@pytest.mark.parametrize("got,putts", [
+    (Solved(SEEN, hit=HIT + 1.0), 2), (Solved(SEEN, hit=HIT + 0.002), 1), (Solved(notes=["couldn't follow the ball"]), 1), (Solved(ball_stayed=True), 1),
+], ids=["another putt", "the same putt", "nothing read", "stayed"])
+async def test_the_cameras_decide_about_a_late_radar_trigger_too(tmp_path, got, putts, restart):
+    """It may be the next stroke after all, so it isn't thrown away. If it's nothing, nothing is said."""
+    b = Bench(tmp_path, ANSWERS["putt"])
+    await b.putt()
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    uid = b.unit.joiner.attempts[-1].uid
+    await b.unit.from_openflight("shot", {"shot": RADAR})
+    assert b.unit.last_status["state"] != "reading"
+    if restart:
+        await b.unit.from_openflight("session_state", {"shots": [RADAR]})
+        now = b.now
+        b.store.close()
+        b = Bench(tmp_path)
+        b.now = now + 1
+        await b.unit.from_openflight("session_state", {"shots": [RADAR]})
+    await b.unit.solved(uid, got)
+    assert len(b.store.session_shots()) == putts and not b.unit.joiner.busy()
+    assert "failed" not in [d["state"] for d in b.all("shot_processing")]
+
+
 async def test_a_next_stroke_already_started_isnt_taken_for_the_last_putts_radar(tmp_path):
     b = Bench(tmp_path, ANSWERS["putt"])
     await b.unit.set_club("putter")

@@ -133,8 +133,9 @@ class Joiner:
         a.state = "failed"
         return [("closed", a)]
 
-    def shot(self, data: Mapping, now: float) -> list[Effect]:
-        """`shot`, `shot_update`, a shot in `session_state` or `shot_detected` in the log."""
+    def shot(self, data: Mapping, now: float, putting: bool = False) -> list[Effect]:
+        """`shot`, `shot_update`, a shot in `session_state` or `shot_detected` in the log. `putting`: the
+        putter was picked when it was hit, which only counts if it fits no swing."""
         known = self.live(data)
         if known:
             if known.of_shot == dict(data):
@@ -148,7 +149,18 @@ class Joiner:
             # Hard enough for the radar, which also reads practice strokes. Only the cameras can say there
             # was a putt, so this waits for them, or joins what they said. It's kept either way.
             self._add_radar(putt, data)
-            return [("update" if putt.state == "final" else "kept", putt)]
+            out: list[Effect] = [("update" if putt.state == "final" else "kept", putt)]
+            extra = self._late_trigger_of(putt)
+            if extra:
+                extra.state = "no_shot"
+                extra.notes.append("the radar's late trigger for the putt before it")
+                out.append(("closed", extra))
+            if putt.state == "open" and not putt.cameras_wanted:
+                putt.state = "no_shot"  # there's nobody to ask
+                putt.notes.append("no camera to say whether it was a putt")
+            return out
+        if putting and not fits:
+            return [("loose", Loose("radar shot", "the putter was picked, and no camera saw a putt then", data))]
         if len(fits) == 1:
             a = fits[0]
         else:
@@ -168,14 +180,23 @@ class Joiner:
         return out
 
     def _putt_of(self, impact: float | None, now: float) -> Attempt | None:
-        """The putt closest to this radar shot, if the cameras measure it: still waiting for them, or not."""
+        """The putt closest to this radar shot, still waiting for the cameras or not."""
         fits = [
             a for a in self.attempts
-            if a.putt and a.cameras_wanted and a.of_shot is None and self._could_be(a, impact)
+            if a.putt and a.of_shot is None and self._could_be(a, impact)
             and (a.state == "open" or impact is not None)
         ]
         at = now if impact is None else impact
         return min(fits, key=lambda a: abs(at - (a.opened if a.impact is None else a.impact)), default=None)
+
+    def _late_trigger_of(self, putt: Attempt) -> Attempt | None:
+        """The radar can notice a putt so long after the cameras that it looked like another one."""
+        if "radar" in putt.trigger.split("+"):
+            return None
+        return next((
+            a for a in self.attempts
+            if a.putt and a.state == "open" and a.trigger == "radar" and a.of_shot is None and a.opened > putt.opened
+        ), None)
 
     def _add_radar(self, a: Attempt, data: Mapping) -> None:
         a.of_shot = dict(data)
@@ -292,6 +313,8 @@ class Joiner:
     def _could_be(a: Attempt, impact: float | None) -> bool:
         if impact is None:
             return True  # the pretend radar gives no hit time
+        if a.putt:  # its pictures go back to the resting ball, seconds before
+            return abs(impact - a.impact) <= AFTER_S if a.impact is not None else a.opened - BEFORE_S <= impact <= a.opened + AFTER_S
         if a.clips:
             return all(first <= impact <= last for first, last in a.clips.values())
         return a.opened - BEFORE_S <= impact <= a.opened + AFTER_S

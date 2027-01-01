@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections import deque
 from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from ..solve.solver import Solved, solve
 from ..store.database import Store
 from ..store.files import ClipFolder
 from .join import FINAL_S, Attempt, Effect, Joiner
-from .openflight_values import from_shot
+from .openflight_values import from_shot, impact_time
 from .publish import build_shot
 from .session_log import SessionLog
 from .settings import DISTANCES, Distances, UnitSettings
@@ -49,6 +50,8 @@ class Unit:
         self.recordings = recordings
         self.clips = clips
         self.solver = solver or _solve_here
+        self._told: deque[str] = deque(maxlen=20)
+        """Clubs OpenFlight was told and hasn't confirmed yet."""
         self.joiner = Joiner()
         self.joiner.restore(store.unfinished())
         self.settings = UnitSettings.model_validate(store.setting("unit") or {})
@@ -68,6 +71,7 @@ class Unit:
         now, s = self.clock(), self.situation
         if event == "connected":
             s.openflight, s.ball = True, None
+            self._told.clear()
             if self.to_openflight:
                 await self._tell_openflight_the_club()
                 await self.to_openflight("get_iwr_setup", None)
@@ -78,7 +82,13 @@ class Unit:
         elif event == "radar_ready":
             s.radar_busy_until = 0.0
         elif event == "club_changed":
-            if data.get("selected") and data.get("club") != self.settings.club:
+            if not data.get("selected"):
+                pass
+            elif data.get("club") in self._told:
+                # Its answer to us, which can come after another club was picked here.
+                while self._told.popleft() != data["club"]:
+                    pass
+            elif data.get("club") != self.settings.club:
                 await self.set_club(str(data.get("club")), tell_openflight=False)
         elif event == "session_state":
             if "mock_mode" in data:
@@ -128,7 +138,16 @@ class Unit:
         if not live and self.store.knows(shot):
             return
         self.joiner.log_file = self.log.name
-        await self._do(self.joiner.shot(shot, now))
+        await self._radar_shot(shot, now)
+
+    async def _radar_shot(self, shot: Mapping, now: float) -> None:
+        """A radar shot can come long after the cameras were done with its putt, when this program stopped in between."""
+        impact = impact_time(shot)
+        if impact is not None:
+            self.joiner.restore([a for a in self.store.swings_near(impact) if a.putt and self.joiner.find(a.uid) is None])
+        since = self.store.setting("putter_since") or 0.0
+        putting = self.settings.club == PUTTER and (impact is None or impact >= since)
+        await self._do(self.joiner.shot(shot, now, putting))
 
     async def read_log(self) -> None:
         if not self.mode_known:
@@ -141,7 +160,7 @@ class Unit:
             else:
                 if self.joiner.live(entry) is None and not self.store.knows(entry):
                     self.joiner.log_file = file
-                    await self._do(self.joiner.shot(_as_sent(entry), now))
+                    await self._radar_shot(_as_sent(entry), now)
                 await self._do(self.joiner.radar_finished(entry, file, now))
 
     # Cameras and the solver
@@ -207,6 +226,8 @@ class Unit:
     async def set_club(self, club: str, *, tell_openflight: bool = True) -> None:
         if club not in CLUBS:
             return
+        if club == PUTTER != self.settings.club:
+            self.store.set_setting("putter_since", self.clock())
         self._change(club=club)
         if tell_openflight:
             await self._tell_openflight_the_club()
@@ -216,6 +237,7 @@ class Unit:
 
     async def _tell_openflight_the_club(self) -> None:
         if self.to_openflight and self.settings.club != PUTTER:  # it would turn a putter down
+            self._told.append(self.settings.club)
             await self.to_openflight("set_club", {"club": self.settings.club})
 
     async def set_tags(self, **tags) -> None:
@@ -357,6 +379,8 @@ class Unit:
         else:
             timestamp = self.store.free_timestamp(a.of_timestamp)
             settings = (a.settings or self._settings_now()) | {"pretend": self.situation.pretend}
+            if a.settings is None and settings["club"] == PUTTER:
+                settings["club"] = (a.of_shot or {}).get("club")  # a full swing from before the putter was picked
         sent = build_shot(a, timestamp, settings, self.passes)
         # Saved first. Sending lets other work in, such as a tag being corrected, and saving after it
         # would put the old tag back.

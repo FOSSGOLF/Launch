@@ -108,12 +108,14 @@ class Store:
         return _shot(row) if row else None
 
     def knows(self, of_shot: Mapping) -> bool:
-        """Already saved, from before a dropped link or a restart. Or turned down, because the cameras saw no putt."""
+        """Already saved, from before a dropped link or a restart. Or kept aside, because no camera saw a putt."""
         which = (of_shot.get("timestamp"), of_shot.get("shot_number"))
         return bool(self.db.execute(
             "SELECT 1 FROM shots WHERE of_timestamp=? AND shot_number IS ? UNION ALL "
             "SELECT 1 FROM triggers WHERE state IN ('no_shot','failed') AND json_extract(attempt,'$.of_timestamp')=? "
-            "AND json_extract(attempt,'$.shot_number') IS ?", which * 2,
+            "AND json_extract(attempt,'$.shot_number') IS ? UNION ALL "
+            "SELECT 1 FROM loose WHERE what='radar shot' AND json_extract(data,'$.timestamp')=? "
+            "AND json_extract(data,'$.shot_number') IS ?", which * 3,
         ).fetchone())
 
     def knows_capture(self, entry: Mapping) -> bool:
@@ -175,6 +177,11 @@ class Store:
 
     def unfinished(self) -> list[Attempt]:
         rows = self.db.execute("SELECT attempt FROM triggers WHERE state IN ('open','shot') ORDER BY opened")
+        return [_attempt(r[0]) for r in rows]
+
+    def swings_near(self, impact: float) -> list[Attempt]:
+        """All that began around then, also finished ones."""
+        rows = self.db.execute("SELECT attempt FROM triggers WHERE opened BETWEEN ? AND ? ORDER BY opened", (impact - 2, impact + 2))
         return [_attempt(r[0]) for r in rows]
 
     def trigger_counts(self) -> dict[str, int]:

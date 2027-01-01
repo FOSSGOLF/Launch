@@ -65,7 +65,8 @@ def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) ->
         "hand": settings["hand"],
         "green_speed_ft": green,
         "impact_time_ms": round(a.impact * 1000, 3) if a.impact is not None else None,
-        "practice_swing": a.ball_stayed or bool((a.of_shot or {}).get("practice_swing")),
+        # The cameras saw the ball go, or there'd be no putt. The radar's own word on it stays with the swing.
+        "practice_swing": a.ball_stayed or (not putt and bool((a.of_shot or {}).get("practice_swing"))),
         "not_level": bool(settings.get("not_level")),
         # Always empty: OpenFlight's own can rest on a launch angle it filled in.
         "estimated_carry_yards": None,

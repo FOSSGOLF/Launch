@@ -202,6 +202,117 @@ async def test_a_radar_still_working_doesnt_reopen_a_finished_putt(tmp_path):
     assert len(b.all("shot_processing")) == before
 
 
+ANSWERS = {"putt": Solved(SEEN | {"ball_speed_mph": Value(17.0, error=0.1, source="two cameras")}, hit=HIT), "stayed": Solved(ball_stayed=True), "missed": Solved(notes=["couldn't follow the ball"])}
+
+
+@pytest.mark.parametrize("answer", ANSWERS)
+async def test_radar_sent_again_after_a_restart_joins_what_the_cameras_said(tmp_path, answer):
+    """We stopped after the cameras answered and before the radar's shot came."""
+    b = Bench(tmp_path, ANSWERS[answer])
+    uid = await b.putt()
+    before = b.store.session_shots()
+    b.store.close()
+    b = Bench(tmp_path)
+    b.now = HIT + 30
+    await b.unit.from_openflight("session_state", {"shots": [RADAR]})
+    b.now += 16
+    await b.unit.tick()
+    after = b.store.session_shots()
+    assert len(after) == len(before) == (answer == "putt") and b.unit.last_status["state"] != "reading"
+    assert [s["shot_uid"] for s in after] == [s["shot_uid"] for s in before]
+    if after:
+        assert after[0]["trial_ball_speed_mph"] == 17.0 and after[0]["trial_putt_distance_ft"] == before[0]["trial_putt_distance_ft"]
+    assert b.store.attempt(uid).of_shot["ball_speed_mph"] == 16.5
+
+
+async def test_radar_shots_from_while_we_were_down(tmp_path):
+    """A full swing from before the putter was picked is still a full swing. After that, nobody can say it was a putt."""
+    b = Bench(tmp_path)
+    await b.unit.set_club("7-iron")
+    b.now = HIT + 20
+    await b.unit.set_club("putter")
+    b.store.close()
+    b = Bench(tmp_path)
+    b.now = HIT + 60
+    shots = [of_shot(1, HIT, club="7-iron"), of_shot(2, HIT + 40, ball_speed_mph=16.5, club="7-iron")]
+    for _ in range(2):
+        await b.unit.from_openflight("session_state", {"shots": shots})
+    (only,) = b.store.session_shots()
+    assert only["club"] == "7-iron" and only["green_speed_ft"] is None and only["ball_speed_mph"]
+    assert b.store.db.execute("SELECT count(*) FROM loose").fetchone()[0] == 1  # kept once, with the reason
+
+
+@pytest.mark.parametrize("radar_first", [True, False])
+async def test_the_radar_cant_call_a_measured_putt_practice(tmp_path, radar_first):
+    b = Bench(tmp_path, Solved(SEEN, hit=HIT))
+    await b.unit.set_club("putter")
+    await b.unit.ball_left()
+    uid = b.unit.joiner.attempts[0].uid
+    steps = [lambda: b.unit.from_openflight("shot", {"shot": RADAR | {"practice_swing": True}}), lambda: b.unit.pictures(uid, {})]
+    for step in steps if radar_first else steps[::-1]:
+        await step()
+    assert not any(d["shot"]["practice_swing"] for d in b.all("shot") + b.all("shot_update")) and b.all("shot")
+    assert b.store.attempt(uid).of_shot["practice_swing"]
+
+
+@pytest.mark.parametrize("answer", ANSWERS)
+async def test_a_late_radar_trigger_is_part_of_the_same_putt(tmp_path, answer):
+    b = Bench(tmp_path, ANSWERS[answer])
+    await b.putt()
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    await b.unit.from_openflight("shot", {"shot": RADAR})
+    assert b.unit.last_status["state"] != "reading" and not b.unit.joiner.busy()
+    putts = len(b.all("shot"))
+    assert putts == (answer == "putt")
+    # The next stroke is its own, also right after it.
+    b.now += 0.2
+    await b.unit.ball_left()
+    uid = b.unit.joiner.attempts[-1].uid
+    await b.unit.solved(uid, Solved(SEEN, hit=b.now))
+    assert len(b.all("shot")) == putts + 1 and b.all("shot")[-1]["shot"]["shot_uid"] == uid
+
+
+async def test_a_next_stroke_already_started_isnt_taken_for_the_last_putts_radar(tmp_path):
+    b = Bench(tmp_path, ANSWERS["putt"])
+    await b.unit.set_club("putter")
+    await b.unit.ball_left()
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})  # the first putt's own
+    first = b.unit.joiner.attempts[0].uid
+    await b.unit.pictures(first, {})
+    b.now += 0.8
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    await b.unit.from_openflight("shot", {"shot": RADAR})
+    assert b.unit.joiner.attempts[-1].state == "open" and b.store.attempt(first).of_shot
+
+
+async def test_without_cameras_the_radar_makes_no_putt(tmp_path):
+    b = Bench(tmp_path, cameras=Cameras())
+    await b.unit.set_club("putter")
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    await b.unit.from_openflight("shot", {"shot": RADAR})
+    assert not b.all("shot") and b.unit.last_status["reason"] == "putting_needs_cameras"
+    assert b.unit.joiner.attempts[0].of_shot
+
+
+async def test_openflights_late_answer_doesnt_undo_a_newer_pick(tmp_path):
+    told = []
+
+    async def to_openflight(event, data):
+        told.append((event, data))
+
+    b = Bench(tmp_path)
+    b.unit.to_openflight = to_openflight
+    for club in ("7-iron", "pw", "putter"):
+        await b.unit.set_club(club)
+    assert [d["club"] for _, d in told] == ["7-iron", "pw"]
+    for club in ("7-iron", "pw"):
+        await b.unit.from_openflight("club_changed", {"club": club, "selected": True})
+        assert b.unit.settings.club == "putter"
+    # One picked on OpenFlight's own side still counts.
+    await b.unit.from_openflight("club_changed", {"club": "pw", "selected": True})
+    assert b.unit.settings.club == "pw"
+
+
 async def test_green_speed_is_kept_with_each_putt_and_can_be_corrected(tmp_path):
     b = Bench(tmp_path, Solved(SEEN, hit=HIT))
     await b.putt()

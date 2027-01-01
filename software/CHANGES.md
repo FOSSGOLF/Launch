@@ -2,6 +2,22 @@
 
 What changed in this folder and why. Newest at the top.
 
+## January 1, 2027: Astra's second look at putting, and a club pick that could be undone
+
+Astra checked faf6d4d and found three more. All three happened here too.
+
+| Finding | Fix |
+|---|---|
+| If our server stopped after the cameras' answer and before the radar's shot, the same putt was saved twice after the restart, or a practice stroke became a putt | A radar shot is first compared with the swings stored around its time, also finished ones (`server/unit.py`, `store/database.py`). One that fits none is a putt only if a camera saw it. With the putter picked at that time it's kept aside with the reason. One from before the putter was picked is still a full swing, under the club OpenFlight names |
+| The radar could mark a measured putt as a practice swing, which left it out of the trends | For a putt the cameras' word counts (`server/publish.py`). The radar's stays with the stored swing |
+| A radar trigger that came late, after the putt was done, put the unit back on "Reading shot" for up to 15 s | When the radar's shot turns out to belong to the putt before, its extra trigger is closed (`server/join.py`). A stroke that comes next still counts |
+
+Also changed:
+
+- **With no cameras, the radar makes no putt.** It used to, which didn't fit the rule above. The status already says putting needs the cameras, and the radar's shot is kept.
+- **Putts are matched by time only.** Their pictures go back to the resting ball, seconds earlier, so the length of the clip said too much fitted.
+- **A new club pick could be undone.** OpenFlight confirms each club we tell it. If its answer came after a newer pick, the unit went back to the older club, and could leave putting. Now an answer to us changes nothing, and a club picked on OpenFlight's own side still counts. This is older than putting mode. A test that failed now and then showed it: 4 of 16 runs with the computer busy before, and 0 of 32 after.
+
 ## January 1, 2027: switching to putting clears the screen
 
 | Changed | Why |

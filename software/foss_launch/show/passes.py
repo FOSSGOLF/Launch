@@ -97,15 +97,21 @@ _T95 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31,
 
 
 def score(number: str, pairs: Iterable[tuple[float | None, float]]) -> Score:
-    """Score (ours, theirs) for the check shots only. Ours is None where it showed a dash."""
+    """Score (ours, theirs) for the check shots only. Ours is None where it showed a dash.
+
+    A reading that isn't a real number, on either side, can't be scored, and the set can't pass with
+    it in. It's a mistake to look into and not a dash.
+    """
     metric = METRICS[number]
     if metric.pass_mark is None:
         raise ValueError(f"{number} has no pass mark of its own")
     pairs = list(pairs)
-    read = [(a, b) for a, b in pairs if a is not None]
+    broken = [(a, b) for a, b in pairs if not _usable(a, b, metric.relative)]
+    read = [(a, b) for a, b in pairs if a is not None and _usable(a, b, metric.relative)]
     errors = [(a - b) / b if metric.relative else a - b for a, b in read]
+    why = [f"{len(broken)} of {len(pairs)} pairs can't be compared, like {broken[0]}"] if broken else []
     if not errors:
-        return Score(number, len(pairs), 0, why_not=("nothing was read",))
+        return Score(number, len(pairs), 0, why_not=(*why, "nothing was read"))
     n, mark = len(errors), metric.pass_mark
     average = sum(map(abs, errors)) / n
     bias = sum(errors) / n
@@ -114,7 +120,6 @@ def score(number: str, pairs: Iterable[tuple[float | None, float]]) -> Score:
     half = t * spread / math.sqrt(n)
     bad = sum(abs(e) > 2 * mark for e in errors)
 
-    why = []
     if len(pairs) < CHECK_SHOTS:
         why.append(f"only {len(pairs)} of {CHECK_SHOTS} check shots")
     if metric.needs_reads and n < MIN_READS * len(pairs) / CHECK_SHOTS:
@@ -137,6 +142,12 @@ def is_close_call(result: Score) -> bool:
     """Passed, but near enough to its mark that about 10 more shots come first."""
     mark = METRICS[result.number].pass_mark
     return result.passed and result.average_error is not None and result.average_error > 0.8 * mark
+
+
+def _usable(ours: float | None, theirs: float | None, relative: bool) -> bool:
+    if theirs is None or not math.isfinite(theirs) or (relative and theirs <= 0):
+        return False
+    return ours is None or math.isfinite(ours)
 
 
 def _double_or_half(ours: float, theirs: float) -> bool:

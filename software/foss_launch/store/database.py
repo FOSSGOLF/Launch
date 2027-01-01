@@ -67,6 +67,15 @@ class Store:
         self, attempt: Attempt, sent: Mapping, settings: Mapping, math_version: str,
         calibration_version: str | None = None,
     ) -> None:
+        """The shot and its swing, both or neither. A swing left open would swallow the next shot."""
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self._save_shot(attempt, sent, settings, math_version, calibration_version)
+            self.save_attempt(attempt)
+
+    def _save_shot(
+        self, attempt: Attempt, sent: Mapping, settings: Mapping, math_version: str, calibration_version: str | None
+    ) -> None:
         self.db.execute(
             """INSERT INTO shots (uid,timestamp,session,saved_at,of_timestamp,shot_number,impact,
                  sent,settings,final,math_version,calibration_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)

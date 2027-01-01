@@ -16,6 +16,7 @@ from foss_launch.calibration.camera import drawing
 from foss_launch.cameras.clip import Clip
 from foss_launch.cameras.link import Cameras
 from foss_launch.cameras.pictures import Look, clip
+from foss_launch.metrics import Value
 from foss_launch.server.unit import Unit
 from foss_launch.show.passes import Passes
 from foss_launch.solve.solver import Solved
@@ -188,6 +189,65 @@ def test_replaying_changes_nothing_stored(tmp_path):
 
 
 # Killed at any moment
+
+
+async def test_killed_while_saving_a_shot_it_and_the_next_one_both_come_back(tmp_path):
+    """The shot and its swing are two writes. Dying between them once left the swing open for the next shot."""
+
+    class Dies(Store):
+        def save_attempt(self, a):
+            if a.state == "shot":
+                raise RuntimeError("killed")
+            super().save_attempt(a)
+
+    first, second = of_shot(1, None), of_shot(2, None)  # with no hit time, as pretend shots come
+    b = Bench(tmp_path, store=Dies(tmp_path / "shots.db", clock=lambda: HIT))
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    with pytest.raises(RuntimeError):
+        await b.unit.from_openflight("shot", {"shot": first})
+    uid = b.unit.joiner.attempts[-1].uid
+    assert b.store.shot(uid=uid) is None and b.store.attempt(uid).state == "open"  # neither, not half
+    b.store.close()
+
+    c = Bench(tmp_path)
+    for shot in (first, second):
+        await c.unit.from_openflight("shot", {"shot": shot})
+    shots = c.store.session_shots()
+    assert [s["timestamp"] for s in shots] == [first["timestamp"], second["timestamp"]]
+    assert shots[0]["shot_uid"] == uid != shots[1]["shot_uid"]
+
+
+async def test_a_tag_corrected_while_an_update_goes_out_stays_corrected(tmp_path):
+    b = Bench(tmp_path)
+    await swing(b, None)
+    shot, plain = b.last(), b.unit.send
+
+    async def send(event, data):
+        b.unit.send = plain
+        await plain(event, data)
+        assert await b.unit.set_shot_tags(shot["timestamp"], ball_type="rct")
+
+    assert shot["ball_type"] != "rct"
+    b.unit.send = send
+    await b.unit.from_openflight("shot_update", {"shot": of_shot(1, HIT, club_speed_mph=88.0)})
+    (kept,) = b.store.session_shots()
+    assert kept["ball_type"] == "rct" and kept["club_speed_mph"] == 88.0
+
+
+async def test_a_mistimed_camera_result_is_kept_but_not_shown(tmp_path):
+    camera = {"launch_angle_vertical": Value(30.0, "measured", source="two cameras")}
+
+    async def late(*_, **__):
+        return Solved(camera, hit=HIT + 0.012)
+
+    b = Bench(tmp_path, solver=late)
+    uid = await swing(b, None)
+    before = b.last()
+    await b.unit.pictures(uid, small())
+    assert b.last() == before and before["launch_angle_vertical"] == 9.0
+    kept = b.store.attempt(uid)
+    assert kept.camera_values == camera and kept.cameras_mistimed
+    assert "the cameras saw the hit +12.0 ms from the radar's time" in kept.notes
 
 
 def start_server(port: int, data: Path, openflight: int) -> subprocess.Popen:

@@ -17,8 +17,8 @@ from .conftest import capture, of_shot
 NOW = {"club": "7-iron", "location": "indoor", "ball_type": "rct", "ball_dots": True, "hand": "right", "target_line_deg": 0.0, "distances": DISTANCES}
 
 
-def sent(passes, settings=NOW, camera=None, line=None, **shot):
-    a = Attempt("u", 0, "radar", of_shot=of_shot(**shot), capture=line, camera_values=camera or {})
+def sent(passes, settings=NOW, camera=None, line=None, camera_hit=None, **shot):
+    a = Attempt("u", 0, "radar", of_shot=of_shot(**shot), capture=line, camera_values=camera or {}, camera_hit=camera_hit)
     out = build_shot(a, "t", settings, passes)
     Shot.model_validate(out)
     return out
@@ -57,6 +57,41 @@ def test_ball_speed_goes_back_to_what_the_radar_read():
     assert out["ball_speed_mph_kind"] == "estimated"
     read = sent(NONE, line=capture(up=17.0), **made_up)
     assert read["ball_speed_mph_kind"] == "measured"
+
+
+SAME_PICTURE, OTHER_MOMENT = 1000.001, 1000.012  # the radar says 1000.0
+SHOWN_SPEEDS = ("ball_speed_mph", "ball_speed_mph_kind", "smash_factor", "carry_spin_adjusted", "carry_spin_adjusted_kind")
+
+
+def up(deg):
+    return {"launch_angle_vertical": Value(deg, "measured", error=0.3, source="two cameras")}
+
+
+@pytest.mark.parametrize("line", [capture(up=12.0), None])
+@pytest.mark.parametrize("camera_hit", [SAME_PICTURE, OTHER_MOMENT])
+def test_a_camera_angle_on_trial_changes_no_number_that_is_shown(line, camera_hit):
+    """On time or not. It still goes out on trial, so it can be checked."""
+    radar, both = sent(NONE, line=line), sent(NONE, camera=up(30.0), line=line, camera_hit=camera_hit)
+    assert [both[n] for n in SHOWN_SPEEDS] == [radar[n] for n in SHOWN_SPEEDS]
+    assert both["launch_angle_vertical"] is None and both["trial_launch_angle_vertical"] == 30.0
+
+
+def test_a_passed_camera_angle_corrects_ball_speed_only_when_its_hit_is_the_radars():
+    passes = Passes((entry("launch_angle_vertical"),))
+    radar = sent(passes, line=capture(up=12.0))
+    on_time = sent(passes, camera=up(30.0), line=capture(up=12.0), camera_hit=SAME_PICTURE)
+    assert on_time["launch_angle_vertical"] == 30.0
+    assert on_time["ball_speed_mph"] > radar["ball_speed_mph"] + 1
+    late = sent(passes, camera=up(30.0), line=capture(up=12.0), camera_hit=OTHER_MOMENT)
+    assert late == radar
+
+
+def test_a_mistimed_swing_shows_no_camera_number_but_keeps_trying_the_rest():
+    passes = Passes((entry("club_path_deg"),))
+    camera = {"club_path_deg": Value(3.0, "measured"), "club_angle_deg": Value(-4.0, "measured")}
+    on_time, late = (sent(passes, camera=camera, camera_hit=hit) for hit in (SAME_PICTURE, OTHER_MOMENT))
+    assert on_time["club_path_deg"] == 3.0 and late["club_path_deg"] is None
+    assert on_time["trial_club_angle_deg"] == late["trial_club_angle_deg"] == -4.0
 
 
 def test_only_speeds_smash_and_carry_show_before_anything_has_passed():
@@ -157,6 +192,29 @@ def test_spin_may_miss_shots_but_never_read_double_or_half():
     good = [(6000 + 100 * (-1) ** i, 6000.0) for i in range(15)]
     assert score("spin_rpm", good + [(None, 6000.0)] * 20).passed
     assert "double or half" in " ".join(score("spin_rpm", good + [(3010.0, 6000.0)]).why_not)
+
+
+NAN, INF = float("nan"), float("inf")
+
+
+@pytest.mark.parametrize("number,real", [("ball_speed_mph", 100.0), ("launch_angle_vertical", 20.0), ("spin_rpm", 6000.0)])
+@pytest.mark.parametrize("broken", [NAN, INF, -INF])
+@pytest.mark.parametrize("count", [1, 15])
+def test_a_reading_that_isnt_a_number_never_passes(number, real, broken, count):
+    for pair in ((broken, real), (real, broken)):
+        s = score(number, [pair] * count + [(real, real)] * 15)
+        assert not s.passed and s.reads == 15 and "can't be compared" in s.why_not[0]
+        assert not score(number, [pair] * 15).passed
+
+
+@pytest.mark.parametrize("theirs", [0, 0.0, -3000.0, None])
+def test_spin_without_a_real_one_to_compare_to_never_passes(theirs):
+    assert not score("spin_rpm", [(3000, theirs)] * 15).passed
+    assert not score("spin_rpm", [(None, theirs)] + [(3000, 3000)] * 15).passed
+
+
+def test_a_real_zero_is_fine_for_an_angle():
+    assert score("launch_angle_horizontal", [(0.1, 0.0)] * 15).passed
 
 
 def test_close_calls_wait_for_more():

@@ -2,6 +2,14 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: the app's pattern for putts
+
+**What:** `tools/launch_test.py` reads `putt_distance_ft`, and keeps the green speed in step like the other tags. It's empty on anything but a putt, and the unit turns it down there.
+
+**Why:** the owner asked for a putting mode in the unit and in Launch Test. This is the pattern the app's own change follows.
+
+**Checked:** one new test, with pretend putts.
+
 ## December 31, 2026: two fixes from the review of step 6
 
 The review is in [pull request 3](https://github.com/FOSSGOLF/Launch/pull/3#issuecomment-8270434798). Both findings were right, and both were seen happening before they were fixed.

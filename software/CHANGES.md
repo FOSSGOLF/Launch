@@ -2,6 +2,20 @@
 
 What changed in this folder and why. Newest at the top.
 
+## December 31, 2026: two fixes from the review of step 6
+
+The review is in [pull request 3](https://github.com/FOSSGOLF/Launch/pull/3#issuecomment-8270434798). Both findings were right, and both were seen happening before they were fixed.
+
+| Changed | Why |
+|---|---|
+| Each shot keeps the club, ball, place, hand, target line and distances from its first trigger, also through a restart | They were read when the shot's numbers came out. Changing the ball or club in between changed the shot too, which could have scored its spin with the wrong kind of ball. OpenFlight's own name for the club is also set late, so ours from the trigger counts |
+| New tags on a deleted shot are kept, but nothing is sent until it's restored | The update put the shot back on the unit's screen |
+| An update never adds a shot, on the unit's screen or in the app's pattern. Only a new shot or the session's list does | The same could happen with a shot from an earlier session. Launch Test 0.1.0 does add one from an update, so that's a change for step 11 |
+
+A shot that arrives with no trigger, for example one hit while our server was down, still gets the settings from when it's read back. Nothing better is known about it.
+
+**Checked:** 6 new tests, with pretend shots. They cover a change between trigger and shot, a second trigger, a restart, edits by hand with late numbers after them, and tags queued in the app while the shot is deleted on the unit.
+
 ## December 31, 2026: step 6, Launch Test's side of the messages
 
 | Added | Why |

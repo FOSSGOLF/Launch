@@ -33,6 +33,8 @@ class Attempt:
     uid: str
     opened: float
     trigger: str
+    settings: dict | None = None
+    """Club, tags, hand and target line at the first trigger. None for a shot that had no trigger."""
     state: str = "open"
     """open, shot, final, failed or no_shot."""
     log_file: str | None = None

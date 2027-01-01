@@ -249,6 +249,43 @@ async def test_what_changed_while_the_link_was_down(unit):
         await until(lambda: unit.unit.settings.location == "outdoor" == app.tags["location"])
 
 
+@pytest.mark.parametrize("who", ["app", "unit"])
+async def test_new_tags_leave_a_deleted_shot_hidden(unit, who):
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        await unit.do("shot 2")
+        await until(lambda: len(app.live) == 2 and all(s.final for s in app.live))
+        one = app.live[0].id
+        away = asyncio.create_task(unit.drop(0.4))
+        await until(lambda: not app.in_step)
+        app.tag_shot(one, ball_type="rct", ball_dots=True)
+        await unit.unit.set_deleted(one, True)
+        await away
+        await until(lambda: app.in_step and not app.waiting)
+        assert [s.id for s in app.live] == list(on_unit(unit)[0]) != [one]
+        assert not any(n == "shot_update" and d["shot"]["timestamp"] == one for n, d in link.heard_all[-8:])
+        assert app.shots[one].tags["ball_type"] == "rct"
+        if who == "app":
+            app.restore(one)
+            await link.flush()
+        else:
+            await unit.unit.set_deleted(one, False)
+        await until(lambda: not app.waiting and len(app.live) == 2 and same(app, unit))
+        back = on_unit(unit)[0][one]
+        assert (back["ball_type"], back["ball_dots"], back["location"]) == ("rct", True, "indoor")
+
+
+async def test_an_update_never_adds_a_shot_from_before_the_session(unit):
+    await unit.do("shot")
+    unit.server.store.new_session()  # as after four hours
+    app = AppSide(pretend=True)
+    async with linked(app, unit.port) as link:
+        old = unit.server.store.recent()[0]["timestamp"]
+        await unit.unit.set_shot_tags(old, ball_type="rct")
+        await until(lambda: any(n == "shot_update" for n, _ in link.heard_all))
+        assert not app.shots
+
+
 async def test_a_session_opened_again(unit):
     app = AppSide(pretend=True)
     await unit.do("shot")  # before the session, so not part of it

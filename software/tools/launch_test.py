@@ -207,7 +207,7 @@ class AppSide:
                 self._state(data)
             case "shot" | "shot_update":
                 self.doing = None
-                self._take(data.get("shot") or {}, final=bool(data.get("final")))
+                self._take(data.get("shot") or {}, new=event == "shot", final=bool(data.get("final")))
             case "shot_deleted" | "shot_restored":
                 self._on_unit(str(data.get("timestamp")), event == "shot_deleted")
             case "shot_processing":
@@ -252,14 +252,14 @@ class AppSide:
         last = max(self.shots, default=None)
         return {i for i in listed if last is not None and i > last}
 
-    def _take(self, shot: Mapping, *, late: bool = False, final: bool | None = None) -> None:
+    def _take(self, shot: Mapping, *, new: bool = True, late: bool = False, final: bool | None = None) -> None:
         i = shot.get("timestamp")
         if not i or self.wrong_kind is not False or shot.get("swing_speed_duration_ms") is not None:
             return
         kept = self.shots.get(i)
         if kept is None:
-            if self._before and i in self._before:
-                return
+            if not new or (self._before and i in self._before):
+                return  # an update never adds a shot: it can be for one from before this session
             kept = self.shots[i] = Kept(i, recovered=late)
         kept.sent, kept.numbers, kept.trials = dict(shot), read(shot), read_trials(shot)
         if final is not None:
@@ -334,6 +334,9 @@ class AppSide:
         done = self.waiting.pop(key)
         if answer and not answer.get("ok", True):
             self.refused.append((done.event, str(answer.get("error"))))
+        elif done.event == "set_shot_tags" and (kept := self.shots.get(done.data["timestamp"])) and kept.deleted_on_unit:
+            # No update comes for a deleted shot until it's restored.
+            kept.sent |= {k: done.data[k] for k in TAGS if k in done.data}
         # What came of it was sent before the answer, and so was anything that changed it again.
         self._agree(key)
 

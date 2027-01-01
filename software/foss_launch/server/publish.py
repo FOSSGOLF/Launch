@@ -24,7 +24,9 @@ FROM_TARGET_LINE = (
 
 def build_shot(a: Attempt, timestamp: str, settings: Mapping, passes: Passes) -> dict:
     """`settings` are the tags, hand and target line when the ball was hit, not now."""
-    club = (a.of_shot or {}).get("club") or settings.get("club") or "unknown"
+    # OpenFlight names the club picked when it finished the shot, which may be the next shot's.
+    at_trigger = (a.settings or {}).get("club")
+    club = at_trigger or (a.of_shot or {}).get("club") or settings.get("club") or "unknown"
     if settings.get("club") == PUTTER:
         club = PUTTER  # OpenFlight has no putter, so it still names the club before it
     when = Conditions(club, settings["ball_type"], settings["ball_dots"], settings["location"])

@@ -260,3 +260,52 @@ async def _session(mac, count):
             return shots
         await asyncio.sleep(0.2)
     raise AssertionError(f"{len(shots)} of {count} shots")
+
+
+# Tags
+
+
+@pytest.mark.parametrize("restart", [False, True])
+async def test_a_shot_keeps_the_settings_of_its_first_trigger(tmp_path, restart):
+    b = Bench(tmp_path, cameras=Cameras())
+    await b.unit.set_club("7-iron")
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    await b.unit.set_tags(ball_type="rct", ball_dots=True, location="outdoor")
+    await b.unit.set_club("driver")
+    await b.unit.change_settings(hand="left", target_line_deg=3.0)
+    b.now += 0.2
+    await b.unit.ball_left()  # a second trigger of the same swing
+    if restart:
+        sent, b = b.sent, Bench(tmp_path, cameras=Cameras())
+        b.sent, b.now = sent, HIT + 0.5
+    # OpenFlight names the club picked when it finished.
+    await b.unit.from_openflight("shot", {"shot": of_shot(1, HIT, club="driver")})
+    first = b.last()
+    assert [first[k] for k in ("ball_type", "ball_dots", "location", "hand", "club")] == ["normal", False, "indoor", "right", "7-iron"]
+    assert b.store.shot(uid=first["shot_uid"])["settings"]["target_line_deg"] == 0.0
+
+    # Corrected by hand, and that holds when its late numbers come.
+    await b.unit.set_shot_tags(first["timestamp"], ball_dots=True)
+    await b.unit.from_openflight("shot_update", {"shot": of_shot(1, HIT, club="driver", launch_angle_vertical=15.0, launch_angle_vertical_source="radar")})
+    late = b.last()
+    assert late["launch_angle_vertical"] == 15.0 or late.get("trial_launch_angle_vertical") == 15.0
+    assert (late["ball_type"], late["ball_dots"], late["club"]) == ("normal", True, "7-iron")
+
+    b.now += 20
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    await b.unit.from_openflight("shot", {"shot": of_shot(2, b.now - 0.1, club="driver")})
+    nxt = b.last()
+    assert [nxt[k] for k in ("ball_type", "ball_dots", "location", "hand", "club")] == ["rct", True, "outdoor", "left", "driver"]
+
+
+async def test_new_tags_dont_send_a_deleted_shot(tmp_path):
+    b = Bench(tmp_path, cameras=Cameras())
+    await b.unit.from_openflight("shot_processing", {"state": "capturing"})
+    await b.unit.from_openflight("shot", {"shot": of_shot(1, HIT)})
+    at = b.last()["timestamp"]
+    await b.unit.set_deleted(at, True)
+    b.sent.clear()
+    assert await b.unit.set_shot_tags(at, ball_type="rct")
+    assert not b.sent and not b.unit.session_state()["shots"]
+    await b.unit.set_deleted(at, False)
+    assert b.last()["ball_type"] == "rct" and len(b.unit.session_state()["shots"]) == 1

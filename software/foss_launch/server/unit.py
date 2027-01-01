@@ -149,15 +149,17 @@ class Unit:
 
     async def pictures(self, uid: str, clips: dict[int, Clip]) -> None:
         """Both cameras' pictures of one swing: keep them, then work out the numbers."""
+        a = self.joiner.find(uid)
+        hand = (a.settings if a and a.settings else self._settings_now())["hand"]
         for i, c in clips.items():
             if len(c.times):
                 await self.clip(uid, i, float(c.times[0]), float(c.times[-1]))
         if self.clips:
-            a, rig = self.joiner.find(uid), self.cameras.rig
-            about = {"uid": uid, "opened": a.opened if a else None, "hand": self.settings.hand, "calibration": rig and rig.version}
+            rig = self.cameras.rig
+            about = {"uid": uid, "opened": a.opened if a else None, "hand": hand, "calibration": rig and rig.version}
             await asyncio.to_thread(self.clips.save, uid, clips, about)
             self.situation.storage = self.clips.room()
-        await self._work_out(uid, clips, self.settings.hand)
+        await self._work_out(uid, clips, hand)
 
     async def _work_out(self, uid: str, clips: dict[int, Clip], hand: str) -> None:
         if self.cameras.rig is None:
@@ -220,7 +222,8 @@ class Unit:
         # Spin passes for one kind of ball only, so what may be shown is worked out again.
         sent = build_shot(attempt, timestamp, settings, self.passes) if attempt else saved["sent"] | tags
         self.store.replace_sent(saved["uid"], sent, settings)
-        await self.send("shot_update", {"shot": sent, "final": saved["final"]})
+        if not saved["deleted"]:  # a deleted one is sent when it's restored, with these tags
+            await self.send("shot_update", {"shot": sent, "final": saved["final"]})
         return True
 
     async def set_deleted(self, timestamp: str, deleted: bool) -> bool:
@@ -326,6 +329,7 @@ class Unit:
                 log.warning("Not joined: %s, %s", item.what, item.why)
                 continue
             if what == "opened":
+                item.settings = self._settings_now()
                 self.cameras.keep(item.uid)
             elif what in ("shot", "update"):
                 await self._publish(what, item)
@@ -337,7 +341,7 @@ class Unit:
             timestamp, settings = saved["timestamp"], saved["settings"]
         else:
             timestamp = self.store.free_timestamp(a.of_timestamp)
-            settings = self._settings_now()
+            settings = (a.settings or self._settings_now()) | {"pretend": self.situation.pretend}
         sent = build_shot(a, timestamp, settings, self.passes)
         # Sent before it's saved, because a memory card can take a while. If the power goes in
         # between, the shot is read back from OpenFlight's log with the same id.
